@@ -61,6 +61,31 @@ function shareOfTotal(part, total) {
   return (part / total) * 100
 }
 
+function amountPctPib(amount, pib) {
+  if (
+    amount == null ||
+    pib == null ||
+    !Number.isFinite(amount) ||
+    !Number.isFinite(pib) ||
+    pib === 0
+  ) {
+    return null
+  }
+  return (amount / pib) * 100
+}
+
+function pibShareDelta(current, previous) {
+  if (
+    current == null ||
+    previous == null ||
+    !Number.isFinite(current) ||
+    !Number.isFinite(previous)
+  ) {
+    return null
+  }
+  return current - previous
+}
+
 function formatNumber(value, options = {}) {
   if (!Number.isFinite(value)) return '—'
   return new Intl.NumberFormat('es-AR', {
@@ -125,6 +150,20 @@ assert(formatPresupuestoMillones(-1500000) === '-1,5 B', 'negative billones keep
 assert(stackedPercentAxisMax(25.9) === 30, 'PIB axis max rounds up to 30')
 assert(stackedPercentAxisMax(100) === 100, 'share axis max stays 100')
 
+const pctPib2025 = amountPctPib(123533955.0137, 850239798.2249)
+assert(pctPib2025 != null, 'PIB percent exists')
+assert(
+  almostEqual(pctPib2025, (123533955.0137 / 850239798.2249) * 100, 1e-9),
+  `2025 devengado % PIB got ${pctPib2025}`,
+)
+assert(amountPctPib(10, null) === null, 'missing PIB is null')
+assert(amountPctPib(10, 0) === null, 'zero PIB is null')
+assert(
+  almostEqual(pibShareDelta(14.5293, 15.5715), 14.5293 - 15.5715, 1e-9),
+  'PIB share delta is percentage points',
+)
+assert(pibShareDelta(14.5293, null) === null, 'PIB delta needs both years')
+
 const sampleShares = [25, 75].map((part) => shareOfTotal(part, 100))
 assert(
   almostEqual(
@@ -167,6 +206,36 @@ if (localRoot) {
   const caba = year2025.provincias.find((row) => row.id === '02')
   const cabaPct = ejecucionPct(caba.devengado, caba.vigente)
   assert(cabaPct != null && cabaPct > 0, 'CABA 2025 execution percent')
+}
+
+const ejecucionPath = localRoot ? join(localRoot, 'ejecucion/index.json') : null
+if (ejecucionPath && existsSync(ejecucionPath)) {
+  const ejecucion = JSON.parse(readFileSync(ejecucionPath, 'utf8'))
+  const closed = [...ejecucion.serie].reverse().find((row) => !row.parcial)
+  const previous = closed
+    ? [...ejecucion.serie]
+        .reverse()
+        .find((row) => !row.parcial && row.anio < closed.anio)
+    : null
+  const closedPct = closed ? amountPctPib(closed.creditoDevengado, closed.pib) : null
+  assert(closedPct != null, 'latest closed year has % PIB')
+  if (closed?.devengadoPctPib != null && closedPct != null) {
+    assert(
+      Math.abs(closedPct - closed.devengadoPctPib) < 0.05,
+      `computed % PIB ${closedPct} vs API ${closed.devengadoPctPib}`,
+    )
+  }
+  const partial = ejecucion.serie.find((row) => row.parcial)
+  if (partial) {
+    assert(
+      amountPctPib(partial.creditoDevengado, partial.pib) === null,
+      'partial year without PIB is omitted from % PIB series',
+    )
+  }
+  if (closed && previous) {
+    const delta = pibShareDelta(closed.devengadoPctPib, previous.devengadoPctPib)
+    assert(delta != null, 'closed years have PIB share delta')
+  }
 }
 
 console.log('check-presupuesto: ok')

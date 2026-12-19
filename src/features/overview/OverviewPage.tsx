@@ -340,7 +340,10 @@ export function OverviewPage() {
       accessorKey: 'compra',
       header: 'Compra',
       meta: { align: 'right', numeric: true },
-      cell: ({ getValue }) => formatNumber(getValue<number>()),
+      cell: ({ getValue }) => {
+        const v = getValue<number | null>()
+        return v == null ? '—' : formatNumber(v)
+      },
     },
     {
       accessorKey: 'venta',

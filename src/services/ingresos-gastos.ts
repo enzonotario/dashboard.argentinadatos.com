@@ -342,10 +342,11 @@ function sumMonths(map: Map<string, number>, months: string[]): number | null {
 }
 
 function monthlyCclAverages(
-  quotes: Array<{ fecha: string; compra: number; venta: number }>,
+  quotes: Array<{ fecha: string; compra: number | null; venta: number }>,
 ): Map<string, number> {
   const buckets = new Map<string, number[]>()
   for (const q of quotes) {
+    if (q.compra == null) continue
     const mid = (q.compra + q.venta) / 2
     if (!Number.isFinite(mid) || mid <= 0) continue
     const key = monthKey(q.fecha)

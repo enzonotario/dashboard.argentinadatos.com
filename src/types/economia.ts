@@ -31,7 +31,8 @@ export const DOLAR_CASAS_PRINCIPALES = [
 
 export const DolarCotizacionSchema = z.object({
   casa: z.string(),
-  compra: z.number(),
+  /** Historical ArgentinaDatos quotes (e.g. dólar solidario) can omit compra. */
+  compra: z.number().nullable(),
   venta: z.number(),
   fecha: z.string(),
 })
@@ -173,7 +174,7 @@ export interface DataSourceMeta {
 /** Latest quote + 1D variation for the FX table. */
 export interface DolarQuoteRow {
   casa: string
-  compra: number
+  compra: number | null
   venta: number
   fecha: string
   var1d: number | null

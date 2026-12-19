@@ -134,7 +134,10 @@ export function TipoDeCambioPage() {
       accessorKey: 'compra',
       header: 'Compra',
       meta: { align: 'right', numeric: true },
-      cell: ({ getValue }) => formatNumber(getValue<number>()),
+      cell: ({ getValue }) => {
+        const v = getValue<number | null>()
+        return v == null ? '—' : formatNumber(v)
+      },
     },
     {
       accessorKey: 'venta',
@@ -179,7 +182,7 @@ export function TipoDeCambioPage() {
   const historyColumns = useMemo<
     ColumnDef<{
       casa: string
-      compra: number
+      compra: number | null
       venta: number
       fecha: string
       live?: true
@@ -208,7 +211,10 @@ export function TipoDeCambioPage() {
         accessorKey: 'compra',
         header: 'Compra',
         meta: { align: 'right', numeric: true },
-        cell: ({ getValue }) => formatNumber(getValue<number>()),
+        cell: ({ getValue }) => {
+          const v = getValue<number | null>()
+          return v == null ? '—' : formatNumber(v)
+        },
       },
       {
         accessorKey: 'venta',

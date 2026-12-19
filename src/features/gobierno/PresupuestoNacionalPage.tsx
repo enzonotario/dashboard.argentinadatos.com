@@ -14,7 +14,9 @@ import { HistorialTable } from '@/components/tables/HistorialTable'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { DetailPageShell } from '@/features/gobierno/components/DetailPageShell'
 import {
+  amountPctPib,
   cerByYearFromEjecucion,
+  CER_INTERVENED_NOTE,
   corteNote,
   ejecucionPct,
   finalidadChartValue,
@@ -26,7 +28,9 @@ import {
   latestClosedEjecucion,
   partialEjecucion,
   pibByYear,
+  pibShareDelta,
   PRESUPUESTO_MILLONES_NOTE,
+  PRESUPUESTO_PIB_MISSING_NOTE,
   previousClosedEjecucion,
   realChangeRatio,
   socialShares,
@@ -35,7 +39,7 @@ import {
   yearDate,
 } from '@/features/gobierno/lib/presupuesto'
 import { usePresupuestoEjecucion, usePresupuestoFinalidad } from '@/hooks/gobierno'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatPp } from '@/lib/format'
 import { PRESUPUESTO_SOURCES } from '@/services/presupuesto'
 import type {
   PresupuestoEjecucionPunto,
@@ -51,10 +55,18 @@ const UNIDAD_TABS: { id: UnidadFinalidad; label: string }[] = [
   { id: 'pib', label: '% del PIB' },
 ]
 
-type CreditUnidad = 'constante' | 'nominal'
+type CreditUnidad = 'pib' | 'constante' | 'nominal'
 type CreditVista = 'montos' | 'ejecucion'
+type ResultadoUnidad = 'pib' | 'constante' | 'nominal'
 
 const CREDIT_UNIDAD_TABS: { id: CreditUnidad; label: string }[] = [
+  { id: 'pib', label: '% del PIB' },
+  { id: 'constante', label: 'Pesos constantes' },
+  { id: 'nominal', label: 'Nominal' },
+]
+
+const RESULTADO_UNIDAD_TABS: { id: ResultadoUnidad; label: string }[] = [
+  { id: 'pib', label: '% del PIB' },
   { id: 'constante', label: 'Pesos constantes' },
   { id: 'nominal', label: 'Nominal' },
 ]
@@ -68,8 +80,9 @@ export function PresupuestoNacionalPage() {
   const ejecucion = usePresupuestoEjecucion()
   const finalidad = usePresupuestoFinalidad()
   const [unidad, setUnidad] = useState<UnidadFinalidad>('share')
-  const [creditUnidad, setCreditUnidad] = useState<CreditUnidad>('constante')
+  const [creditUnidad, setCreditUnidad] = useState<CreditUnidad>('pib')
   const [creditVista, setCreditVista] = useState<CreditVista>('montos')
+  const [resultadoUnidad, setResultadoUnidad] = useState<ResultadoUnidad>('pib')
   const [selectedFinalidadId, setSelectedFinalidadId] = useState<number>(3)
   const [selectedYearOverride, setSelectedYearOverride] = useState<number | null>(null)
 
@@ -94,6 +107,10 @@ export function PresupuestoNacionalPage() {
           previous.cerPromedioAnio,
         )
       : null
+  const pibDelta = pibShareDelta(closed?.devengadoPctPib, previous?.devengadoPctPib)
+  const yearsMissingPib = (ejecucion.data?.serie ?? []).some(
+    (row) => row.pib == null || row.pib === 0,
+  )
 
   const finalidadIds = useMemo(() => {
     const names = new Map<number, string>()
@@ -128,9 +145,10 @@ export function PresupuestoNacionalPage() {
       .filter((point): point is { date: string; value: number } => point != null),
   }))
 
-  const creditRows = ejecucion.data?.serie ?? []
+  const creditRows = useMemo(() => ejecucion.data?.serie ?? [], [ejecucion.data])
   const scaleCredit = (row: PresupuestoEjecucionPunto, value: number) => {
     if (creditUnidad === 'nominal') return value
+    if (creditUnidad === 'pib') return amountPctPib(value, row.pib)
     return toConstantPesos(value, row.cerPromedioAnio, cerRef)
   }
   const creditPoints = (pick: (row: PresupuestoEjecucionPunto) => number) =>
@@ -176,9 +194,16 @@ export function PresupuestoNacionalPage() {
           },
         ]
 
-  const resultadoRows = (ejecucion.data?.serie ?? []).filter((row) => !row.parcial)
-  const toReal = (row: PresupuestoEjecucionPunto, value: number) =>
-    toConstantPesos(value, row.cerPromedioAnio, cerRef)
+  const resultadoRows = (ejecucion.data?.serie ?? []).filter((row) => {
+    if (row.parcial) return false
+    if (resultadoUnidad === 'pib') return row.pib != null && row.pib !== 0
+    return true
+  })
+  const scaleResultado = (row: PresupuestoEjecucionPunto, value: number) => {
+    if (resultadoUnidad === 'nominal') return value
+    if (resultadoUnidad === 'pib') return amountPctPib(value, row.pib)
+    return toConstantPesos(value, row.cerPromedioAnio, cerRef)
+  }
   const resultadoSeries = [
     {
       id: 'recursos',
@@ -186,7 +211,7 @@ export function PresupuestoNacionalPage() {
       type: 'line' as const,
       data: resultadoRows
         .map((row) => {
-          const value = toReal(row, row.recursosPercibidos)
+          const value = scaleResultado(row, row.recursosPercibidos)
           return value == null ? null : { date: yearDate(row.anio), value }
         })
         .filter((point): point is { date: string; value: number } => point != null),
@@ -197,7 +222,7 @@ export function PresupuestoNacionalPage() {
       type: 'line' as const,
       data: resultadoRows
         .map((row) => {
-          const value = toReal(row, row.creditoDevengado)
+          const value = scaleResultado(row, row.creditoDevengado)
           return value == null ? null : { date: yearDate(row.anio), value }
         })
         .filter((point): point is { date: string; value: number } => point != null),
@@ -208,8 +233,8 @@ export function PresupuestoNacionalPage() {
       type: 'bar' as const,
       data: resultadoRows
         .map((row) => {
-          const recursos = toReal(row, row.recursosPercibidos)
-          const gasto = toReal(row, row.creditoDevengado)
+          const recursos = scaleResultado(row, row.recursosPercibidos)
+          const gasto = scaleResultado(row, row.creditoDevengado)
           if (recursos == null || gasto == null) return null
           return { date: yearDate(row.anio), value: recursos - gasto }
         })
@@ -363,26 +388,60 @@ export function PresupuestoNacionalPage() {
         : undefined
   const stackedYMin = unidad === 'share' || unidad === 'pib' ? 0 : undefined
 
-  const creditTabs = CREDIT_UNIDAD_TABS.map((tab) =>
-    tab.id === 'constante'
-      ? {
-          ...tab,
-          label: closedYear != null ? `Pesos constantes de ${closedYear}` : tab.label,
-        }
-      : tab,
-  )
+  const withConstantLabel = <T extends { id: string; label: string }>(tabs: T[]) =>
+    tabs.map((tab) =>
+      tab.id === 'constante'
+        ? {
+            ...tab,
+            label: closedYear != null ? `Pesos constantes de ${closedYear}` : tab.label,
+          }
+        : tab,
+    )
+
+  const creditTabs = withConstantLabel(CREDIT_UNIDAD_TABS)
+  const resultadoTabs = withConstantLabel(RESULTADO_UNIDAD_TABS)
 
   const formatCredit = (value: number) =>
-    creditVista === 'ejecucion' ? formatShare(value) : formatPresupuestoMillones(value)
+    creditVista === 'ejecucion' || creditUnidad === 'pib'
+      ? formatShare(value)
+      : formatPresupuestoMillones(value)
+
+  const formatResultado = (value: number) =>
+    resultadoUnidad === 'pib' ? formatShare(value) : formatPresupuestoMillones(value)
+
+  const creditPibMax = useMemo(() => {
+    if (creditVista !== 'montos' || creditUnidad !== 'pib') return 0
+    let max = 0
+    for (const row of creditRows) {
+      for (const amount of [
+        row.creditoPresupuestado,
+        row.creditoVigente,
+        row.creditoDevengado,
+      ]) {
+        const value = amountPctPib(amount, row.pib)
+        if (value != null) max = Math.max(max, value)
+      }
+    }
+    return max
+  }, [creditVista, creditUnidad, creditRows])
 
   const creditDescription =
     creditVista === 'ejecucion'
       ? '% de ejecución = devengado / vigente'
-      : creditUnidad === 'constante'
-        ? `Crédito presupuestado, vigente y devengado · ${
-            closedYear != null ? `pesos constantes de ${closedYear}` : 'pesos constantes'
-          }`
-        : 'Crédito presupuestado, vigente y devengado · pesos nominales'
+      : creditUnidad === 'pib'
+        ? 'Crédito presupuestado, vigente y devengado · % del PIB'
+        : creditUnidad === 'constante'
+          ? `Crédito presupuestado, vigente y devengado · ${
+              closedYear != null ? `pesos constantes de ${closedYear}` : 'pesos constantes'
+            }`
+          : 'Crédito presupuestado, vigente y devengado · pesos nominales'
+
+  const resultadoDescription =
+    resultadoUnidad === 'pib'
+      ? `% del PIB · años cerrados`
+      : resultadoUnidad === 'constante'
+        ? `Pesos constantes de ${closedYear ?? '—'} · años cerrados · ${PRESUPUESTO_MILLONES_NOTE}`
+        : `Pesos nominales · años cerrados · ${PRESUPUESTO_MILLONES_NOTE}`
 
   return (
     <DetailPageShell
@@ -434,7 +493,12 @@ export function PresupuestoNacionalPage() {
                 unit=" %"
                 footer={
                   previous && closed
-                    ? `vs ${previous.anio} · CER promedio`
+                    ? [
+                        `vs ${previous.anio} · CER promedio`,
+                        pibDelta != null ? `${formatPp(pibDelta)} del PIB` : null,
+                      ]
+                        .filter((part): part is string => part != null)
+                        .join(' · ')
                     : 'Respecto del año anterior'
                 }
                 sources={SOURCE_BADGES}
@@ -483,6 +547,16 @@ export function PresupuestoNacionalPage() {
               una finalidad
             </p>
           </div>
+          {unidad === 'constante' ? (
+            <p className="text-muted-foreground px-1 font-mono text-[10px]">
+              {CER_INTERVENED_NOTE}
+            </p>
+          ) : null}
+          {unidad === 'pib' && yearsMissingPib ? (
+            <p className="text-muted-foreground px-1 font-mono text-[10px]">
+              {PRESUPUESTO_PIB_MISSING_NOTE}
+            </p>
+          ) : null}
           <TimeSeriesChart
             series={stackedSeries}
             height={320}
@@ -641,16 +715,28 @@ export function PresupuestoNacionalPage() {
               series={creditSeries}
               height={260}
               xAxisYearLabels
-              yMin={creditVista === 'ejecucion' ? 0 : undefined}
-              yMax={creditVista === 'ejecucion' ? 100 : undefined}
+              yMin={
+                creditVista === 'ejecucion' || creditUnidad === 'pib' ? 0 : undefined
+              }
+              yMax={
+                creditVista === 'ejecucion'
+                  ? 100
+                  : creditUnidad === 'pib'
+                    ? stackedPercentAxisMax(creditPibMax)
+                    : undefined
+              }
               formatValue={formatCredit}
               yAxisFormatter={formatCredit}
             />
             {creditVista === 'montos' ? (
               <p className="text-muted-foreground mt-2 font-mono text-[10px]">
-                {PRESUPUESTO_MILLONES_NOTE}
+                {creditUnidad === 'pib'
+                  ? yearsMissingPib
+                    ? PRESUPUESTO_PIB_MISSING_NOTE
+                    : 'Porcentaje del PIB nominal de cada año.'
+                  : PRESUPUESTO_MILLONES_NOTE}
                 {creditUnidad === 'constante'
-                  ? ' Deflactado con el CER promedio de cada año.'
+                  ? ` Deflactado con el CER promedio de cada año. ${CER_INTERVENED_NOTE}`
                   : ''}
               </p>
             ) : null}
@@ -658,7 +744,7 @@ export function PresupuestoNacionalPage() {
 
           <DashboardPanel
             title="Recursos y gasto"
-            description={`Pesos constantes de ${closedYear ?? '—'} · años cerrados · ${PRESUPUESTO_MILLONES_NOTE}`}
+            description={resultadoDescription}
             panelKey="recursos-vs-gasto"
             sources={SOURCE_BADGES}
             updatedAt={ejecucion.data?.actualizado}
@@ -666,15 +752,32 @@ export function PresupuestoNacionalPage() {
             error={ejecucion.isError ? 'No se pudo cargar la ejecución' : null}
             empty={!ejecucion.isLoading && resultadoSeries[0]!.data.length === 0}
           >
+            <div className="mb-2 px-1">
+              <SegmentedTabs
+                tabs={resultadoTabs}
+                value={resultadoUnidad}
+                onChange={(id) => setResultadoUnidad(id as ResultadoUnidad)}
+                aria-label="Unidad de recursos y gasto"
+              />
+            </div>
             <TimeSeriesChart
               series={resultadoSeries}
               height={260}
               xAxisYearLabels
-              formatValue={formatPresupuestoMillones}
+              formatValue={formatResultado}
+              yAxisFormatter={formatResultado}
             />
             <p className="text-muted-foreground mt-2 font-mono text-[10px]">
-              El resultado es recursos percibidos menos gasto devengado, deflactado con el
-              CER promedio de cada año.
+              El resultado es recursos percibidos menos gasto devengado
+              {resultadoUnidad === 'constante'
+                ? ', deflactado con el CER promedio de cada año.'
+                : resultadoUnidad === 'pib'
+                  ? ', como porcentaje del PIB nominal.'
+                  : ', en pesos nominales.'}
+              {resultadoUnidad === 'constante' ? ` ${CER_INTERVENED_NOTE}` : ''}
+              {resultadoUnidad === 'pib' && yearsMissingPib
+                ? ` ${PRESUPUESTO_PIB_MISSING_NOTE}`
+                : ''}
             </p>
           </DashboardPanel>
         </div>

@@ -168,6 +168,45 @@ export function shareOfTotal(part: number, total: number | null): number | null 
   return (part / total) * 100
 }
 
+/** Amount as a percentage of nominal PIB. Null when PIB is missing (e.g. partial year). */
+export function amountPctPib(
+  amount: number | null | undefined,
+  pib: number | null | undefined,
+): number | null {
+  if (
+    amount == null ||
+    pib == null ||
+    !Number.isFinite(amount) ||
+    !Number.isFinite(pib) ||
+    pib === 0
+  ) {
+    return null
+  }
+  return (amount / pib) * 100
+}
+
+/** Change in "% del PIB" between two years, in percentage points. */
+export function pibShareDelta(
+  current: number | null | undefined,
+  previous: number | null | undefined,
+): number | null {
+  if (
+    current == null ||
+    previous == null ||
+    !Number.isFinite(current) ||
+    !Number.isFinite(previous)
+  ) {
+    return null
+  }
+  return current - previous
+}
+
+export const CER_INTERVENED_NOTE =
+  'Entre 2007 y 2015 el CER siguió al IPC oficial intervenido; la variación real de esos años está sobreestimada.'
+
+export const PRESUPUESTO_PIB_MISSING_NOTE =
+  'Se omiten años sin PIB (incluido el año parcial en curso).'
+
 export function socialShares(year: PresupuestoFinalidadAnio | null): {
   serviciosSociales: number | null
   seguridadSocial: number | null
@@ -368,10 +407,7 @@ export function finalidadChartValue(
   cerRef: number | null,
 ): number | null {
   if (unidad === 'share') return shareOfTotal(amount, total)
-  if (unidad === 'pib') {
-    if (pib == null || pib === 0) return null
-    return (amount / pib) * 100
-  }
+  if (unidad === 'pib') return amountPctPib(amount, pib)
   return toConstantPesos(amount, cerYear, cerRef)
 }
 
