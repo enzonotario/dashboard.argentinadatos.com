@@ -22,6 +22,7 @@ import {
   formatPresupuestoMillones,
   formatShare,
   pibByYear,
+  shareOfTotal,
   PRESUPUESTO_MILLONES_NOTE,
   PRESUPUESTO_PIB_MISSING_NOTE,
   stackedPercentAxisMax,
@@ -60,10 +61,16 @@ const SOURCE_FOOTER =
   'Ministerio de Economía – Presupuesto Ciudadano (ONP)'
 
 type CreditUnidad = 'pib' | 'constante' | 'nominal'
+type RecursoUnidad = 'share' | 'nominal'
 
 const CREDIT_UNIDAD_TABS: { id: CreditUnidad; label: string }[] = [
   { id: 'pib', label: '% del PIB' },
   { id: 'constante', label: 'Pesos constantes' },
+  { id: 'nominal', label: 'Nominal' },
+]
+
+const RECURSO_UNIDAD_TABS: { id: RecursoUnidad; label: string }[] = [
+  { id: 'share', label: '% del total' },
   { id: 'nominal', label: 'Nominal' },
 ]
 
@@ -77,6 +84,7 @@ export function PresupuestoProyectoPage() {
   const ejecucion = usePresupuestoEjecucion()
 
   const [creditUnidad, setCreditUnidad] = useState<CreditUnidad>('pib')
+  const [recursoUnidad, setRecursoUnidad] = useState<RecursoUnidad>('share')
   const [selectedYearOverride, setSelectedYearOverride] = useState<number | null>(null)
   const [selectedFinalidadId, setSelectedFinalidadId] = useState<number>(3)
 
@@ -262,9 +270,17 @@ export function PresupuestoProyectoPage() {
     stack: 'recursos',
     data: (recursos.data?.serie ?? []).map((year) => {
       const item = year.tipos.find((tipo) => tipo.id === id)
-      return { date: yearDate(year.anio), value: item?.monto ?? 0 }
+      const monto = item?.monto ?? 0
+      if (recursoUnidad === 'nominal') {
+        return { date: yearDate(year.anio), value: monto }
+      }
+      const total = year.tipos.reduce((sum, tipo) => sum + tipo.monto, 0)
+      return { date: yearDate(year.anio), value: shareOfTotal(monto, total) ?? 0 }
     }),
   }))
+
+  const formatRecurso = (value: number) =>
+    recursoUnidad === 'share' ? formatShare(value) : formatPresupuestoMillones(value)
 
   const hasFigurativas = (recursos.data?.serie ?? []).some(
     (year) => year.figurativas != null,
@@ -812,7 +828,9 @@ export function PresupuestoProyectoPage() {
 
           <DashboardPanel
             title="Recursos del proyecto"
-            description="Por tipo · pesos nominales"
+            description={
+              recursoUnidad === 'share' ? 'Por tipo · % del total' : 'Por tipo · pesos nominales'
+            }
             panelKey="proyecto-recursos-tipo"
             sources={[PRESUPUESTO_SOURCES.proyectoRecursos]}
             updatedAt={recursos.data?.actualizado}
@@ -845,17 +863,30 @@ export function PresupuestoProyectoPage() {
               </HistorialDialog>
             }
           >
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <SegmentedTabs
+                tabs={RECURSO_UNIDAD_TABS}
+                value={recursoUnidad}
+                onChange={(id) => setRecursoUnidad(id as RecursoUnidad)}
+                aria-label="Unidad de recursos del proyecto"
+              />
+              <p className="text-muted-foreground font-mono text-[10px]">
+                {recursoUnidad === 'share' ? '% del total' : 'Pesos nominales'}
+              </p>
+            </div>
             <TimeSeriesChart
               series={recursoSeries}
               height={280}
               xAxisYearLabels
               unionDates
-              formatValue={formatPresupuestoMillones}
-              yAxisFormatter={formatPresupuestoMillones}
+              yMin={recursoUnidad === 'share' ? 0 : undefined}
+              yMax={recursoUnidad === 'share' ? 100 : undefined}
+              formatValue={formatRecurso}
+              yAxisFormatter={formatRecurso}
             />
             <p className="text-muted-foreground mt-2 font-mono text-[10px]">
-              {PRESUPUESTO_MILLONES_NOTE}
-              {hasFigurativas ? ` ${RECURSOS_FIGURATIVAS_NOTE}` : ''}
+              {recursoUnidad === 'nominal' ? `${PRESUPUESTO_MILLONES_NOTE} ` : null}
+              {hasFigurativas ? RECURSOS_FIGURATIVAS_NOTE : null}
             </p>
           </DashboardPanel>
 

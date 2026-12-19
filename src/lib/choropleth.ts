@@ -24,7 +24,7 @@ const CHOROPLETH_PALETTES: Record<
     dark: ['#1e293b', '#1d4ed8', '#93c5fd'],
   },
   greenToRed: {
-    light: ['#c5d6a8', '#d4cc70', '#d0a24a', '#c16d40', '#8e3a35'],
+    light: ['#b8e06a', '#d4cc70', '#d0a24a', '#c16d40', '#8e3a35'],
     dark: ['#4e7a54', '#9a9442', '#c0943c', '#c2683e', '#c05650'],
   },
   deficitSurplus: {
@@ -168,6 +168,8 @@ export interface RobustColorScaleOptions {
 
 export interface RobustColorScale {
   cap: number
+  /** Sequential lower bound (min finite value, ≥ 0); 0 for diverging. */
+  floor: number
   min: number
   max: number
   diverging: boolean
@@ -194,6 +196,11 @@ export function robustColorScale(
   const diverging = options.diverging === true
   const minIntensity = options.minIntensity ?? ROBUST_MIN_INTENSITY
   const cap = robustAbsCap(values, options.percentile ?? ROBUST_CAP_PERCENTILE)
+  // Sequential scales start at the smallest value so tightly clustered
+  // positive data (e.g. per-capita amounts) still spreads across the ramp.
+  const finite = finiteValues(values).filter((value) => value >= 0)
+  const lowest = finite.length ? Math.min(...finite) : 0
+  const floor = !diverging && lowest < cap ? lowest : 0
 
   const transform = (value: number | null | undefined): number | null => {
     if (value == null || !Number.isFinite(value)) return null
@@ -206,11 +213,15 @@ export function robustColorScale(
       return value < 0 ? -t : t
     }
     if (value < 0) return 0
-    return applyMinIntensity(Math.sqrt(value / cap), minIntensity)
+    const span = cap - floor
+    if (span <= 0) return 1
+    const t = Math.sqrt(Math.max(0, value - floor) / span)
+    return Math.min(1, Math.max(minIntensity, t))
   }
 
   return {
     cap,
+    floor,
     min: diverging ? -1 : 0,
     max: 1,
     diverging,

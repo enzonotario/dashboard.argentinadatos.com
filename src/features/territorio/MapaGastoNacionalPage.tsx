@@ -93,7 +93,7 @@ export function MapaGastoNacionalPage() {
   const lastAnio = anios[anios.length - 1] ?? null
 
   const [anioOverride, setAnioOverride] = useState<number | null>(null)
-  const [unidad, setUnidad] = useState<UnidadPresupuesto>('nominal')
+  const [unidad, setUnidad] = useState<UnidadPresupuesto>('perCapita')
   const [medida, setMedida] = useState<MedidaGastoNacional>('devengado')
 
   const anio = anioOverride ?? closedYear ?? lastAnio
@@ -102,7 +102,9 @@ export function MapaGastoNacionalPage() {
     closedYear != null
       ? (loadedYears.find((item) => item.anio === closedYear)?.cerPromedioAnio ?? null)
       : null
-  const populationAvailable = yearHasPopulation(year)
+  const populationAvailable = year == null ? true : yearHasPopulation(year)
+  const perCapitaFallback =
+    unidad === 'perCapita' && year != null && !yearHasPopulation(year)
   const percentMeasure = isPercentMedida(medida)
   const effectiveUnidad: UnidadPresupuesto = percentMeasure
     ? 'nominal'
@@ -231,8 +233,8 @@ export function MapaGastoNacionalPage() {
           <MapControlField
             label="Unidad de cuenta"
             hint={
-              !populationAvailable && anio != null
-                ? `La población provincial no está disponible para ${anio}. Los pesos por habitante se pueden usar desde 2010.`
+              perCapitaFallback && anio != null
+                ? `Sin población provincial en ${anio}: se muestran pesos nominales. Por habitante desde 2010.`
                 : percentMeasure
                   ? 'El porcentaje de ejecución no depende de la unidad de cuenta.'
                   : undefined
@@ -387,6 +389,11 @@ export function MapaGastoNacionalPage() {
               sources={SOURCE_BADGES}
               updatedAt={indexQuery.data?.actualizado}
             />
+            <p className="text-muted-foreground mt-3 font-mono text-[10px]">
+              {indexQuery.data?.nota ??
+                year?.nota ??
+                'La Ciudad Autónoma de Buenos Aires concentra gasto de la administración central.'}
+            </p>
           </DashboardPanel>
 
           <DashboardPanel

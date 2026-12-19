@@ -156,6 +156,7 @@ export function DelitosPage() {
     : null
   const totalPais = year ? nationalHechos(year, tipoId) : null
   const residual = year?.residual.hechos ?? null
+  const tipoFiltrado = tipoId !== DELITO_TIPO_TODOS
   const tasaUnavailable = anio != null && anio < 2010
   const selectedName = selectedId ? (names.get(selectedId)?.nombre ?? selectedId) : ''
   const selectedProvince = selectedId
@@ -351,13 +352,15 @@ export function DelitosPage() {
             loading={loading}
           />
           <MapKpi
-            label="Sin ubicación"
+            label={tipoFiltrado ? 'Sin ubicación · todos los delitos' : 'Sin ubicación'}
             value={residual}
             format="number"
             unit="hechos"
             footer={
               residual != null
-                ? `${formatNumber(residual, { maximumFractionDigits: 0 })} hechos sin ubicación geográfica`
+                ? tipoFiltrado
+                  ? `${formatNumber(residual, { maximumFractionDigits: 0 })} hechos sin ubicación · todos los delitos`
+                  : `${formatNumber(residual, { maximumFractionDigits: 0 })} hechos sin ubicación geográfica`
                 : undefined
             }
             sources={SOURCE_BADGES}

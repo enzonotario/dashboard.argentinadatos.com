@@ -388,8 +388,8 @@ export function ChoroplethMap({
         return valueFormatter(raw)
       }
       if (t >= 1 - 1e-9) return `≥ ${valueFormatter(robust.cap)}`
-      if (t <= 1e-9) return valueFormatter(Math.max(0, domain.min))
-      return valueFormatter(robust.cap * t * t)
+      if (t <= 1e-9) return valueFormatter(robust.floor)
+      return valueFormatter(robust.floor + (robust.cap - robust.floor) * t * t)
     }
 
     const continuousMax = scaledMax === scaledMin ? scaledMin + 1 : scaledMax
