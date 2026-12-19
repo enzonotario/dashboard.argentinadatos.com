@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ChoroplethMap } from '@/components/charts/ChoroplethMap'
 import {
+  delitosSearchDefaults,
+  delitosSearchSchema,
   MapControlField,
   MapControls,
+  MapCopyLinkButton,
   MapExplorerLayout,
   MapKpi,
   MapLegendNote,
@@ -11,6 +14,7 @@ import {
   MapSelect,
   MapSegmentedToggle,
   MapYearSlider,
+  useMapSearchState,
   useMapSelection,
   type MapRankingRow,
 } from '@/components/map-explorer'
@@ -87,17 +91,30 @@ export function DelitosPage() {
   const indexQuery = useDelitosIndex()
   const tiposQuery = useDelitosTipos()
   const indiceQuery = useDepartamentosIndice()
-  const { selectedId, detailOpen, select, clear, onOpenChange } = useMapSelection()
+  const { search, setSearch } = useMapSearchState(
+    delitosSearchSchema,
+    delitosSearchDefaults,
+  )
+  const onSelectedIdChange = useCallback(
+    (id: string | null) => setSearch({ sel: id ?? undefined }),
+    [setSearch],
+  )
+  const { selectedId, detailOpen, select, onOpenChange } = useMapSelection({
+    selectedId: search.sel ?? null,
+    onSelectedIdChange,
+  })
 
   const years = indexQuery.data?.anios ?? []
   const latestYear = indexQuery.data?.ultimoAnio ?? years[years.length - 1] ?? null
 
-  const [anioOverride, setAnioOverride] = useState<number | null>(null)
-  const [tipoId, setTipoId] = useState(DELITO_TIPO_TODOS)
-  const [metrica, setMetrica] = useState<DelitoMetrica>('hechos')
-  const [level, setLevel] = useState<DelitosLevel>('departamentos')
-
-  const anio = anioOverride ?? latestYear
+  const tipoId = search.tipo
+  const metrica = search.metrica
+  const level = search.nivel
+  const defaultAnio = latestYear
+  const anio =
+    search.anio != null && (years.length === 0 || years.includes(search.anio))
+      ? search.anio
+      : defaultAnio
   const previousAnio = anio != null && years.includes(anio - 1) ? anio - 1 : null
 
   const yearQuery = useDelitosAnio(level, anio)
@@ -290,10 +307,15 @@ export function DelitosPage() {
             min={minYear ?? 2000}
             max={maxYear ?? 2025}
             disabled={years.length === 0}
-            onChange={setAnioOverride}
+            onChange={(next) =>
+              setSearch({ anio: next === defaultAnio ? undefined : next })
+            }
           />
           <MapControlField label="Tipo de delito">
-            <MapSelect value={tipoId} onChange={(e) => setTipoId(e.target.value)}>
+            <MapSelect
+              value={tipoId}
+              onChange={(e) => setSearch({ tipo: e.target.value })}
+            >
               <option value={DELITO_TIPO_TODOS}>Todos los delitos</option>
               {(tiposQuery.data ?? []).map((t) => (
                 <option key={t.id} value={t.id}>
@@ -306,7 +328,7 @@ export function DelitosPage() {
             label="Métrica"
             value={metrica}
             options={METRICA_TABS}
-            onChange={setMetrica}
+            onChange={(next) => setSearch({ metrica: next })}
           />
           <MapSegmentedToggle
             label="Nivel"
@@ -316,8 +338,7 @@ export function DelitosPage() {
               { id: 'provincias', label: 'Provincias' },
             ]}
             onChange={(next) => {
-              setLevel(next)
-              clear()
+              setSearch({ nivel: next, sel: undefined })
             }}
           />
         </MapControls>
@@ -383,6 +404,7 @@ export function DelitosPage() {
           error={error}
           empty={!loading && !error && !year}
           contentClassName="flex min-h-0 h-full flex-col p-0"
+          actions={<MapCopyLinkButton />}
         >
           <div className="min-h-0 flex-1">
             <ChoroplethMap

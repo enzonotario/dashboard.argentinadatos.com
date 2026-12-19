@@ -1,0 +1,216 @@
+import { z } from 'zod'
+
+/** URL values for `unidad` (Spanish, independent of internal ids). */
+export const MAP_UNIDAD_PARAMS = ['nominal', 'constantes', 'habitante'] as const
+export type MapUnidadParam = (typeof MAP_UNIDAD_PARAMS)[number]
+
+export type MapUnidadCuenta = 'nominal' | 'constante' | 'perCapita'
+
+export const MAPA_FISCAL_CATEGORIAS = ['resultado', 'ingresos', 'gastos'] as const
+export const MAPA_FISCAL_MEDIDAS = [
+  'resultadoFinanciero',
+  'resultadoPrimario',
+  'resultadoEconomico',
+  'resultadoFinancieroPct',
+  'resultadoPrimarioPct',
+  'resultadoEconomicoPct',
+  'ingresosTotales',
+  'ingresosCorrientes',
+  'ingresosTributariosPropios',
+  'transferenciasCorrientes',
+  'gastosTotales',
+  'gastosCorrientes',
+  'gastoPersonal',
+  'gastoCapital',
+] as const
+
+export const MAPA_GASTO_MEDIDAS = [
+  'devengado',
+  'vigente',
+  'presupuestado',
+  'ejecucionPct',
+] as const
+
+export const DELITOS_METRICAS = ['hechos', 'tasa', 'victimas'] as const
+export const DELITOS_NIVELES = ['departamentos', 'provincias'] as const
+
+const optionalYear = z.coerce.number().int().positive().optional().catch(undefined)
+
+const optionalId = z
+  .union([z.string(), z.number()])
+  .transform((value) => String(value).trim())
+  .pipe(z.string().min(1))
+  .optional()
+  .catch(undefined)
+
+const optionalPanel = z.string().min(1).optional().catch(undefined)
+
+function optionalEnum<T extends string>(values: readonly [T, ...T[]]) {
+  return z.enum(values).optional().catch(undefined)
+}
+
+export const mapaFiscalSearchSchema = z.object({
+  panel: optionalPanel,
+  anio: optionalYear,
+  unidad: optionalEnum(MAP_UNIDAD_PARAMS),
+  categoria: optionalEnum(MAPA_FISCAL_CATEGORIAS),
+  medida: optionalEnum(MAPA_FISCAL_MEDIDAS),
+  sel: optionalId,
+})
+
+export const mapaGastoSearchSchema = z.object({
+  panel: optionalPanel,
+  anio: optionalYear,
+  unidad: optionalEnum(MAP_UNIDAD_PARAMS),
+  medida: optionalEnum(MAPA_GASTO_MEDIDAS),
+  sel: optionalId,
+})
+
+export const delitosSearchSchema = z.object({
+  panel: optionalPanel,
+  anio: optionalYear,
+  tipo: optionalId,
+  metrica: optionalEnum(DELITOS_METRICAS),
+  nivel: optionalEnum(DELITOS_NIVELES),
+  sel: optionalId,
+})
+
+export type MapaFiscalSearch = {
+  anio: number | undefined
+  unidad: MapUnidadParam
+  categoria: (typeof MAPA_FISCAL_CATEGORIAS)[number]
+  medida: (typeof MAPA_FISCAL_MEDIDAS)[number]
+  sel: string | undefined
+}
+
+export type MapaGastoSearch = {
+  anio: number | undefined
+  unidad: MapUnidadParam
+  medida: (typeof MAPA_GASTO_MEDIDAS)[number]
+  sel: string | undefined
+}
+
+export type DelitosSearch = {
+  anio: number | undefined
+  tipo: string
+  metrica: (typeof DELITOS_METRICAS)[number]
+  nivel: (typeof DELITOS_NIVELES)[number]
+  sel: string | undefined
+}
+
+export const mapaFiscalSearchDefaults: MapaFiscalSearch = {
+  anio: undefined,
+  unidad: 'nominal',
+  categoria: 'resultado',
+  medida: 'resultadoFinanciero',
+  sel: undefined,
+}
+
+export const mapaGastoSearchDefaults: MapaGastoSearch = {
+  anio: undefined,
+  unidad: 'habitante',
+  medida: 'devengado',
+  sel: undefined,
+}
+
+export const delitosSearchDefaults: DelitosSearch = {
+  anio: undefined,
+  tipo: 'todos',
+  metrica: 'hechos',
+  nivel: 'departamentos',
+  sel: undefined,
+}
+
+export function unidadParamToCuenta(unidad: MapUnidadParam): MapUnidadCuenta {
+  if (unidad === 'constantes') return 'constante'
+  if (unidad === 'habitante') return 'perCapita'
+  return 'nominal'
+}
+
+export function cuentaToUnidadParam(unidad: MapUnidadCuenta): MapUnidadParam {
+  if (unidad === 'constante') return 'constantes'
+  if (unidad === 'perCapita') return 'habitante'
+  return 'nominal'
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value != null && !Array.isArray(value)
+}
+
+/**
+ * Parse raw URL search into a complete map-filter object.
+ * Unknown or invalid values fall back to `defaults`. Extra keys (e.g. `panel`)
+ * are ignored here; routes keep them separately.
+ */
+export function parseMapSearch<TDefaults extends Record<string, unknown>>(
+  schema: z.ZodType<unknown>,
+  raw: unknown,
+  defaults: TDefaults,
+): TDefaults {
+  const input = isPlainRecord(raw) ? raw : {}
+  const parsed = schema.safeParse(input)
+  const data = parsed.success && isPlainRecord(parsed.data) ? parsed.data : {}
+  const next = { ...defaults }
+  for (const key of Object.keys(defaults) as (keyof TDefaults)[]) {
+    const value = data[key as string]
+    if (value !== undefined) {
+      next[key] = value as TDefaults[keyof TDefaults]
+    }
+  }
+  return next
+}
+
+/** Drop keys whose value is missing or equal to the page default. */
+export function serializeMapSearch<TDefaults extends Record<string, unknown>>(
+  search: TDefaults,
+  defaults: TDefaults,
+): Partial<TDefaults> {
+  const next: Partial<TDefaults> = {}
+  for (const key of Object.keys(defaults) as (keyof TDefaults)[]) {
+    const value = search[key]
+    if (value === undefined || value === null || value === '') continue
+    if (Object.is(value, defaults[key])) continue
+    next[key] = value
+  }
+  return next
+}
+
+/** Route `validateSearch`: never throws; invalid fields become defaults. */
+export function validateMapSearch<TDefaults extends Record<string, unknown>>(
+  schema: z.ZodType<unknown>,
+  defaults: TDefaults,
+) {
+  return (search: Record<string, unknown>): TDefaults & { panel?: string } => {
+    const parsed = parseMapSearch(schema, search, defaults)
+    const panel =
+      typeof search.panel === 'string' && search.panel.length > 0
+        ? search.panel
+        : undefined
+    return panel ? { ...parsed, panel } : parsed
+  }
+}
+
+export function parsePathAndSearch(pathWithQuery: string): {
+  pathname: string
+  search: Record<string, unknown>
+} {
+  const url = new URL(pathWithQuery || '/', 'http://local.invalid')
+  const search: Record<string, unknown> = {}
+  for (const [key, value] of url.searchParams.entries()) {
+    search[key] = value
+  }
+  return { pathname: url.pathname || '/', search }
+}
+
+export function withSearchParams(
+  pathname: string,
+  params: Record<string, unknown>,
+): string {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === '') continue
+    search.set(key, String(value))
+  }
+  const query = search.toString()
+  return query ? `${pathname}?${query}` : pathname
+}

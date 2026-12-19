@@ -14,6 +14,7 @@ import {
 import { DataSourceBadge } from '@/components/metadata/DataSourceBadge'
 import { LastUpdated } from '@/components/metadata/LastUpdated'
 import { EmbedDialog } from '@/features/embed/EmbedDialog'
+import { embedPathFromLocation } from '@/features/embed/embed-url'
 import { useEmbedMode } from '@/features/embed/EmbedModeContext'
 import { useResolvedPanelKey } from '@/features/embed/PanelKeyContext'
 import { CAPTURE_EXCLUDE_ATTR } from '@/lib/panel-capture'
@@ -88,11 +89,13 @@ export function DashboardPanel({
   const panelRef = useRef<HTMLElement>(null)
   const [embedOpen, setEmbedOpen] = useState(false)
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const embedPath = pathname.startsWith('/embed') ? '/' : pathname
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr })
+  const embedPath = pathname.startsWith('/embed')
+    ? '/'
+    : embedPathFromLocation(pathname, searchStr)
   const resolvedKey = useResolvedPanelKey(panelKeyProp, title)
   const embedMode = useEmbedMode()
-  const isEmbedTarget =
-    Boolean(embedMode) && embedMode!.targetPanel === resolvedKey
+  const isEmbedTarget = Boolean(embedMode) && embedMode!.targetPanel === resolvedKey
 
   useLayoutEffect(() => {
     if (isEmbedTarget) embedMode?.markFound()
@@ -108,10 +111,7 @@ export function DashboardPanel({
     [sources, sourceName, sourceUrl],
   )
   const showFooter = Boolean(footer || badgeSources.length > 0 || updatedAt)
-  const sourceNames = useMemo(
-    () => badgeSources.map((s) => s.name),
-    [badgeSources],
-  )
+  const sourceNames = useMemo(() => badgeSources.map((s) => s.name), [badgeSources])
 
   const inEmbed = Boolean(embedMode)
   const shareDisabled = disableShare || inEmbed

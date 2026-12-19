@@ -1,15 +1,21 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ChoroplethMap } from '@/components/charts/ChoroplethMap'
 import {
+  cuentaToUnidadParam,
   MapControlField,
   MapControls,
+  MapCopyLinkButton,
   MapExplorerLayout,
   MapKpi,
   MapLegendNote,
   MapRanking,
   MapSelect,
   MapYearSlider,
+  mapaGastoSearchDefaults,
+  mapaGastoSearchSchema,
+  unidadParamToCuenta,
+  useMapSearchState,
   useMapSelection,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
@@ -75,7 +81,18 @@ export function MapaGastoNacionalPage() {
   const indexQuery = usePresupuestoProvinciasIndex()
   const anios = indexQuery.data?.anios ?? []
   const yearQueries = usePresupuestoProvinciasYears(anios)
-  const selection = useMapSelection()
+  const { search, setSearch } = useMapSearchState(
+    mapaGastoSearchSchema,
+    mapaGastoSearchDefaults,
+  )
+  const onSelectedIdChange = useCallback(
+    (id: string | null) => setSearch({ sel: id ?? undefined }),
+    [setSearch],
+  )
+  const selection = useMapSelection({
+    selectedId: search.sel ?? null,
+    onSelectedIdChange,
+  })
 
   const loadedYears = useMemo(
     () =>
@@ -92,11 +109,13 @@ export function MapaGastoNacionalPage() {
   const closedYear = latestClosedYearFromList(loadedYears)
   const lastAnio = anios[anios.length - 1] ?? null
 
-  const [anioOverride, setAnioOverride] = useState<number | null>(null)
-  const [unidad, setUnidad] = useState<UnidadPresupuesto>('perCapita')
-  const [medida, setMedida] = useState<MedidaGastoNacional>('devengado')
-
-  const anio = anioOverride ?? closedYear ?? lastAnio
+  const defaultAnio = closedYear ?? lastAnio
+  const unidad = unidadParamToCuenta(search.unidad)
+  const medida = search.medida
+  const anio =
+    search.anio != null && (anios.length === 0 || anios.includes(search.anio))
+      ? search.anio
+      : defaultAnio
   const year = loadedYears.find((item) => item.anio === anio)
   const cerRef =
     closedYear != null
@@ -243,7 +262,11 @@ export function MapaGastoNacionalPage() {
             <MapSelect
               value={effectiveUnidad}
               disabled={percentMeasure}
-              onChange={(e) => setUnidad(e.target.value as UnidadPresupuesto)}
+              onChange={(e) =>
+                setSearch({
+                  unidad: cuentaToUnidadParam(e.target.value as UnidadPresupuesto),
+                })
+              }
             >
               <option value="nominal">Pesos nominales</option>
               <option value="constante">{unidadLabel('constante', closedYear)}</option>
@@ -258,14 +281,18 @@ export function MapaGastoNacionalPage() {
             min={minYear ?? 2004}
             max={maxYear ?? 2026}
             disabled={anios.length === 0}
-            onChange={setAnioOverride}
+            onChange={(next) =>
+              setSearch({ anio: next === defaultAnio ? undefined : next })
+            }
             hint={partial}
           />
 
           <MapControlField label="Medida">
             <MapSelect
               value={medida}
-              onChange={(e) => setMedida(e.target.value as MedidaGastoNacional)}
+              onChange={(e) =>
+                setSearch({ medida: e.target.value as MedidaGastoNacional })
+              }
             >
               {MEDIDA_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -319,30 +346,33 @@ export function MapaGastoNacionalPage() {
           empty={!loading && !error && !year}
           contentClassName="flex min-h-0 h-full flex-col p-0"
           actions={
-            year ? (
-              <HistorialDialog
-                title={`Gasto nacional ${year.anio}`}
-                triggerLabel="Datos"
-                csvFilename={`gasto-nacional-${year.anio}.csv`}
-                csvRows={year.provincias.map((row) => ({
-                  id: row.id,
-                  nombre: row.nombre,
-                  poblacion: row.poblacion,
-                  presupuestado: row.presupuestado,
-                  vigente: row.vigente,
-                  devengado: row.devengado,
-                  pagado: row.pagado,
-                }))}
-                sources={SOURCE_BADGES}
-                updatedAt={indexQuery.data?.actualizado}
-              >
-                <HistorialTable
-                  data={year.provincias}
-                  columns={historialColumns}
-                  initialSorting={[{ id: 'nombre', desc: false }]}
-                />
-              </HistorialDialog>
-            ) : null
+            <>
+              <MapCopyLinkButton />
+              {year ? (
+                <HistorialDialog
+                  title={`Gasto nacional ${year.anio}`}
+                  triggerLabel="Datos"
+                  csvFilename={`gasto-nacional-${year.anio}.csv`}
+                  csvRows={year.provincias.map((row) => ({
+                    id: row.id,
+                    nombre: row.nombre,
+                    poblacion: row.poblacion,
+                    presupuestado: row.presupuestado,
+                    vigente: row.vigente,
+                    devengado: row.devengado,
+                    pagado: row.pagado,
+                  }))}
+                  sources={SOURCE_BADGES}
+                  updatedAt={indexQuery.data?.actualizado}
+                >
+                  <HistorialTable
+                    data={year.provincias}
+                    columns={historialColumns}
+                    initialSorting={[{ id: 'nombre', desc: false }]}
+                  />
+                </HistorialDialog>
+              ) : null}
+            </>
           }
         >
           <div className="min-h-0 flex-1">

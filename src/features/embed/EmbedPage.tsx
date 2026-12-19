@@ -16,7 +16,7 @@ import {
   isFramed,
   measureEmbedHeight,
 } from '@/features/embed/embed-resize'
-import { resolveEmbedPage } from '@/features/embed/page-loaders'
+import { normalizeEmbedPath, resolveEmbedPage } from '@/features/embed/page-loaders'
 import { trackPageView } from '@/lib/analytics'
 import { applyTheme, getSystemTheme, type Theme } from '@/lib/theme'
 
@@ -272,7 +272,11 @@ export function EmbedPage() {
 
   return (
     <div ref={rootRef}>
-      <EmbedShell key={`${path}::${panel}`} path={path} panel={panel} />
+      <EmbedShell
+        key={`${normalizeEmbedPath(path)}::${panel}`}
+        path={path}
+        panel={panel}
+      />
     </div>
   )
 }

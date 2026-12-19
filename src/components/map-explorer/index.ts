@@ -3,8 +3,9 @@
  *
  * Add a new map page:
  * 1. Create a feature page and a route under the matching section.
- * 2. Load values with the page's hooks; keep filters in local state.
- * 3. Render `<MapExplorerLayout>` and fill only the slots you need:
+ * 2. Load values with the page's hooks.
+ * 3. Put shareable filters in the URL (see "URL de filtros" below).
+ * 4. Render `<MapExplorerLayout>` and fill only the slots you need:
  *    - `header`: title, subtitle, optional subnav
  *    - `controls`: `<MapControls>` with `MapSelect`, `MapYearSlider`,
  *      `MapSegmentedToggle`, `MapControlField`
@@ -14,11 +15,28 @@
  *      (`level`, `palette`/`scale`, `showLabels`, `height="fill"`)
  *    - `footer`: `<MapLegendNote>` with sources
  *    - `detail`: `<MapUnitDetailSheet>` (or a thin wrapper) with KPI/chart slots
- * 4. Use `useMapSelection()` so map clicks and ranking rows share `selectedId`.
- * 5. Keep a stable `panelKey` on every embeddable panel or KPI card.
- * 6. Register the page in embed loaders, search, OG specs, and nav if needed.
+ * 5. Drive selection from `sel` with `useMapSelection({ selectedId, onSelectedIdChange })`
+ *    so map clicks, ranking rows and a shared URL open the same sheet.
+ * 6. Keep a stable `panelKey` on every embeddable panel or KPI card.
+ *    Put `<MapCopyLinkButton />` in the map panel `actions`.
+ * 7. Register the page in embed loaders, search, OG specs, and nav if needed.
  *
- * Filter URL sync is omitted: the root route currently keeps only `?panel=`.
+ * URL de filtros
+ * - Define un schema Zod, defaults y `validateMapSearch(schema, defaults)` en
+ *   `map-search.ts` (o junto a la página). Claves cortas en español: `anio`,
+ *   `unidad`, `sel`, etc.
+ * - En la ruta: `validateSearch` + `search.middlewares: [stripSearchParams(defaults)]`.
+ *   El root sigue validando solo `?panel=`; no lo pises.
+ * - En la página: `const { search, setSearch } = useMapSearchState(schema, defaults)`.
+ *   Valores inválidos caen al default. Los defaults no se escriben en la URL.
+ *   `setSearch` usa `navigate({ search, replace: true })`.
+ * - `anio` omitido = último año disponible de los datos (el default de año no es
+ *   estático). Al elegir ese año, pasá `anio: undefined`.
+ * - `sel` es el id de provincia o departamento. Cerrar el sheet lo saca de la URL.
+ * - Embeds: `/embed?path=/territorio/delitos&panel=…` sigue andando. Si `path`
+ *   trae query (`/territorio/delitos?anio=2020&sel=66`), el widget aplica esos
+ *   filtros. El menú del panel copia el path con los filtros actuales.
+ * - El prerender visita las rutas sin query; no hace falta un HTML por combinación.
  */
 export { MapExplorerLayout } from './MapExplorerLayout'
 export type { MapExplorerLayoutProps } from './MapExplorerLayout'
@@ -30,11 +48,32 @@ export {
   MapYearSlider,
   mapSelectClassName,
 } from './MapControls'
+export { MapCopyLinkButton } from './MapCopyLinkButton'
 export { MapKpi } from './MapKpi'
 export { MapLegendNote } from './MapLegendNote'
 export { MapRanking, MapRankingFooter } from './MapRanking'
 export type { MapRankingRow } from './MapRanking'
 export { MapDetailKpi, MapDetailKpiGrid, MapUnitDetailSheet } from './MapUnitDetailSheet'
+export {
+  cuentaToUnidadParam,
+  delitosSearchDefaults,
+  delitosSearchSchema,
+  mapaFiscalSearchDefaults,
+  mapaFiscalSearchSchema,
+  mapaGastoSearchDefaults,
+  mapaGastoSearchSchema,
+  parseMapSearch,
+  serializeMapSearch,
+  unidadParamToCuenta,
+  validateMapSearch,
+} from './map-search'
+export type {
+  DelitosSearch,
+  MapaFiscalSearch,
+  MapaGastoSearch,
+  MapUnidadParam,
+} from './map-search'
 export { useMapIsMobile } from './use-map-is-mobile'
+export { useMapSearchState } from './use-map-search-state'
 export { useMapSelection } from './use-map-selection'
-export type { MapSelection } from './use-map-selection'
+export type { MapSelection, MapSelectionControl } from './use-map-selection'

@@ -1,4 +1,18 @@
-import { createRoute, lazyRouteComponent, type AnyRoute } from '@tanstack/react-router'
+import {
+  createRoute,
+  lazyRouteComponent,
+  stripSearchParams,
+  type AnyRoute,
+} from '@tanstack/react-router'
+import {
+  delitosSearchDefaults,
+  delitosSearchSchema,
+  mapaFiscalSearchDefaults,
+  mapaFiscalSearchSchema,
+  mapaGastoSearchDefaults,
+  mapaGastoSearchSchema,
+  validateMapSearch,
+} from '@/components/map-explorer'
 
 /** Routes owned by the Territorio feature. Register every /territorio route here. */
 export function createTerritorioRoutes(parent: AnyRoute) {
@@ -21,6 +35,10 @@ export function createTerritorioRoutes(parent: AnyRoute) {
   const mapaFiscal = createRoute({
     getParentRoute: () => parent,
     path: '/territorio/mapa-fiscal',
+    validateSearch: validateMapSearch(mapaFiscalSearchSchema, mapaFiscalSearchDefaults),
+    search: {
+      middlewares: [stripSearchParams(mapaFiscalSearchDefaults)],
+    },
     component: lazyRouteComponent(
       () => import('@/features/territorio/MapaFiscalPage'),
       'MapaFiscalPage',
@@ -29,6 +47,10 @@ export function createTerritorioRoutes(parent: AnyRoute) {
   const mapaGasto = createRoute({
     getParentRoute: () => parent,
     path: '/territorio/mapa-gasto',
+    validateSearch: validateMapSearch(mapaGastoSearchSchema, mapaGastoSearchDefaults),
+    search: {
+      middlewares: [stripSearchParams(mapaGastoSearchDefaults)],
+    },
     component: lazyRouteComponent(
       () => import('@/features/territorio/MapaGastoNacionalPage'),
       'MapaGastoNacionalPage',
@@ -37,6 +59,10 @@ export function createTerritorioRoutes(parent: AnyRoute) {
   const delitos = createRoute({
     getParentRoute: () => parent,
     path: '/territorio/delitos',
+    validateSearch: validateMapSearch(delitosSearchSchema, delitosSearchDefaults),
+    search: {
+      middlewares: [stripSearchParams(delitosSearchDefaults)],
+    },
     component: lazyRouteComponent(
       () => import('@/features/territorio/DelitosPage'),
       'DelitosPage',

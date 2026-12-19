@@ -292,10 +292,17 @@ const lazyByPath = new Map<string, EmbedPageComponent>(
   PAGE_DEFS.map((d) => [d.path, lazy(d.load)]),
 )
 
+/** Pathname only: drop `?query` so `/territorio/delitos?anio=2020` still resolves. */
+export function embedPathname(path: string): string {
+  const queryAt = path.indexOf('?')
+  return queryAt === -1 ? path : path.slice(0, queryAt)
+}
+
 /** Normalize pathname for lookup (`/` kept; no trailing slash otherwise). */
 export function normalizeEmbedPath(path: string): string {
-  if (!path || path === '/') return '/'
-  const withSlash = path.startsWith('/') ? path : `/${path}`
+  const pathname = embedPathname(path)
+  if (!pathname || pathname === '/') return '/'
+  const withSlash = pathname.startsWith('/') ? pathname : `/${pathname}`
   return withSlash.replace(/\/+$/, '') || '/'
 }
 

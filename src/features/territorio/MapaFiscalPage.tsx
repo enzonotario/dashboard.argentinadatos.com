@@ -1,14 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { ChoroplethMap } from '@/components/charts/ChoroplethMap'
 import {
+  cuentaToUnidadParam,
   MapControlField,
   MapControls,
+  MapCopyLinkButton,
   MapExplorerLayout,
   MapKpi,
   MapLegendNote,
   MapRanking,
   MapSelect,
   MapYearSlider,
+  mapaFiscalSearchDefaults,
+  mapaFiscalSearchSchema,
+  unidadParamToCuenta,
+  useMapSearchState,
   useMapSelection,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
@@ -60,7 +66,18 @@ export function MapaFiscalPage() {
   const indexQuery = useEjecucionIndex()
   const anios = indexQuery.data?.anios ?? []
   const yearQueries = useEjecucionYears(anios)
-  const selection = useMapSelection()
+  const { search, setSearch } = useMapSearchState(
+    mapaFiscalSearchSchema,
+    mapaFiscalSearchDefaults,
+  )
+  const onSelectedIdChange = useCallback(
+    (id: string | null) => setSearch({ sel: id ?? undefined }),
+    [setSearch],
+  )
+  const selection = useMapSelection({
+    selectedId: search.sel ?? null,
+    onSelectedIdChange,
+  })
 
   const loadedYears = useMemo(
     () =>
@@ -77,12 +94,18 @@ export function MapaFiscalPage() {
   const closedYear = latestClosedYear(loadedYears)
   const lastAnio = anios[anios.length - 1] ?? null
 
-  const [anioOverride, setAnioOverride] = useState<number | null>(null)
-  const [unidad, setUnidad] = useState<UnidadCuenta>('nominal')
-  const [categoria, setCategoria] = useState<CategoriaFiscal>('resultado')
-  const [medida, setMedida] = useState<MedidaFiscal>('resultadoFinanciero')
-
-  const anio = anioOverride ?? closedYear ?? lastAnio
+  const defaultAnio = closedYear ?? lastAnio
+  const categoria = search.categoria
+  const medida = MEDIDAS_POR_CATEGORIA[categoria].some(
+    (option) => option.id === search.medida,
+  )
+    ? search.medida
+    : defaultMedida(categoria)
+  const unidad = unidadParamToCuenta(search.unidad)
+  const anio =
+    search.anio != null && (anios.length === 0 || anios.includes(search.anio))
+      ? search.anio
+      : defaultAnio
   const year = loadedYears.find((item) => item.anio === anio)
   const cerMap = useMemo(() => cerByYear(loadedYears), [loadedYears])
   const cerRef = closedYear != null ? (cerMap.get(closedYear) ?? null) : null
@@ -163,8 +186,7 @@ export function MapaFiscalPage() {
   )
 
   function onCategoriaChange(next: CategoriaFiscal) {
-    setCategoria(next)
-    setMedida(defaultMedida(next))
+    setSearch({ categoria: next, medida: defaultMedida(next) })
   }
 
   const palette = isResultMeasure(medida) ? 'deficitSurplus' : 'blues'
@@ -204,7 +226,11 @@ export function MapaFiscalPage() {
             <MapSelect
               value={effectiveUnidad}
               disabled={percentMeasure}
-              onChange={(e) => setUnidad(e.target.value as UnidadCuenta)}
+              onChange={(e) =>
+                setSearch({
+                  unidad: cuentaToUnidadParam(e.target.value as UnidadCuenta),
+                })
+              }
             >
               <option value="nominal">Pesos nominales</option>
               <option value="constante">{unidadLabel('constante', closedYear)}</option>
@@ -219,7 +245,9 @@ export function MapaFiscalPage() {
             min={minYear ?? 2005}
             max={maxYear ?? 2026}
             disabled={anios.length === 0}
-            onChange={setAnioOverride}
+            onChange={(next) =>
+              setSearch({ anio: next === defaultAnio ? undefined : next })
+            }
             hint={partial}
           />
 
@@ -239,7 +267,7 @@ export function MapaFiscalPage() {
           <MapControlField label="Medida">
             <MapSelect
               value={medida}
-              onChange={(e) => setMedida(e.target.value as MedidaFiscal)}
+              onChange={(e) => setSearch({ medida: e.target.value as MedidaFiscal })}
             >
               {MEDIDAS_POR_CATEGORIA[categoria].map((option) => (
                 <option key={option.id} value={option.id}>
@@ -292,31 +320,34 @@ export function MapaFiscalPage() {
           empty={!loading && !error && !year}
           contentClassName="flex min-h-0 h-full flex-col p-0"
           actions={
-            year ? (
-              <HistorialDialog
-                title={`Ejecución ${year.anio}`}
-                triggerLabel="Datos"
-                csvFilename={`ejecucion-provincial-${year.anio}.csv`}
-                csvRows={year.provincias.map((row) => ({
-                  id: row.id,
-                  nombre: row.nombre,
-                  poblacion: row.poblacion,
-                  ingresosTotales: row.ingresosTotales,
-                  gastosTotales: row.gastosTotales,
-                  resultadoFinanciero: row.resultadoFinanciero,
-                  resultadoPrimario: row.resultadoPrimario,
-                  resultadoEconomico: row.resultadoEconomico,
-                }))}
-                sources={SOURCE_BADGES}
-                updatedAt={indexQuery.data?.actualizado}
-              >
-                <HistorialTable
-                  data={year.provincias}
-                  columns={historialColumns}
-                  initialSorting={[{ id: 'nombre', desc: false }]}
-                />
-              </HistorialDialog>
-            ) : null
+            <>
+              <MapCopyLinkButton />
+              {year ? (
+                <HistorialDialog
+                  title={`Ejecución ${year.anio}`}
+                  triggerLabel="Datos"
+                  csvFilename={`ejecucion-provincial-${year.anio}.csv`}
+                  csvRows={year.provincias.map((row) => ({
+                    id: row.id,
+                    nombre: row.nombre,
+                    poblacion: row.poblacion,
+                    ingresosTotales: row.ingresosTotales,
+                    gastosTotales: row.gastosTotales,
+                    resultadoFinanciero: row.resultadoFinanciero,
+                    resultadoPrimario: row.resultadoPrimario,
+                    resultadoEconomico: row.resultadoEconomico,
+                  }))}
+                  sources={SOURCE_BADGES}
+                  updatedAt={indexQuery.data?.actualizado}
+                >
+                  <HistorialTable
+                    data={year.provincias}
+                    columns={historialColumns}
+                    initialSorting={[{ id: 'nombre', desc: false }]}
+                  />
+                </HistorialDialog>
+              ) : null}
+            </>
           }
         >
           <div className="min-h-0 flex-1">

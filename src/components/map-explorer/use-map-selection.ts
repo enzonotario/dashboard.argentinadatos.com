@@ -11,43 +11,76 @@ export interface MapSelection {
   onOpenChange: (open: boolean) => void
 }
 
+export interface MapSelectionControl {
+  selectedId: string | null
+  onSelectedIdChange: (id: string | null) => void
+}
+
 /**
  * Shared selection for map units and ranking rows.
  * Selecting a unit opens the detail sheet; clicking the same unit again closes it.
+ * Pass `control` to keep `sel` in the URL: a present id opens the sheet, closing clears it.
  */
-export function useMapSelection(): MapSelection {
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [open, setOpen] = useState(false)
+export function useMapSelection(control?: MapSelectionControl): MapSelection {
+  const [uncontrolledId, setUncontrolledId] = useState<string | null>(null)
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
+  const controlledId = control?.selectedId
+  const onSelectedIdChange = control?.onSelectedIdChange
+  const controlled = onSelectedIdChange != null
 
-  const select = useCallback((id: string) => {
-    setSelectedId(id)
-    setOpen(true)
-  }, [])
+  const selectedId = controlled ? (controlledId ?? null) : uncontrolledId
+  const open = controlled ? selectedId != null : uncontrolledOpen
+
+  const select = useCallback(
+    (id: string) => {
+      if (onSelectedIdChange) {
+        onSelectedIdChange(id)
+        return
+      }
+      setUncontrolledId(id)
+      setUncontrolledOpen(true)
+    },
+    [onSelectedIdChange],
+  )
 
   const close = useCallback(() => {
-    setOpen(false)
-  }, [])
+    if (onSelectedIdChange) {
+      onSelectedIdChange(null)
+      return
+    }
+    setUncontrolledOpen(false)
+  }, [onSelectedIdChange])
 
   const clear = useCallback(() => {
-    setSelectedId(null)
-    setOpen(false)
-  }, [])
+    if (onSelectedIdChange) {
+      onSelectedIdChange(null)
+      return
+    }
+    setUncontrolledId(null)
+    setUncontrolledOpen(false)
+  }, [onSelectedIdChange])
 
   const toggle = useCallback(
     (id: string) => {
       if (selectedId === id && open) {
-        setOpen(false)
+        close()
         return
       }
-      setSelectedId(id)
-      setOpen(true)
+      select(id)
     },
-    [open, selectedId],
+    [close, open, select, selectedId],
   )
 
-  const onOpenChange = useCallback((next: boolean) => {
-    setOpen(next)
-  }, [])
+  const onOpenChange = useCallback(
+    (next: boolean) => {
+      if (!next) {
+        close()
+        return
+      }
+      if (!onSelectedIdChange) setUncontrolledOpen(true)
+    },
+    [close, onSelectedIdChange],
+  )
 
   return {
     selectedId,
