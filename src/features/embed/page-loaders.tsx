@@ -182,6 +182,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/gobierno/presupuesto-proyecto',
+    load: () =>
+      import('@/features/gobierno/PresupuestoProyectoPage').then((m) => ({
+        default: m.PresupuestoProyectoPage,
+      })),
+  },
+  {
     path: '/gobierno/ingresos-gastos',
     load: () =>
       import('@/features/gobierno/IngresosGastosPage').then((m) => ({

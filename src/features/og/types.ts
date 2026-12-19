@@ -145,6 +145,7 @@ export type OgRankingSelector =
   | 'delitos-departamentos'
   | 'fiscal-surplus-deficit'
   | 'presupuesto-finalidades'
+  | 'presupuesto-proyecto-finalidades'
   | 'gasto-nacional-provincias'
   | 'provincias-poblacion'
   | 'bloques-diputados'

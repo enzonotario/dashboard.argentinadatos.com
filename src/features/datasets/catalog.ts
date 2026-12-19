@@ -99,6 +99,7 @@ import {
   fetchPresupuestoFinalidad,
   fetchPresupuestoProvinciasAnio,
   fetchPresupuestoProvinciasIndex,
+  fetchPresupuestoProyecto,
 } from '@/services/presupuesto'
 import { API_BASE_URL, GEOREF_API_URL, SERIES_API_URL, seriesGet } from '@/services/api'
 import type { DolarCasa } from '@/types/economia'
@@ -831,6 +832,36 @@ export const DATASETS: DatasetDefinition[] = [
           parcial: year.parcial,
         })),
       )
+    },
+  },
+  {
+    id: 'presupuesto-proyecto',
+    name: 'Proyecto de ley de presupuesto nacional',
+    category: 'Gobierno',
+    description:
+      'Totales anuales del proyecto de ley de presupuesto: gasto, recursos, resultado y estado de aprobación',
+    agency: 'ArgentinaDatos',
+    originalSource: 'Ministerio de Economía – Presupuesto Ciudadano (ONP)',
+    endpointUrl: PRESUPUESTO_ENDPOINTS.proyecto,
+    frequency: 'Anual',
+    unit: 'millones de pesos',
+    coverage: 'Administración nacional, 2018–2027',
+    docsUrl: `${DOCS.argentinaDatos}operations/get-finanzas-presupuesto-proyecto`,
+    chartable: true,
+    chartKeys: ['gastoTotal', 'recursosTotal', 'resultado'],
+    fetcher: async () => {
+      const data = await fetchPresupuestoProyecto()
+      return data.totales.map((row) => ({
+        fecha: `${row.anio}-12-31`,
+        anio: row.anio,
+        gastoTotal: row.gastoTotal,
+        recursosTotal: row.recursosTotal,
+        resultado: row.resultado,
+        leyAprobada: row.leyAprobada,
+        creditoInicialEjecucion: row.creditoInicialEjecucion ?? null,
+        devengado: row.devengado ?? null,
+        cerPromedioAnio: row.cerPromedioAnio,
+      }))
     },
   },
   {

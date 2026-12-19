@@ -50,6 +50,11 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
     selector: 'presupuesto-finalidades',
     top: 5,
   },
+  '/gobierno/presupuesto-proyecto': {
+    kind: 'ranking',
+    selector: 'presupuesto-proyecto-finalidades',
+    top: 5,
+  },
   '/gobierno/ingresos-gastos': { kind: 'series', selector: 'fiscal-primario', points: 24 },
   '/gobierno/presidencia': { kind: 'series', selector: 'confianza-gobierno', points: 36 },
   '/gobierno/elecciones': { kind: 'ranking', selector: 'elecciones', top: 5 },

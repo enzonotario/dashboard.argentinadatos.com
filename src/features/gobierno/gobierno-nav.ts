@@ -5,6 +5,7 @@ export const GOBIERNO_NAV = [
   { to: '/gobierno/votaciones', label: 'Votaciones' },
   { to: '/gobierno/presupuesto', label: 'Presupuesto' },
   { to: '/gobierno/presupuesto-nacional', label: 'Presupuesto nacional' },
+  { to: '/gobierno/presupuesto-proyecto', label: 'Proyecto 2027' },
   { to: '/gobierno/ingresos-gastos', label: 'Ingresos/gastos' },
   { to: '/gobierno/presidencia', label: 'Presidencia' },
   { to: '/gobierno/elecciones', label: 'Elecciones 2027' },

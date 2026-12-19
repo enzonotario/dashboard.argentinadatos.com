@@ -124,6 +124,12 @@ No `openapi.json` was present in this dashboard worktree.
 | National spending by province (index) | `https://api.argentinadatos.com/v1/finanzas/presupuesto/provincias` | DGSIAF / AD | Annual | years `2004`–`2026` | Yes | `{ anios, provincias, otros, nota }` |
 | National spending by province (year) | `https://api.argentinadatos.com/v1/finanzas/presupuesto/provincias/{anio}` | DGSIAF, INDEC, BCRA / AD | Annual | 2025 closed; 2026 partial | Yes | `{ anio, parcial, cerPromedioAnio, provincias: [{ id, nombre, presupuestado, vigente, devengado, pagado, poblacion }], otros, totales, nota }` |
 | National spending by province (series) | `https://api.argentinadatos.com/v1/finanzas/presupuesto/provincias/series/{id}` | DGSIAF / AD | Annual | 2004–2026 | Yes | `{ id, nombre, serie: [{ anio, presupuestado, vigente, devengado, pagado, poblacion, cerPromedioAnio }] }` |
+| Budget bill totals | `https://api.argentinadatos.com/v1/finanzas/presupuesto/proyecto` | Ministerio de Economía – Presupuesto Ciudadano (ONP) / AD | Annual | 2018–2027 | Yes | `{ tipo: "proyecto", totales: [{ anio, gastoTotal, recursosTotal, resultado, cerPromedioAnio, leyAprobada, creditoInicialEjecucion?, devengado? }] }` |
+| Budget bill by finalidad | `https://api.argentinadatos.com/v1/finanzas/presupuesto/proyecto/finalidad` | ONP / AD | Annual | 2018–2027 | Yes | `{ serie: [{ anio, finalidades: [{ id, nombre, credito, funciones }] }] }` |
+| Budget bill by jurisdicción | `https://api.argentinadatos.com/v1/finanzas/presupuesto/proyecto/jurisdicciones` | ONP / AD | Annual | 2018–2027 | Yes | `{ serie: [{ anio, jurisdicciones: [{ id, nombre, credito }] }] }` |
+| Budget bill by inciso | `https://api.argentinadatos.com/v1/finanzas/presupuesto/proyecto/incisos` | ONP / AD | Annual | 2018–2027 | Yes | `{ serie: [{ anio, incisos: [{ id, nombre, credito }] }] }` |
+| Budget bill resources | `https://api.argentinadatos.com/v1/finanzas/presupuesto/proyecto/recursos` | ONP / AD | Annual | 2018–2027 | Yes | `{ serie: [{ anio, tipos: [{ id, nombre, monto }], figurativas? }] }` |
+| Budget bill childhood 2027 | `https://api.argentinadatos.com/v1/finanzas/presupuesto/proyecto/ninez` | ONP / AD | Annual | 2027 | Yes | `{ total, totalPonderado, pctGasto, programas, porJurisdiccion? }` |
 
 ---
 
@@ -167,7 +173,7 @@ From OpenAPI (`docs/public/openapi.json`), all `GET` paths under `https://api.ar
 
 **Finanzas provincias:** `/v1/finanzas/provincias/ejecucion`, `/v1/finanzas/provincias/ejecucion/{anio}`, `/v1/finanzas/provincias/ejecucion/series/{id}`  
 
-**Finanzas presupuesto:** `/v1/finanzas/presupuesto/ejecucion`, `/v1/finanzas/presupuesto/finalidad`, `/v1/finanzas/presupuesto/provincias`, `/v1/finanzas/presupuesto/provincias/{anio}`, `/v1/finanzas/presupuesto/provincias/series/{id}`  
+**Finanzas presupuesto:** `/v1/finanzas/presupuesto/ejecucion`, `/v1/finanzas/presupuesto/finalidad`, `/v1/finanzas/presupuesto/provincias`, `/v1/finanzas/presupuesto/provincias/{anio}`, `/v1/finanzas/presupuesto/provincias/series/{id}`, `/v1/finanzas/presupuesto/proyecto`, `/v1/finanzas/presupuesto/proyecto/finalidad`, `/v1/finanzas/presupuesto/proyecto/jurisdicciones`, `/v1/finanzas/presupuesto/proyecto/incisos`, `/v1/finanzas/presupuesto/proyecto/recursos`, `/v1/finanzas/presupuesto/proyecto/ninez`  
 
 **Finanzas tasas / crédito / productos:** `tasas/depositos30Dias`, `plazoFijo`, `plazoFijoUsd`, `plazoFijoPrecancelable`, `plazoFijoUvaPagoPeriodico`, `bonos-cer`, `cauciones/ars`, `cauciones/usd`, `creditos/hipotecariosUva`, `prestamosPersonales`, `prestamosPersonalesBcra`, `cuentas-remuneradas-usd`, `rendimientos`, `rendimientos/{entidad}`, `remesas`, `fal`, `criptopesos`, `mcp`, `brokers/comisiones`, `cobros/comisiones`  
 

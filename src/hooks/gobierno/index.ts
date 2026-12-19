@@ -10,6 +10,12 @@ export { useResultadoFiscal } from './useResultadoFiscal'
 export {
   usePresupuestoEjecucion,
   usePresupuestoFinalidad,
+  usePresupuestoProyecto,
+  usePresupuestoProyectoFinalidad,
+  usePresupuestoProyectoIncisos,
+  usePresupuestoProyectoJurisdicciones,
+  usePresupuestoProyectoNinez,
+  usePresupuestoProyectoRecursos,
 } from './usePresupuesto'
 export { useIngresosGastos } from './useIngresosGastos'
 export { useEventosPresidenciales, usePresidentes } from './usePresidentes'

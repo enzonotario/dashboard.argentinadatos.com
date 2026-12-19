@@ -179,11 +179,22 @@ const datosRoot = join(
 )
 const worktreeRoot =
   '/home/enzo/.t3/worktrees/esjs-argentina-datos-api/t3-6b5b0da2-b01aaa586df28eaf/datos/v1/finanzas/presupuesto'
+const proyectoWorktreeRoot =
+  '/home/enzo/.t3/worktrees/esjs-argentina-datos-api/t3-f6a059cd-20076933ebe5cbc7/datos/v1/finanzas/presupuesto'
 const localRoot = existsSync(join(datosRoot, 'finalidad/index.json'))
   ? datosRoot
   : existsSync(join(worktreeRoot, 'finalidad/index.json'))
     ? worktreeRoot
-    : null
+    : existsSync(join(proyectoWorktreeRoot, 'finalidad/index.json'))
+      ? proyectoWorktreeRoot
+      : null
+const proyectoRoot = existsSync(join(datosRoot, 'proyecto/index.json'))
+  ? datosRoot
+  : existsSync(join(proyectoWorktreeRoot, 'proyecto/index.json'))
+    ? proyectoWorktreeRoot
+    : localRoot && existsSync(join(localRoot, 'proyecto/index.json'))
+      ? localRoot
+      : null
 
 if (localRoot) {
   const finalidad = JSON.parse(
@@ -235,6 +246,113 @@ if (ejecucionPath && existsSync(ejecucionPath)) {
   if (closed && previous) {
     const delta = pibShareDelta(closed.devengadoPctPib, previous.devengadoPctPib)
     assert(delta != null, 'closed years have PIB share delta')
+  }
+}
+
+if (proyectoRoot) {
+  const proyecto = JSON.parse(
+    readFileSync(join(proyectoRoot, 'proyecto/index.json'), 'utf8'),
+  )
+  const finalidad = JSON.parse(
+    readFileSync(join(proyectoRoot, 'proyecto/finalidad/index.json'), 'utf8'),
+  )
+  const jurisdicciones = JSON.parse(
+    readFileSync(join(proyectoRoot, 'proyecto/jurisdicciones/index.json'), 'utf8'),
+  )
+  const incisos = JSON.parse(
+    readFileSync(join(proyectoRoot, 'proyecto/incisos/index.json'), 'utf8'),
+  )
+  const recursos = JSON.parse(
+    readFileSync(join(proyectoRoot, 'proyecto/recursos/index.json'), 'utf8'),
+  )
+  const ninez = JSON.parse(
+    readFileSync(join(proyectoRoot, 'proyecto/ninez/index.json'), 'utf8'),
+  )
+
+  const ejecucionFile = join(proyectoRoot, 'ejecucion/index.json')
+  const ejecucion = existsSync(ejecucionFile)
+    ? JSON.parse(readFileSync(ejecucionFile, 'utf8'))
+    : null
+
+  for (const total of proyecto.totales) {
+    const yearFin = finalidad.serie.find((row) => row.anio === total.anio)
+    const yearJur = jurisdicciones.serie.find((row) => row.anio === total.anio)
+    const yearInc = incisos.serie.find((row) => row.anio === total.anio)
+    const yearRec = recursos.serie.find((row) => row.anio === total.anio)
+    assert(yearFin && yearJur && yearInc && yearRec, `proyecto series missing ${total.anio}`)
+
+    const finSum = yearFin.finalidades.reduce((acc, item) => acc + item.credito, 0)
+    const jurSum = yearJur.jurisdicciones.reduce((acc, item) => acc + item.credito, 0)
+    const incSum = yearInc.incisos.reduce((acc, item) => acc + item.credito, 0)
+    const recSum = yearRec.tipos.reduce((acc, item) => acc + item.monto, 0)
+    const finShare = yearFin.finalidades.reduce(
+      (acc, item) => acc + (shareOfTotal(item.credito, finSum) ?? 0),
+      0,
+    )
+    const jurShare = yearJur.jurisdicciones.reduce(
+      (acc, item) => acc + (shareOfTotal(item.credito, jurSum) ?? 0),
+      0,
+    )
+    const incShare = yearInc.incisos.reduce(
+      (acc, item) => acc + (shareOfTotal(item.credito, incSum) ?? 0),
+      0,
+    )
+    const recShare = yearRec.tipos.reduce(
+      (acc, item) => acc + (shareOfTotal(item.monto, recSum) ?? 0),
+      0,
+    )
+    assert(Math.abs(finShare - 100) < 0.05, `proyecto finalidad shares ${total.anio}`)
+    assert(Math.abs(jurShare - 100) < 0.05, `proyecto jurisdiccion shares ${total.anio}`)
+    assert(Math.abs(incShare - 100) < 0.05, `proyecto inciso shares ${total.anio}`)
+    assert(Math.abs(recShare - 100) < 0.05, `proyecto recurso shares ${total.anio}`)
+    assert(
+      Math.abs(finSum - total.gastoTotal) / total.gastoTotal < 0.001,
+      `proyecto finalidad sum ${total.anio}`,
+    )
+    assert(
+      Math.abs(recSum - total.recursosTotal) / total.recursosTotal < 0.001,
+      `proyecto recursos sum ${total.anio}`,
+    )
+
+    if (total.creditoInicialEjecucion) {
+      const ratio = total.gastoTotal / total.creditoInicialEjecucion
+      assert(
+        ratio > 0.5 && ratio < 2.5,
+        `proyecto/creditoInicial ${total.anio} ratio ${ratio}`,
+      )
+    }
+    if (total.devengado) {
+      const ratio = total.devengado / total.gastoTotal
+      assert(ratio > 0.5 && ratio < 2.5, `devengado/proyecto ${total.anio} ratio ${ratio}`)
+    }
+    if (ejecucion && total.creditoInicialEjecucion) {
+      const exec = ejecucion.serie.find((row) => row.anio === total.anio)
+      if (exec) {
+        assert(
+          Math.abs(exec.creditoPresupuestado - total.creditoInicialEjecucion) < 1,
+          `credito inicial ${total.anio} vs ejecucion`,
+        )
+      }
+    }
+  }
+
+  const ponderado = ninez.programas.reduce((acc, item) => acc + item.creditoPonderado, 0)
+  assert(
+    Math.abs(ponderado - ninez.totalPonderado) / ninez.totalPonderado < 0.001,
+    'ninez programas sum to totalPonderado',
+  )
+  const asignaciones = ninez.programas.find(
+    (item) => item.programaNombre === 'Asignaciones Familiares',
+  )
+  const auh = asignaciones?.subprogramas?.find((item) =>
+    String(item.nombre).includes('Asignacion Universal'),
+  )
+  assert(auh && auh.creditoPonderado > 9_000_000, 'AUH nested under Asignaciones Familiares')
+  assert(Array.isArray(ninez.porJurisdiccion) && ninez.porJurisdiccion.length > 0, 'ninez porJurisdiccion')
+  const latest = proyecto.totales.at(-1)
+  if (latest) {
+    const pct = (ninez.totalPonderado / latest.gastoTotal) * 100
+    assert(Math.abs(pct - ninez.pctGasto) < 0.05, `ninez pctGasto ${pct} vs ${ninez.pctGasto}`)
   }
 }
 

@@ -58,6 +58,8 @@ import {
   fetchPresupuestoFinalidad,
   fetchPresupuestoProvinciasAnio,
   fetchPresupuestoProvinciasIndex,
+  fetchPresupuestoProyecto,
+  fetchPresupuestoProyectoFinalidad,
 } from '@/services/presupuesto'
 import {
   finalidadTotal,
@@ -900,6 +902,37 @@ async function resolveRankingSelector(
         },
         items,
         caption: `Participación del gasto por finalidad · ${closed.anio}`,
+      }
+    }
+    case 'presupuesto-proyecto-finalidades': {
+      const [proyecto, finalidad] = await Promise.all([
+        memoFetch('presupuesto-proyecto', () => fetchPresupuestoProyecto()),
+        memoFetch('presupuesto-proyecto-finalidad', () =>
+          fetchPresupuestoProyectoFinalidad(),
+        ),
+      ])
+      const latest = proyecto?.totales.at(-1)
+      if (!finalidad || !latest) return null
+      const year = finalidad.serie.find((row) => row.anio === latest.anio)
+      if (!year) return null
+      const total = year.finalidades.reduce((sum, item) => sum + item.credito, 0)
+      if (total <= 0) return null
+      const ranked = [...year.finalidades].sort((a, b) => b.credito - a.credito)
+      const items = ranked.slice(0, top).map((item) => ({
+        label: item.nombre,
+        value: (item.credito / total) * 100,
+        note: formatShare((item.credito / total) * 100),
+      }))
+      if (items.length === 0) return null
+      return {
+        kind: 'ranking',
+        kpi: {
+          label: `Proyecto ${latest.anio}`,
+          valueText: formatMillionScale(latest.gastoTotal),
+          caption: latest.leyAprobada == null ? 'Sin aprobación registrada' : undefined,
+        },
+        items,
+        caption: `Participación del gasto por finalidad · proyecto ${latest.anio}`,
       }
     }
     case 'gasto-nacional-provincias': {

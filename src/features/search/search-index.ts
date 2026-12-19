@@ -79,6 +79,14 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'ejecucion',
     'pib',
   ],
+  '/gobierno/presupuesto-proyecto': [
+    'proyecto',
+    'presupuesto',
+    '2027',
+    'ley',
+    'ninez',
+    'onp',
+  ],
   '/gobierno/ingresos-gastos': ['fiscal', 'imig'],
   '/gobierno/presidencia': ['presidente', 'icg', 'confianza', 'mandato'],
   '/gobierno/elecciones': [
@@ -571,6 +579,41 @@ function registerBlocks(): SearchEntry[] {
       title: 'Recursos y gasto',
       panelKey: 'recursos-vs-gasto',
       keywords: ['resultado', 'recursos'],
+    },
+  ])
+  add('card', '/gobierno/presupuesto-proyecto', 'Proyecto 2027', [
+    { title: 'Gasto total', panelKey: 'proyecto-gasto-total' },
+    { title: 'Recursos', panelKey: 'proyecto-recursos' },
+    { title: 'Resultado', panelKey: 'proyecto-resultado' },
+    { title: 'Seguridad social', panelKey: 'proyecto-seguridad-social' },
+    { title: 'Niñez ponderado', panelKey: 'proyecto-ninez-pct', keywords: ['ninez'] },
+  ])
+  add('panel', '/gobierno/presupuesto-proyecto', 'Proyecto 2027', [
+    'Proyecto de presupuesto 2027',
+    {
+      title: 'Composición por finalidad',
+      panelKey: 'proyecto-finalidad',
+      keywords: ['finalidad', 'funcion'],
+    },
+    {
+      title: 'Composición por jurisdicción',
+      panelKey: 'proyecto-jurisdicciones',
+      keywords: ['jurisdiccion', 'ministerio'],
+    },
+    {
+      title: 'Composición por inciso',
+      panelKey: 'proyecto-incisos',
+      keywords: ['inciso'],
+    },
+    {
+      title: 'Recursos del proyecto',
+      panelKey: 'proyecto-recursos-tipo',
+      keywords: ['recursos', 'tributarios'],
+    },
+    {
+      title: 'Niñez y adolescencia 2027',
+      panelKey: 'proyecto-ninez',
+      keywords: ['ninez', 'adolescencia'],
     },
   ])
   add('panel', '/gobierno/ingresos-gastos', 'Ingresos/gastos', ['Flujo fiscal'])
