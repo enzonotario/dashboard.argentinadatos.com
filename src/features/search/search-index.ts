@@ -122,6 +122,14 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'nacional',
   ],
   '/territorio/delitos': ['mapa', 'delito', 'snic', 'seguridad', 'crimen'],
+  '/territorio/nivel-educativo': [
+    'mapa',
+    'educacion',
+    'censo',
+    'indec',
+    'instruccion',
+    'escolaridad',
+  ],
 }
 
 const MONETARIO_CARD_KEYS = [
@@ -774,6 +782,22 @@ function registerBlocks(): SearchEntry[] {
       title: 'Serie de la unidad',
       panelKey: 'serie-delitos',
       keywords: ['serie', 'historial'],
+    },
+  ])
+  add('card', '/territorio/nivel-educativo', 'Nivel educativo', [
+    { title: 'Promedio país', panelKey: 'promedio-pais-educacion' },
+    { title: 'Personas', panelKey: 'personas-educacion' },
+  ])
+  add('panel', '/territorio/nivel-educativo', 'Nivel educativo', [
+    {
+      title: 'Mapa de nivel educativo',
+      panelKey: 'mapa-nivel-educativo',
+      keywords: ['coropleta', 'mapa', 'censo'],
+    },
+    {
+      title: 'Ranking de nivel educativo',
+      panelKey: 'ranking-nivel-educativo',
+      keywords: ['ranking'],
     },
   ])
 

@@ -170,6 +170,7 @@ export type OgMapSelector =
   | 'fiscal-resultado'
   | 'delitos-provincias'
   | 'gasto-nacional'
+  | 'censo-educacion'
 
 /** One OG spec per page: kind + data selector. */
 export type OgPageSpec =

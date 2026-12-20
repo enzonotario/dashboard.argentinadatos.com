@@ -280,6 +280,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/territorio/nivel-educativo',
+    load: () =>
+      import('@/features/territorio/NivelEducativoPage').then((m) => ({
+        default: m.NivelEducativoPage,
+      })),
+  },
+  {
     path: '/datos',
     load: () =>
       import('@/features/datasets/DatasetsPage').then((m) => ({

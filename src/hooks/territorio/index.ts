@@ -27,3 +27,7 @@ export {
   usePresupuestoProvinciasIndex,
   usePresupuestoProvinciasYears,
 } from '@/hooks/territorio/usePresupuestoProvincias'
+export {
+  useCensoEducacion,
+  useCensoEducacionDepartamentos,
+} from '@/hooks/territorio/useCensoEducacion'

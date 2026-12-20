@@ -11,6 +11,8 @@ import {
   mapaFiscalSearchSchema,
   mapaGastoSearchDefaults,
   mapaGastoSearchSchema,
+  nivelEducativoSearchDefaults,
+  nivelEducativoSearchSchema,
   validateMapSearch,
 } from '@/components/map-explorer'
 
@@ -68,5 +70,20 @@ export function createTerritorioRoutes(parent: AnyRoute) {
       'DelitosPage',
     ),
   })
-  return [index, provincias, mapaFiscal, mapaGasto, delitos]
+  const nivelEducativo = createRoute({
+    getParentRoute: () => parent,
+    path: '/territorio/nivel-educativo',
+    validateSearch: validateMapSearch(
+      nivelEducativoSearchSchema,
+      nivelEducativoSearchDefaults,
+    ),
+    search: {
+      middlewares: [stripSearchParams(nivelEducativoSearchDefaults)],
+    },
+    component: lazyRouteComponent(
+      () => import('@/features/territorio/NivelEducativoPage'),
+      'NivelEducativoPage',
+    ),
+  })
+  return [index, provincias, mapaFiscal, mapaGasto, delitos, nivelEducativo]
 }

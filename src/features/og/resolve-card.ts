@@ -52,7 +52,11 @@ import {
   quoteMovers,
   toLetraRows,
 } from '@/services/economia'
-import { fetchCer, fetchEjecucionAnio, fetchEjecucionIndex } from '@/services/ejecucion-provincial'
+import {
+  fetchCer,
+  fetchEjecucionAnio,
+  fetchEjecucionIndex,
+} from '@/services/ejecucion-provincial'
 import {
   fetchPresupuestoEjecucion,
   fetchPresupuestoFinalidad,
@@ -82,6 +86,14 @@ import {
   fetchDelitosProvinciasIndex,
 } from '@/services/seguridad'
 import { buildRanking, fetchProvinciasConPoblacion } from '@/services/territorio'
+import { fetchCensoEducacion } from '@/services/censo-educacion'
+import {
+  categoryCount,
+  categoryPercent,
+  formatEducacionPercent,
+  orderedCategorias,
+  resolveCategoryId,
+} from '@/features/territorio/lib/censo-educacion'
 import type { DolarCasa } from '@/types/economia'
 
 const TEXT: OgCard = { kind: 'text' }
@@ -103,7 +115,10 @@ function periodLabel(points: OgSparkPoint[]): string {
   return `${first} – ${last} · ${points.length} pts`
 }
 
-function minMaxText(points: OgSparkPoint[], format: (n: number) => string): {
+function minMaxText(
+  points: OgSparkPoint[],
+  format: (n: number) => string,
+): {
   minText: string
   maxText: string
 } {
@@ -178,26 +193,32 @@ function seriesFromTile(
   return null
 }
 
-function rankingFromBars(tile: OgTile, kpi?: OgKpiBlock, caption?: string): OgCard | null {
+function rankingFromBars(
+  tile: OgTile,
+  kpi?: OgKpiBlock,
+  caption?: string,
+): OgCard | null {
   if (tile.kind !== 'bars' || !tile.items.length) return null
   return { kind: 'ranking', kpi, items: tile.items, caption: caption ?? tile.label }
 }
 
-const SERIES_METRIC: Record<Exclude<OgSeriesSelector, 'confianza-gobierno' | 'rem-ipc' | 'cer' | 'dataset'>, OgMetricId> =
-  {
-    'inflacion-mensual': 'inflacion-mensual',
-    'inflacion-yoy': 'inflacion-yoy',
-    'riesgo-pais': 'riesgo-pais',
-    reservas: 'reservas',
-    'emae-yoy': 'emae-yoy',
-    'dolar-oficial': 'dolar-oficial',
-    'dolar-blue': 'dolar-blue',
-    'fiscal-primario': 'fiscal-primario',
-    desempleo: 'desempleo',
-    pobreza: 'pobreza',
-    poblacion: 'poblacion',
-    badlar: 'badlar',
-  }
+const SERIES_METRIC: Record<
+  Exclude<OgSeriesSelector, 'confianza-gobierno' | 'rem-ipc' | 'cer' | 'dataset'>,
+  OgMetricId
+> = {
+  'inflacion-mensual': 'inflacion-mensual',
+  'inflacion-yoy': 'inflacion-yoy',
+  'riesgo-pais': 'riesgo-pais',
+  reservas: 'reservas',
+  'emae-yoy': 'emae-yoy',
+  'dolar-oficial': 'dolar-oficial',
+  'dolar-blue': 'dolar-blue',
+  'fiscal-primario': 'fiscal-primario',
+  desempleo: 'desempleo',
+  pobreza: 'pobreza',
+  poblacion: 'poblacion',
+  badlar: 'badlar',
+}
 
 async function resolveSeriesSelector(
   selector: OgSeriesSelector,
@@ -362,7 +383,9 @@ async function dolarPoints(casa: DolarCasa, n: number): Promise<OgSeriesLine | n
     valueText: formatNumber(last.venta),
     unit: 'ARS',
     changeText:
-      change == null ? undefined : formatChange(change, { asPercent: true, asRatio: false }),
+      change == null
+        ? undefined
+        : formatChange(change, { asPercent: true, asRatio: false }),
     changeTone: toneFromChange(change),
     points,
     stroke: strokes[casa] ?? '#2563eb',
@@ -487,7 +510,8 @@ async function resolveDelitosRanking(top: number): Promise<OgCard | null> {
       fetchDelitosDepartamentosAnio(prevYear),
     )
     if (prev?.totales?.hechos) {
-      const pct = ((year.totales.hechos - prev.totales.hechos) / prev.totales.hechos) * 100
+      const pct =
+        ((year.totales.hechos - prev.totales.hechos) / prev.totales.hechos) * 100
       changeText = formatChange(pct, { asPercent: true, asRatio: false })
       changeTone = toneFromChange(pct, true)
     }
@@ -497,7 +521,9 @@ async function resolveDelitosRanking(top: number): Promise<OgCard | null> {
     kind: 'ranking',
     kpi: {
       label: `Hechos ${year.anio}`,
-      valueText: formatCompact(year.totales?.hechos ?? ranked.reduce((a, r) => a + r.total.hechos, 0)),
+      valueText: formatCompact(
+        year.totales?.hechos ?? ranked.reduce((a, r) => a + r.total.hechos, 0),
+      ),
       unit: 'hechos',
       changeText,
       changeTone,
@@ -508,12 +534,18 @@ async function resolveDelitosRanking(top: number): Promise<OgCard | null> {
 }
 
 async function loadGastoNacionalYear() {
-  const index = await memoFetch('presupuesto-prov-index', () => fetchPresupuestoProvinciasIndex())
+  const index = await memoFetch('presupuesto-prov-index', () =>
+    fetchPresupuestoProvinciasIndex(),
+  )
   if (!index?.anios.length) return null
   const years = await Promise.all(
-    index.anios.slice(-3).map((anio) =>
-      memoFetch(`presupuesto-provs-${anio}`, () => fetchPresupuestoProvinciasAnio(anio)),
-    ),
+    index.anios
+      .slice(-3)
+      .map((anio) =>
+        memoFetch(`presupuesto-provs-${anio}`, () =>
+          fetchPresupuestoProvinciasAnio(anio),
+        ),
+      ),
   )
   const loaded = years.filter((year): year is NonNullable<typeof year> => year != null)
   const closed = latestClosedYearFromList(loaded)
@@ -524,9 +556,9 @@ async function loadFiscalYear() {
   const index = await memoFetch('ejecucion-index', () => fetchEjecucionIndex())
   if (!index?.anios.length) return null
   const years = await Promise.all(
-    index.anios.slice(-3).map((anio) =>
-      memoFetch(`ejecucion-${anio}`, () => fetchEjecucionAnio(anio)),
-    ),
+    index.anios
+      .slice(-3)
+      .map((anio) => memoFetch(`ejecucion-${anio}`, () => fetchEjecucionAnio(anio))),
   )
   const loaded = years.filter((y): y is NonNullable<typeof y> => y != null)
   const closed = latestClosedYear(loaded)
@@ -535,7 +567,9 @@ async function loadFiscalYear() {
 
 function fiscalRows(year: NonNullable<Awaited<ReturnType<typeof loadFiscalYear>>>) {
   return year.provincias
-    .filter((p) => p.resultadoFinanciero != null && Number.isFinite(p.resultadoFinanciero))
+    .filter(
+      (p) => p.resultadoFinanciero != null && Number.isFinite(p.resultadoFinanciero),
+    )
     .map((p) => ({
       id: p.id,
       nombre: provinceShortName(p.id, p.nombre),
@@ -549,7 +583,10 @@ async function resolveFiscalRanking(): Promise<OgCard | null> {
   const rows = fiscalRows(year).sort((a, b) => b.value - a.value)
   if (rows.length < 2) return null
   const surplus = rows.filter((r) => r.value > 0).slice(0, 3)
-  const deficit = [...rows].reverse().filter((r) => r.value < 0).slice(0, 3)
+  const deficit = [...rows]
+    .reverse()
+    .filter((r) => r.value < 0)
+    .slice(0, 3)
   const items: OgBarItem[] = [
     ...surplus.map((r) => ({
       label: r.nombre,
@@ -579,7 +616,9 @@ async function resolveFiscalRanking(): Promise<OgCard | null> {
 }
 
 async function resolveProvinciasRanking(top: number): Promise<OgCard | null> {
-  const rows = await memoFetch('provincias-poblacion', () => fetchProvinciasConPoblacion())
+  const rows = await memoFetch('provincias-poblacion', () =>
+    fetchProvinciasConPoblacion(),
+  )
   if (!rows) return null
   const ranking = buildRanking(rows).filter((r) => r.poblacion != null)
   if (!ranking.length) return null
@@ -615,12 +654,16 @@ async function resolveRankingSelector(
     case 'bloques-diputados': {
       const tile = await resolveMetric('bloques-diputados', 'bars')
       const kpiTile = await resolveMetric('diputados-total', 'kpi')
-      return tile ? rankingFromBars(tile, kpiTile ? kpiFromTile(kpiTile) : undefined) : null
+      return tile
+        ? rankingFromBars(tile, kpiTile ? kpiFromTile(kpiTile) : undefined)
+        : null
     }
     case 'bloques-senadores': {
       const tile = await resolveMetric('bloques-senadores', 'bars')
       const kpiTile = await resolveMetric('senadores-total', 'kpi')
-      return tile ? rankingFromBars(tile, kpiTile ? kpiFromTile(kpiTile) : undefined) : null
+      return tile
+        ? rankingFromBars(tile, kpiTile ? kpiFromTile(kpiTile) : undefined)
+        : null
     }
     case 'elecciones': {
       const tile = await resolveMetric('elecciones-ganador', 'bars')
@@ -678,7 +721,10 @@ async function resolveRankingSelector(
         kpi: {
           label: `ON · ${movers[0]!.symbol}`,
           valueText: formatNumber(movers[0]!.c),
-          changeText: formatChange(movers[0]!.pct_change, { asPercent: true, asRatio: false }),
+          changeText: formatChange(movers[0]!.pct_change, {
+            asPercent: true,
+            asRatio: false,
+          }),
           changeTone: toneFromChange(movers[0]!.pct_change),
         },
         items: movers.map((m) => ({
@@ -699,7 +745,10 @@ async function resolveRankingSelector(
         kpi: {
           label: `CEDEAR · ${movers[0]!.symbol}`,
           valueText: formatNumber(movers[0]!.c),
-          changeText: formatChange(movers[0]!.pct_change, { asPercent: true, asRatio: false }),
+          changeText: formatChange(movers[0]!.pct_change, {
+            asPercent: true,
+            asRatio: false,
+          }),
           changeTone: toneFromChange(movers[0]!.pct_change),
         },
         items: movers.map((m) => ({
@@ -721,7 +770,10 @@ async function resolveRankingSelector(
           label: rows[0]!.ticker,
           valueText: formatNumber(rows[0]!.last),
           unit: 'USD',
-          changeText: formatChange(rows[0]!.pctChange, { asPercent: true, asRatio: false }),
+          changeText: formatChange(rows[0]!.pctChange, {
+            asPercent: true,
+            asRatio: false,
+          }),
           changeTone: toneFromChange(rows[0]!.pctChange),
         },
         items: rows.slice(0, top).map((b) => ({
@@ -753,7 +805,9 @@ async function resolveRankingSelector(
         }
       }
       if (cuentas) {
-        const rows = toCuentaRemuneradaArsRows(cuentas).sort((a, b) => b.tnaPercent - a.tnaPercent)
+        const rows = toCuentaRemuneradaArsRows(cuentas).sort(
+          (a, b) => b.tnaPercent - a.tnaPercent,
+        )
         for (const row of rows.slice(0, 2)) {
           items.push({
             label: clipLabel(row.nombre, 22),
@@ -789,7 +843,9 @@ async function resolveRankingSelector(
       }
     }
     case 'creditos-tna': {
-      const raw = await memoFetch('prestamos-personales', () => fetchPrestamosPersonales())
+      const raw = await memoFetch('prestamos-personales', () =>
+        fetchPrestamosPersonales(),
+      )
       if (!raw) return null
       const rows = toPrestamoPersonalRows(raw).filter((r) => r.tnaPercent != null)
       if (!rows.length) return null
@@ -971,7 +1027,9 @@ async function resolveRankingSelector(
 async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | null> {
   if (selector === 'provincias-poblacion') {
     const ranking = await resolveProvinciasRanking(5)
-    const rows = await memoFetch('provincias-poblacion', () => fetchProvinciasConPoblacion())
+    const rows = await memoFetch('provincias-poblacion', () =>
+      fetchProvinciasConPoblacion(),
+    )
     if (!ranking || ranking.kind !== 'ranking' || !rows) return ranking
     return {
       kind: 'map',
@@ -997,6 +1055,44 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         id: p.id,
         value: p.resultadoFinanciero,
       })),
+    }
+  }
+
+  if (selector === 'censo-educacion') {
+    const data = await memoFetch('censo-educacion-2022', () => fetchCensoEducacion())
+    if (!data) return null
+    const categorias = orderedCategorias(data.categorias)
+    const categoryId = resolveCategoryId(categorias, undefined)
+    const category = categorias.find((item) => item.id === categoryId)
+    if (!category) return null
+    const ranked = [...data.provincias]
+      .map((row) => ({
+        row,
+        value: categoryPercent(categoryCount(row.categorias, category.id), row.total),
+      }))
+      .filter((item) => item.value != null)
+      .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
+    const nacional = categoryPercent(
+      categoryCount(data.pais.categorias, category.id),
+      data.pais.total,
+    )
+    return {
+      kind: 'map',
+      kpi: {
+        label: 'Promedio país',
+        valueText: formatEducacionPercent(nacional),
+      },
+      palette: 'blues',
+      regions: data.provincias.map((row) => ({
+        id: row.id,
+        value: categoryPercent(categoryCount(row.categorias, category.id), row.total),
+      })),
+      items: ranked.slice(0, 5).map((item) => ({
+        label: provinceShortName(item.row.id, item.row.nombre),
+        value: item.value ?? 0,
+        note: formatEducacionPercent(item.value),
+      })),
+      caption: `${category.nombre} · Censo 2022`,
     }
   }
 
@@ -1029,7 +1125,9 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
   )
   if (!year) return resolveDelitosRanking(5)
   const ranked = [...year.unidades].sort((a, b) => b.total.hechos - a.total.hechos)
-  const names = await memoFetch('provincias-poblacion', () => fetchProvinciasConPoblacion())
+  const names = await memoFetch('provincias-poblacion', () =>
+    fetchProvinciasConPoblacion(),
+  )
   const nameById = new Map((names ?? []).map((p) => [p.id, p.nombre]))
   return {
     kind: 'map',
@@ -1071,14 +1169,26 @@ function datasetNumericSeries(rows: DatasetRow[], chartKeys?: string[]): OgSpark
 }
 
 function rowLabel(row: DatasetRow): string {
-  for (const key of ['nombre', 'ticker', 'symbol', 'entidad', 'casa', 'proveedor', 'bloque', 'id']) {
+  for (const key of [
+    'nombre',
+    'ticker',
+    'symbol',
+    'entidad',
+    'casa',
+    'proveedor',
+    'bloque',
+    'id',
+  ]) {
     const value = row[key]
     if (typeof value === 'string' && value.trim()) return value
   }
   return String(row.fecha)
 }
 
-async function resolveDatasetSeries(datasetId: string, n: number): Promise<OgCard | null> {
+async function resolveDatasetSeries(
+  datasetId: string,
+  n: number,
+): Promise<OgCard | null> {
   const dataset = getDataset(datasetId)
   if (!dataset?.chartable) return null
   const rows = await memoFetch(`dataset:${datasetId}`, () => dataset.fetcher())
@@ -1116,7 +1226,10 @@ async function resolveDatasetSeries(datasetId: string, n: number): Promise<OgCar
   }
 }
 
-async function resolveDatasetRanking(datasetId: string, top: number): Promise<OgCard | null> {
+async function resolveDatasetRanking(
+  datasetId: string,
+  top: number,
+): Promise<OgCard | null> {
   const dataset = getDataset(datasetId)
   if (!dataset) return null
   const rows = await memoFetch(`dataset:${datasetId}`, () => dataset.fetcher())
@@ -1128,7 +1241,10 @@ async function resolveDatasetRanking(datasetId: string, top: number): Promise<Og
       .find((k) => k !== 'fecha' && rows.some((r) => typeof r[k] === 'number'))
   if (!numericKey) return null
   const ranked = rows
-    .filter((r) => typeof r[numericKey] === 'number' && Number.isFinite(r[numericKey] as number))
+    .filter(
+      (r) =>
+        typeof r[numericKey] === 'number' && Number.isFinite(r[numericKey] as number),
+    )
     .sort((a, b) => (b[numericKey] as number) - (a[numericKey] as number))
   if (!ranked.length) return null
   const items = ranked.slice(0, top).map((r) => {

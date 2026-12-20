@@ -83,6 +83,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/territorio/mapa-fiscal': { kind: 'map', selector: 'fiscal-resultado' },
   '/territorio/mapa-gasto': { kind: 'map', selector: 'gasto-nacional' },
   '/territorio/delitos': { kind: 'ranking', selector: 'delitos-departamentos', top: 5 },
+  '/territorio/nivel-educativo': { kind: 'map', selector: 'censo-educacion' },
 
   '/datos': { kind: 'ranking', selector: 'datasets-count', top: 5 },
 }

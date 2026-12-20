@@ -393,6 +393,8 @@ export function ChoroplethMap({
     }
 
     const continuousMax = scaledMax === scaledMin ? scaledMin + 1 : scaledMax
+    const continuousMinLabel = `${legendText[1]} · ${formatContinuous(scaledMin)}`
+    const continuousMaxLabel = `${formatContinuous(continuousMax)} · ${legendText[0]}`
     const compactLegendModel: CompactLegendModel | null = compactLegend
       ? usePiecewise
         ? {
@@ -407,8 +409,8 @@ export function ChoroplethMap({
             kind: 'continuous',
             muted: tokens.muted,
             colors: ramp,
-            minLabel: `${legendText[1]} · ${formatContinuous(scaledMin)}`,
-            maxLabel: `${formatContinuous(continuousMax)} · ${legendText[0]}`,
+            minLabel: continuousMinLabel,
+            maxLabel: continuousMaxLabel,
           }
       : null
 
@@ -483,14 +485,12 @@ export function ChoroplethMap({
               max: continuousMax,
               left: 8,
               bottom: 8,
-              text: legendText,
-              formatter: robust
-                ? (value: unknown) => {
-                    const t = typeof value === 'number' ? value : Number(value)
-                    if (!Number.isFinite(t)) return ''
-                    return formatContinuous(t)
-                  }
-                : undefined,
+              text: [continuousMaxLabel, continuousMinLabel],
+              formatter: (value: unknown) => {
+                const t = typeof value === 'number' ? value : Number(value)
+                if (!Number.isFinite(t)) return ''
+                return formatContinuous(t)
+              },
               textStyle: {
                 color: tokens.muted,
                 fontSize: 10,

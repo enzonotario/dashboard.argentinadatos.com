@@ -62,6 +62,8 @@ export {
   mapaFiscalSearchSchema,
   mapaGastoSearchDefaults,
   mapaGastoSearchSchema,
+  nivelEducativoSearchDefaults,
+  nivelEducativoSearchSchema,
   parseMapSearch,
   serializeMapSearch,
   unidadParamToCuenta,
@@ -72,6 +74,7 @@ export type {
   MapaFiscalSearch,
   MapaGastoSearch,
   MapUnidadParam,
+  NivelEducativoSearch,
 } from './map-search'
 export { useMapIsMobile } from './use-map-is-mobile'
 export { useMapSearchState } from './use-map-search-state'

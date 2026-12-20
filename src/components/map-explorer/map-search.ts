@@ -33,6 +33,7 @@ export const MAPA_GASTO_MEDIDAS = [
 
 export const DELITOS_METRICAS = ['hechos', 'tasa', 'victimas'] as const
 export const DELITOS_NIVELES = ['departamentos', 'provincias'] as const
+export const NIVEL_EDUCATIVO_NIVELES = ['departamentos', 'provincias'] as const
 
 const optionalYear = z.coerce.number().int().positive().optional().catch(undefined)
 
@@ -75,6 +76,13 @@ export const delitosSearchSchema = z.object({
   sel: optionalId,
 })
 
+export const nivelEducativoSearchSchema = z.object({
+  panel: optionalPanel,
+  cat: optionalId,
+  nivel: optionalEnum(NIVEL_EDUCATIVO_NIVELES),
+  sel: optionalId,
+})
+
 export type MapaFiscalSearch = {
   anio: number | undefined
   unidad: MapUnidadParam
@@ -98,6 +106,12 @@ export type DelitosSearch = {
   sel: string | undefined
 }
 
+export type NivelEducativoSearch = {
+  cat: string | undefined
+  nivel: (typeof NIVEL_EDUCATIVO_NIVELES)[number]
+  sel: string | undefined
+}
+
 export const mapaFiscalSearchDefaults: MapaFiscalSearch = {
   anio: undefined,
   unidad: 'nominal',
@@ -117,6 +131,12 @@ export const delitosSearchDefaults: DelitosSearch = {
   anio: undefined,
   tipo: 'todos',
   metrica: 'hechos',
+  nivel: 'departamentos',
+  sel: undefined,
+}
+
+export const nivelEducativoSearchDefaults: NivelEducativoSearch = {
+  cat: undefined,
   nivel: 'departamentos',
   sel: undefined,
 }
