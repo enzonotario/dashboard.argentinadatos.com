@@ -139,6 +139,8 @@ export type OgSeriesSelector =
   | 'rem-ipc'
   | 'badlar'
   | 'cer'
+  | 'ipc-vm'
+  | 'salario-real'
   | 'dataset'
 
 export type OgRankingSelector =

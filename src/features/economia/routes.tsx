@@ -1,4 +1,14 @@
-import { createRoute, lazyRouteComponent, type AnyRoute } from '@tanstack/react-router'
+import {
+  createRoute,
+  lazyRouteComponent,
+  stripSearchParams,
+  type AnyRoute,
+} from '@tanstack/react-router'
+import {
+  ipcSearchDefaults,
+  ipcSearchSchema,
+  validateMapSearch,
+} from '@/components/map-explorer'
 
 /** Routes owned by the Economía feature. Register every /economia/* route here. */
 export function createEconomiaRoutes(parent: AnyRoute) {
@@ -17,6 +27,26 @@ export function createEconomiaRoutes(parent: AnyRoute) {
       component: lazyRouteComponent(
         () => import('@/features/economia/InflacionPage'),
         'InflacionPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/economia/ipc',
+      validateSearch: validateMapSearch(ipcSearchSchema, ipcSearchDefaults),
+      search: {
+        middlewares: [stripSearchParams(ipcSearchDefaults)],
+      },
+      component: lazyRouteComponent(
+        () => import('@/features/economia/IpcPage'),
+        'IpcPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/economia/salario-real',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/SalarioRealPage'),
+        'SalarioRealPage',
       ),
     }),
     createRoute({

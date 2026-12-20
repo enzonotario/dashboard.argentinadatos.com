@@ -35,6 +35,20 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/ipc',
+    load: () =>
+      import('@/features/economia/IpcPage').then((m) => ({
+        default: m.IpcPage,
+      })),
+  },
+  {
+    path: '/economia/salario-real',
+    load: () =>
+      import('@/features/economia/SalarioRealPage').then((m) => ({
+        default: m.SalarioRealPage,
+      })),
+  },
+  {
     path: '/economia/rem',
     load: () =>
       import('@/features/economia/RemPage').then((m) => ({

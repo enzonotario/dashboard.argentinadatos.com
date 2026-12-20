@@ -53,6 +53,8 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/territorio': ['dashboard', 'mapa'],
   '/datos': ['dataset', 'catalogo'],
   '/economia/inflacion': ['ipc', 'precios'],
+  '/economia/ipc': ['ipc', 'indec', 'nucleo', 'regulados', 'divisiones', 'coicop'],
+  '/economia/salario-real': ['salarios', 'poder adquisitivo', 'indec', 'ipc'],
   '/economia/rem': ['expectativas', 'bcra', 'relevamiento'],
   '/economia/tipo-de-cambio': ['dolar', 'blue', 'mep', 'ccl'],
   '/economia/ahorro': ['plazo fijo', 'tasas', 'billetera', 'cuenta remunerada'],
@@ -338,6 +340,46 @@ function registerBlocks(): SearchEntry[] {
       panelKey: 'inflacion-acumulada-presidentes',
       keywords: ['mandato', 'presidente', 'acumulada'],
     },
+  ])
+  add('card', '/economia/ipc', 'IPC detallado', [
+    { title: 'Nivel general', panelKey: 'ipc-kpi-ipc-0' },
+    { title: 'Núcleo', panelKey: 'ipc-kpi-estacionales-nucleo-y-regulados-n' },
+    { title: 'Regulados', panelKey: 'ipc-kpi-estacionales-nucleo-y-regulados-r' },
+    { title: 'Estacionales', panelKey: 'ipc-kpi-estacionales-nucleo-y-regulados-e' },
+    { title: 'Bienes', panelKey: 'ipc-kpi-bienes-y-servicios-b' },
+    { title: 'Servicios', panelKey: 'ipc-kpi-bienes-y-servicios-s' },
+  ])
+  add('panel', '/economia/ipc', 'IPC detallado', [
+    { title: 'Núcleo, regulados y estacionales', panelKey: 'ipc-nucleo-regulados' },
+    { title: 'Bienes y servicios', panelKey: 'ipc-bienes-servicios' },
+    {
+      title: 'Variación mensual por división',
+      panelKey: 'ipc-heatmap-divisiones',
+      keywords: ['heatmap', 'coicop'],
+    },
+    { title: 'Contribución por división', panelKey: 'ipc-contribucion' },
+    { title: 'Ranking de aperturas', panelKey: 'ipc-ranking-aperturas' },
+    {
+      title: 'Comparación regional',
+      panelKey: 'ipc-mapa-regional',
+      keywords: ['mapa', 'region', 'gba'],
+    },
+  ])
+  add('card', '/economia/salario-real', 'Salario real', [
+    { title: 'Total · real interanual', panelKey: 'salario-real-kpi-total' },
+    {
+      title: 'Privado registrado · real interanual',
+      panelKey: 'salario-real-kpi-privadoRegistrado',
+    },
+    { title: 'Público · real interanual', panelKey: 'salario-real-kpi-publico' },
+    {
+      title: 'No registrado · real interanual',
+      panelKey: 'salario-real-kpi-noRegistrado',
+    },
+  ])
+  add('panel', '/economia/salario-real', 'Salario real', [
+    { title: 'Índice de salario real', panelKey: 'salario-real-indice' },
+    { title: 'Salario e IPC interanual', panelKey: 'salario-real-tabla' },
   ])
   add('panel', '/economia/rem', 'REM', [
     {

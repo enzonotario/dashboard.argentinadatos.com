@@ -1,6 +1,8 @@
 export const ECONOMIA_NAV = [
   { to: '/economia', label: 'Dashboard', exact: true },
   { to: '/economia/inflacion', label: 'Inflación' },
+  { to: '/economia/ipc', label: 'IPC detallado' },
+  { to: '/economia/salario-real', label: 'Salario real' },
   { to: '/economia/rem', label: 'REM' },
   { to: '/economia/tipo-de-cambio', label: 'Tipo de cambio' },
   { to: '/economia/ahorro', label: 'Ahorro y tasas' },

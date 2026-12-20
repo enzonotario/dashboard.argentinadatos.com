@@ -83,6 +83,14 @@ import { fetchPrestamosPersonales, toPrestamoPersonalRows } from '@/services/fin
 import { fetchDepartamentosIndice } from '@/services/geo'
 import { fetchConfianzaGobierno } from '@/services/gobierno'
 import { fetchRemUltimo, REM_IPC_INDICADOR, remSerie, remValue } from '@/services/rem'
+import { fetchIpcSeries } from '@/services/ipc'
+import { fetchSalarios } from '@/services/salarios'
+import { periodoToFecha } from '@/features/economia/lib/ipc'
+import {
+  ipcNacionalPorPeriodo,
+  resolveBasePeriodo,
+  serieSalarioReal,
+} from '@/features/economia/lib/salario-real'
 import {
   fetchDelitosDepartamentosAnio,
   fetchDelitosDepartamentosIndex,
@@ -229,7 +237,10 @@ function rankingFromBars(
 }
 
 const SERIES_METRIC: Record<
-  Exclude<OgSeriesSelector, 'confianza-gobierno' | 'rem-ipc' | 'cer' | 'dataset'>,
+  Exclude<
+    OgSeriesSelector,
+    'confianza-gobierno' | 'rem-ipc' | 'cer' | 'dataset' | 'ipc-vm' | 'salario-real'
+  >,
   OgMetricId
 > = {
   'inflacion-mensual': 'inflacion-mensual',
@@ -258,6 +269,8 @@ async function resolveSeriesSelector(
   if (selector === 'confianza-gobierno') return resolveConfianza(points)
   if (selector === 'rem-ipc') return resolveRemIpc(points)
   if (selector === 'cer') return resolveCer(points)
+  if (selector === 'ipc-vm') return resolveIpcVm(points)
+  if (selector === 'salario-real') return resolveSalarioReal(points)
 
   const metric = SERIES_METRIC[selector]
   const tile = await resolveMetric(metric, 'sparkline', points)
@@ -415,6 +428,90 @@ async function dolarPoints(casa: DolarCasa, n: number): Promise<OgSeriesLine | n
     changeTone: toneFromChange(change),
     points,
     stroke: strokes[casa] ?? '#2563eb',
+  }
+}
+
+async function resolveIpcVm(n: number): Promise<OgCard | null> {
+  const series = await memoFetch('ipc-series', () => fetchIpcSeries(), 45_000)
+  if (!series?.length) return null
+  const points = series
+    .filter(
+      (row) =>
+        row.regionId === 'nacional' &&
+        row.aperturaId === 'ipc-0' &&
+        row.vm != null &&
+        Number.isFinite(row.vm),
+    )
+    .sort((a, b) => a.periodo.localeCompare(b.periodo))
+    .slice(-n)
+    .map((row) => ({ date: periodoToFecha(row.periodo), value: row.vm! }))
+  if (points.length < 2) return null
+  const last = points[points.length - 1]!
+  const change = lastChange(
+    points.map((p) => p.value),
+    'delta',
+  )
+  return {
+    kind: 'series',
+    kpi: {
+      label: 'IPC mensual',
+      valueText: formatNumber(last.value),
+      unit: '%',
+      changeText:
+        change == null ? undefined : formatChange(change, { asPercent: false }),
+      changeTone: change == null ? 'flat' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat',
+    },
+    points,
+    stroke: '#8b5cf6',
+    periodLabel: periodLabel(points),
+    ...minMaxText(points, (v) => formatNumber(v)),
+  }
+}
+
+async function resolveSalarioReal(n: number): Promise<OgCard | null> {
+  const [salarios, ipc] = await Promise.all([
+    memoFetch('salarios', () => fetchSalarios()),
+    memoFetch('ipc-series', () => fetchIpcSeries(), 45_000),
+  ])
+  if (!salarios?.series.length || !ipc?.length) return null
+  const ipcByPeriodo = ipcNacionalPorPeriodo(ipc)
+  const base = resolveBasePeriodo(undefined, salarios.series, ipcByPeriodo)
+  if (!base) return null
+  const real = serieSalarioReal({
+    salarios: salarios.series,
+    ipcByPeriodo,
+    sector: 'total',
+    basePeriodo: base,
+  })
+  const points = real.slice(-n).map((p) => ({
+    date: periodoToFecha(p.periodo),
+    value: p.realRebased,
+  }))
+  if (points.length < 2) return null
+  const last = real[real.length - 1]!
+  return {
+    kind: 'series',
+    kpi: {
+      label: 'Salario real',
+      valueText: formatNumber(last.realRebased),
+      changeText:
+        last.realVia == null
+          ? undefined
+          : formatChange(last.realVia, { asPercent: false }),
+      changeTone:
+        last.realVia == null
+          ? 'flat'
+          : last.realVia > 0
+            ? 'up'
+            : last.realVia < 0
+              ? 'down'
+              : 'flat',
+      caption: `Base ${base} = 100`,
+    },
+    points,
+    stroke: '#0f766e',
+    periodLabel: periodLabel(points),
+    ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
 

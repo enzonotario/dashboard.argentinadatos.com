@@ -80,6 +80,8 @@ export {
   trabajoSearchSchema,
   ephSearchDefaults,
   ephSearchSchema,
+  ipcSearchDefaults,
+  ipcSearchSchema,
   unidadParamToCuenta,
   validateMapSearch,
 } from './map-search'
@@ -93,6 +95,7 @@ export type {
   ServiciosSearch,
   TrabajoSearch,
   EphSearch,
+  IpcSearch,
 } from './map-search'
 export { useMapIsMobile } from './use-map-is-mobile'
 export { useMapSearchState } from './use-map-search-state'

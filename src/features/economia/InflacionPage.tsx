@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { HistorialTable } from '@/components/tables/HistorialTable'
@@ -99,6 +100,21 @@ export function InflacionPage() {
     <DetailPageShell
       title="Inflación"
       description="IPC nacional — variación mensual e interanual"
+      afterChart={
+        <>
+          <p className="text-muted-foreground text-xs">
+            <Link
+              to="/economia/ipc"
+              className="underline-offset-2 hover:underline"
+            >
+              Ver detalle
+            </Link>
+            {' · '}
+            aperturas, divisiones y regiones del IPC.
+          </p>
+          <InflacionAcumuladaPresidentesPanel />
+        </>
+      }
       range={range}
       onRangeChange={setRange}
       rangeTabs={INFLATION_RANGES}
@@ -120,7 +136,6 @@ export function InflacionPage() {
         mensualFiltered.length === 0
       }
       chart={<TimeSeriesChart series={series} height={320} presidentialBands />}
-      afterChart={<InflacionAcumuladaPresidentesPanel />}
       historial={
         <HistorialTable
           data={tableRows}
