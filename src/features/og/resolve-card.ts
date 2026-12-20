@@ -98,13 +98,6 @@ import {
   orderedCategorias,
   resolveCategoryId,
 } from '@/features/territorio/lib/censo-educacion'
-import { fetchCensoServicios } from '@/services/censo-servicios'
-import {
-  coberturaPercent,
-  formatServiciosPercent,
-  indicadorCount,
-} from '@/features/territorio/lib/censo-servicios'
-import { API_BASE_URL } from '@/services/api'
 import type { DolarCasa } from '@/types/economia'
 
 const TEXT: OgCard = { kind: 'text' }
@@ -1109,51 +1102,6 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         note: formatEducacionPercent(item.value),
       })),
       caption: `${category.nombre} · 25 años y más · Censo 2022`,
-    }
-  }
-
-  if (selector === 'censo-servicios') {
-    // Unreleased endpoints: never hit production during prerender (Cloudflare
-    // caches 404s). memoFetch also soft-fails if a fetch is attempted.
-    // Skip the production host until the endpoints are deployed.
-    if (API_BASE_URL.includes('api.argentinadatos.com')) return null
-    const data = await memoFetch('censo-servicios-2022', () => fetchCensoServicios())
-    if (!data) return null
-    const ranked = [...data.provincias]
-      .map((row) => ({
-        row,
-        value: coberturaPercent(indicadorCount(row.indicadores, 'cloacas'), row.total),
-      }))
-      .filter((item) => item.value != null)
-      .sort((a, b) => (a.value ?? 0) - (b.value ?? 0))
-    const nacional = coberturaPercent(
-      indicadorCount(data.pais.indicadores, 'cloacas'),
-      data.pais.total,
-    )
-    return {
-      kind: 'map',
-      kpi: {
-        label: 'Promedio país',
-        valueText: formatServiciosPercent(nacional),
-      },
-      palette: 'blues',
-      regions: data.provincias.map((row) => {
-        const coverage = coberturaPercent(
-          indicadorCount(row.indicadores, 'cloacas'),
-          row.total,
-        )
-        return {
-          id: row.id,
-          // Invert so darker blues mark lower sewer coverage on the OG map.
-          value: coverage == null ? null : 100 - coverage,
-        }
-      }),
-      items: ranked.slice(0, 5).map((item) => ({
-        label: provinceShortName(item.row.id, item.row.nombre),
-        value: item.value ?? 0,
-        note: formatServiciosPercent(item.value),
-      })),
-      caption: 'Hogares con cloacas · Censo 2022 · menor cobertura primero',
     }
   }
 
