@@ -9,6 +9,8 @@ import {
   canastasSearchSchema,
   comercioExteriorSearchDefaults,
   comercioExteriorSearchSchema,
+  consumoSearchDefaults,
+  consumoSearchSchema,
   ipcSearchDefaults,
   ipcSearchSchema,
   validateMapSearch,
@@ -63,6 +65,18 @@ export function createEconomiaRoutes(parent: AnyRoute) {
       component: lazyRouteComponent(
         () => import('@/features/economia/CanastasPage'),
         'CanastasPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/economia/consumo',
+      validateSearch: validateMapSearch(consumoSearchSchema, consumoSearchDefaults),
+      search: {
+        middlewares: [stripSearchParams(consumoSearchDefaults)],
+      },
+      component: lazyRouteComponent(
+        () => import('@/features/economia/ConsumoPage'),
+        'ConsumoPage',
       ),
     }),
     createRoute({

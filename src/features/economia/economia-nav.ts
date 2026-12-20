@@ -4,6 +4,7 @@ export const ECONOMIA_NAV = [
   { to: '/economia/ipc', label: 'IPC detallado' },
   { to: '/economia/salario-real', label: 'Salario real' },
   { to: '/economia/canastas', label: 'Canastas básicas' },
+  { to: '/economia/consumo', label: 'Consumo masivo' },
   { to: '/economia/comercio-exterior', label: 'Comercio exterior' },
   { to: '/economia/rem', label: 'REM' },
   { to: '/economia/tipo-de-cambio', label: 'Tipo de cambio' },

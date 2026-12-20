@@ -76,4 +76,10 @@ export {
   useCanastasHogares,
   useCanastaCrianza,
 } from '@/hooks/economia/use-canastas'
+export {
+  useConsumoMeta,
+  useConsumoVentas,
+  useConsumoProvincias,
+  useConsumoMayoristas,
+} from '@/hooks/economia/use-consumo'
 export { STALE } from '@/hooks/economia/stale-time'

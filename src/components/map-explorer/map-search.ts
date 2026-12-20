@@ -47,6 +47,8 @@ export const COMERCIO_EXTERIOR_METRICAS = [
   'importaciones',
   'saldo',
 ] as const
+export const CONSUMO_MAP_METRICAS = ['porBoca', 'porM2', 'yoy'] as const
+export const CONSUMO_PERIODO_RE = /^\d{4}-\d{2}$/
 export const CANASTAS_MIEMBROS_RE =
   /^([vm](?:0|[1-9]\d?|10\d|110))(?:,[vm](?:0|[1-9]\d?|10\d|110))*$/
 
@@ -227,6 +229,12 @@ export type CanastasSearch = {
   ingreso: number | undefined
 }
 
+export type ConsumoSearch = {
+  ind: (typeof CONSUMO_MAP_METRICAS)[number] | undefined
+  periodo: string | undefined
+  sel: string | undefined
+}
+
 export const mapaFiscalSearchDefaults: MapaFiscalSearch = {
   anio: undefined,
   unidad: 'nominal',
@@ -328,6 +336,19 @@ export const canastasSearchSchema = z.object({
 export const canastasSearchDefaults: CanastasSearch = {
   miembros: undefined,
   ingreso: undefined,
+}
+
+export const consumoSearchSchema = z.object({
+  panel: optionalPanel,
+  ind: optionalEnum(CONSUMO_MAP_METRICAS),
+  periodo: z.string().regex(CONSUMO_PERIODO_RE).optional().catch(undefined),
+  sel: optionalId,
+})
+
+export const consumoSearchDefaults: ConsumoSearch = {
+  ind: undefined,
+  periodo: undefined,
+  sel: undefined,
 }
 
 export function unidadParamToCuenta(unidad: MapUnidadParam): MapUnidadCuenta {

@@ -56,6 +56,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/consumo',
+    load: () =>
+      import('@/features/economia/ConsumoPage').then((m) => ({
+        default: m.ConsumoPage,
+      })),
+  },
+  {
     path: '/economia/comercio-exterior',
     load: () =>
       import('@/features/economia/ComercioExteriorPage').then((m) => ({

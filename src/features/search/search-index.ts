@@ -65,6 +65,14 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'indec',
     'gba',
   ],
+  '/economia/consumo': [
+    'supermercados',
+    'mayoristas',
+    'consumo masivo',
+    'ventas reales',
+    'indec',
+    'online',
+  ],
   '/economia/comercio-exterior': [
     'exportaciones',
     'importaciones',
@@ -419,6 +427,28 @@ function registerBlocks(): SearchEntry[] {
     },
     { title: 'Canasta de crianza por tramo', panelKey: 'canastas-crianza-tramos' },
     { title: 'Canasta de crianza en el tiempo', panelKey: 'canastas-crianza-serie' },
+  ])
+  add('card', '/economia/consumo', 'Consumo masivo', [
+    { title: 'Supermercados reales', panelKey: 'consumo-kpi-super-reales' },
+    { title: 'Mayoristas reales', panelKey: 'consumo-kpi-mayor-reales' },
+    { title: 'Online', panelKey: 'consumo-kpi-online' },
+    { title: 'Tarjeta de crédito', panelKey: 'consumo-kpi-credito' },
+  ])
+  add('panel', '/economia/consumo', 'Consumo masivo', [
+    {
+      title: 'Índice de ventas reales',
+      panelKey: 'consumo-indice-reales',
+      keywords: ['constantes', 'inflacion', 'interanual'],
+    },
+    { title: 'Participación por rubro', panelKey: 'consumo-rubros-share' },
+    { title: 'Variación nominal por rubro', panelKey: 'consumo-rubros-yoy' },
+    { title: 'Medios de pago', panelKey: 'consumo-medios-pago' },
+    { title: 'Canal online', panelKey: 'consumo-canal-online' },
+    {
+      title: 'Mapa por jurisdicción',
+      panelKey: 'consumo-mapa-provincias',
+      keywords: ['mapa', 'provincias', 'bocas'],
+    },
   ])
   add('card', '/economia/comercio-exterior', 'Comercio exterior', [
     { title: 'Exportaciones', panelKey: 'ce-kpi-exportaciones' },

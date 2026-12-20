@@ -86,6 +86,8 @@ export {
   comercioExteriorSearchSchema,
   canastasSearchDefaults,
   canastasSearchSchema,
+  consumoSearchDefaults,
+  consumoSearchSchema,
   unidadParamToCuenta,
   validateMapSearch,
 } from './map-search'
@@ -102,6 +104,7 @@ export type {
   IpcSearch,
   ComercioExteriorSearch,
   CanastasSearch,
+  ConsumoSearch,
 } from './map-search'
 export { useMapIsMobile } from './use-map-is-mobile'
 export { useMapSearchState } from './use-map-search-state'

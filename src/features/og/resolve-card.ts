@@ -87,6 +87,8 @@ import { fetchIpcSeries } from '@/services/ipc'
 import { fetchSalarios } from '@/services/salarios'
 import { fetchComercioExteriorPaisesAnual } from '@/services/comercio-exterior'
 import { fetchCanastas } from '@/services/canastas'
+import { fetchConsumoVentas } from '@/services/consumo'
+import { constantIndexSeries, formatSignedPct, ventasYoY } from '@/features/economia/lib/consumo'
 import { annualNationalSeries, anioFecha } from '@/features/economia/lib/comercio-exterior'
 import { periodoToFecha } from '@/features/economia/lib/ipc'
 import {
@@ -249,6 +251,7 @@ const SERIES_METRIC: Record<
     | 'ipc-vm'
     | 'salario-real'
     | 'canastas-cbt'
+    | 'consumo-reales'
     | 'comercio-exterior-exportaciones'
   >,
   OgMetricId
@@ -282,6 +285,7 @@ async function resolveSeriesSelector(
   if (selector === 'ipc-vm') return resolveIpcVm(points)
   if (selector === 'salario-real') return resolveSalarioReal(points)
   if (selector === 'canastas-cbt') return resolveCanastasCbt(points)
+  if (selector === 'consumo-reales') return resolveConsumoReales(points)
   if (selector === 'comercio-exterior-exportaciones') {
     return resolveComercioExteriorExportaciones(points)
   }
@@ -505,6 +509,31 @@ async function resolveCanastasCbt(n: number): Promise<OgCard | null> {
     stroke: '#d97706',
     periodLabel: periodLabel(points),
     ...minMaxText(points, (v) => formatCurrency(v)),
+  }
+}
+
+async function resolveConsumoReales(n: number): Promise<OgCard | null> {
+  const rows = await memoFetch('consumo-ventas', () => fetchConsumoVentas(), 45_000)
+  if (!rows?.length) return null
+  const series = constantIndexSeries(rows)
+  const points = series.slice(-n).map((row) => ({ date: row.fecha, value: row.value }))
+  if (points.length < 2) return null
+  const last = series[series.length - 1]!
+  const yoy = ventasYoY(rows, 'ventasConstantes')
+  return {
+    kind: 'series',
+    kpi: {
+      label: 'Ventas reales de supermercados',
+      valueText: formatNumber(last.value),
+      unit: 'índice 2017=100',
+      changeText: yoy == null ? undefined : formatSignedPct(yoy),
+      changeTone: yoy == null ? 'flat' : yoy > 0 ? 'up' : yoy < 0 ? 'down' : 'flat',
+      caption: last.fecha.slice(0, 7),
+    },
+    points,
+    stroke: '#2563eb',
+    periodLabel: periodLabel(points),
+    ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
 
