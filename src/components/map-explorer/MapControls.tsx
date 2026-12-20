@@ -1,4 +1,10 @@
-import type { ReactNode, SelectHTMLAttributes } from 'react'
+import {
+  useEffect,
+  useRef,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -62,6 +68,75 @@ export function MapSelect({
   return <select className={cn(mapSelectClassName, className)} {...props} />
 }
 
+const WHEEL_STEP_THRESHOLD = 40
+const WHEEL_STEP_COOLDOWN_MS = 120
+
+/**
+ * Range input that also steps with the mouse wheel / trackpad while hovered,
+ * instead of letting the page scroll. Scrolling down moves forward.
+ */
+export function MapRangeInput({
+  value,
+  min,
+  max,
+  step = 1,
+  disabled,
+  onValueChange,
+  className,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange'> & {
+  value: number
+  min: number
+  max: number
+  step?: number
+  onValueChange: (value: number) => void
+}) {
+  const ref = useRef<HTMLInputElement>(null)
+  const latest = useRef({ value, min, max, step, disabled, onValueChange })
+  useEffect(() => {
+    latest.current = { value, min, max, step, disabled, onValueChange }
+  })
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let accumulated = 0
+    let lastStepAt = 0
+    const onWheel = (event: WheelEvent) => {
+      const current = latest.current
+      if (current.disabled || current.max <= current.min) return
+      event.preventDefault()
+      accumulated += Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+      const now = performance.now()
+      if (Math.abs(accumulated) < WHEEL_STEP_THRESHOLD || now - lastStepAt < WHEEL_STEP_COOLDOWN_MS) {
+        return
+      }
+      const direction = accumulated > 0 ? 1 : -1
+      accumulated = 0
+      lastStepAt = now
+      const next = Math.min(current.max, Math.max(current.min, current.value + direction * current.step))
+      if (next !== current.value) current.onValueChange(next)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
+
+  return (
+    <input
+      ref={ref}
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      disabled={disabled}
+      onChange={(event) => onValueChange(Number(event.target.value))}
+      className={cn('accent-foreground h-7', className)}
+      {...props}
+    />
+  )
+}
+
 export function MapYearSlider({
   label = 'Año',
   value,
@@ -81,15 +156,13 @@ export function MapYearSlider({
 }) {
   return (
     <MapControlField label={`${label} ${value ?? '—'}`} hint={hint}>
-      <input
-        type="range"
+      <MapRangeInput
         min={min}
         max={max}
-        step={1}
         value={value ?? max}
         disabled={disabled}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="accent-foreground h-7 w-full"
+        onValueChange={onChange}
+        className="w-full"
       />
     </MapControlField>
   )

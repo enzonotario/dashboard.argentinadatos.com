@@ -16,6 +16,7 @@ import {
   useMapSearchState,
   useMapSelection,
   type MapRankingRow,
+  MapRangeInput,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
@@ -256,19 +257,17 @@ export function NivelEducativoPage() {
               >
                 ‹
               </Button>
-              <input
-                type="range"
+              <MapRangeInput
                 min={0}
                 max={Math.max(0, categorias.length - 1)}
-                step={1}
                 value={Math.max(0, categoryPos)}
                 disabled={categorias.length === 0}
                 aria-label="Seleccionar categoría de nivel educativo"
-                onChange={(event) => {
-                  const next = categoryAtIndex(categorias, Number(event.target.value))
+                onValueChange={(index) => {
+                  const next = categoryAtIndex(categorias, index)
                   if (next) setCategory(next.id)
                 }}
-                className="accent-foreground h-7 min-w-0 flex-1"
+                className="min-w-0 flex-1"
               />
               <Button
                 type="button"

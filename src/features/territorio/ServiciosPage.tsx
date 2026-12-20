@@ -16,6 +16,7 @@ import {
   useMapSearchState,
   useMapSelection,
   type MapRankingRow,
+  MapRangeInput,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
@@ -355,18 +356,16 @@ export function ServiciosPage() {
               >
                 ‹
               </Button>
-              <input
-                type="range"
+              <MapRangeInput
                 min={0}
                 max={Math.max(0, SERVICIOS_INDICADOR_OPTIONS.length - 1)}
-                step={1}
                 value={Math.max(0, indicadorPos)}
                 aria-label="Seleccionar indicador de servicios"
-                onChange={(event) => {
-                  const next = indicadorAtIndex(Number(event.target.value))
+                onValueChange={(index) => {
+                  const next = indicadorAtIndex(index)
                   if (next) setIndicador(next.id)
                 }}
-                className="accent-foreground h-7 min-w-0 flex-1"
+                className="min-w-0 flex-1"
               />
               <Button
                 type="button"

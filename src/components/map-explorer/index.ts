@@ -48,6 +48,7 @@ export type { MapExplorerLayoutProps } from './MapExplorerLayout'
 export {
   MapControlField,
   MapControls,
+  MapRangeInput,
   MapSegmentedToggle,
   MapSelect,
   MapYearSlider,
