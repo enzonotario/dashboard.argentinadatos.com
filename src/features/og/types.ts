@@ -141,6 +141,7 @@ export type OgSeriesSelector =
   | 'cer'
   | 'ipc-vm'
   | 'salario-real'
+  | 'canastas-cbt'
   | 'comercio-exterior-exportaciones'
   | 'dataset'
 

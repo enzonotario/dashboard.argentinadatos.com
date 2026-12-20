@@ -1,4 +1,4 @@
-import { formatDate, formatCompact, formatNumber, formatChange, formatUsdTrade } from '@/lib/format'
+import { formatDate, formatCompact, formatNumber, formatChange, formatCurrency, formatUsdTrade } from '@/lib/format'
 import { memoFetch } from '@/features/og/cache'
 import { specForRoute } from '@/features/og/og-specs'
 import { resolveMetric, resolveTilesForRoute } from '@/features/og/resolve'
@@ -86,6 +86,7 @@ import { fetchRemUltimo, REM_IPC_INDICADOR, remSerie, remValue } from '@/service
 import { fetchIpcSeries } from '@/services/ipc'
 import { fetchSalarios } from '@/services/salarios'
 import { fetchComercioExteriorPaisesAnual } from '@/services/comercio-exterior'
+import { fetchCanastas } from '@/services/canastas'
 import { annualNationalSeries, anioFecha } from '@/features/economia/lib/comercio-exterior'
 import { periodoToFecha } from '@/features/economia/lib/ipc'
 import {
@@ -247,6 +248,7 @@ const SERIES_METRIC: Record<
     | 'dataset'
     | 'ipc-vm'
     | 'salario-real'
+    | 'canastas-cbt'
     | 'comercio-exterior-exportaciones'
   >,
   OgMetricId
@@ -279,6 +281,7 @@ async function resolveSeriesSelector(
   if (selector === 'cer') return resolveCer(points)
   if (selector === 'ipc-vm') return resolveIpcVm(points)
   if (selector === 'salario-real') return resolveSalarioReal(points)
+  if (selector === 'canastas-cbt') return resolveCanastasCbt(points)
   if (selector === 'comercio-exterior-exportaciones') {
     return resolveComercioExteriorExportaciones(points)
   }
@@ -476,6 +479,32 @@ async function resolveIpcVm(n: number): Promise<OgCard | null> {
     stroke: '#8b5cf6',
     periodLabel: periodLabel(points),
     ...minMaxText(points, (v) => formatNumber(v)),
+  }
+}
+
+async function resolveCanastasCbt(n: number): Promise<OgCard | null> {
+  const rows = await memoFetch('canastas', () => fetchCanastas(), 45_000)
+  if (!rows?.length) return null
+  const series = [...rows].sort((a, b) => a.fecha.localeCompare(b.fecha))
+  const points = series.slice(-n).map((row) => ({ date: row.fecha, value: row.cbt }))
+  if (points.length < 2) return null
+  const last = series[series.length - 1]!
+  const prev = series[series.length - 2]
+  const change =
+    prev && prev.cbt !== 0 ? (last.cbt - prev.cbt) / Math.abs(prev.cbt) : null
+  return {
+    kind: 'series',
+    kpi: {
+      label: 'CBT adulto equivalente',
+      valueText: formatCurrency(last.cbt),
+      changeText: change == null ? undefined : formatChange(change),
+      changeTone:
+        change == null ? 'flat' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat',
+    },
+    points,
+    stroke: '#d97706',
+    periodLabel: periodLabel(points),
+    ...minMaxText(points, (v) => formatCurrency(v)),
   }
 }
 

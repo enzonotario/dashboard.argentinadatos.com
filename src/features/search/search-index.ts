@@ -55,6 +55,16 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/economia/inflacion': ['ipc', 'precios'],
   '/economia/ipc': ['ipc', 'indec', 'nucleo', 'regulados', 'divisiones', 'coicop'],
   '/economia/salario-real': ['salarios', 'poder adquisitivo', 'indec', 'ipc'],
+  '/economia/canastas': [
+    'cba',
+    'cbt',
+    'indigencia',
+    'pobreza',
+    'canasta',
+    'crianza',
+    'indec',
+    'gba',
+  ],
   '/economia/comercio-exterior': [
     'exportaciones',
     'importaciones',
@@ -389,6 +399,26 @@ function registerBlocks(): SearchEntry[] {
   add('panel', '/economia/salario-real', 'Salario real', [
     { title: 'Índice de salario real', panelKey: 'salario-real-indice' },
     { title: 'Salario e IPC interanual', panelKey: 'salario-real-tabla' },
+  ])
+  add('card', '/economia/canastas', 'Canastas básicas', [
+    { title: 'CBA adulto', panelKey: 'canastas-kpi-cba-adulto' },
+    { title: 'CBT adulto', panelKey: 'canastas-kpi-cbt-adulto' },
+    { title: 'CBT hogar tipo 2', panelKey: 'canastas-kpi-cbt-hogar-2' },
+  ])
+  add('panel', '/economia/canastas', 'Canastas básicas', [
+    {
+      title: 'Calculadora de hogar',
+      panelKey: 'canastas-calculadora',
+      keywords: ['adulto equivalente', 'integrantes', 'ingreso'],
+    },
+    { title: 'CBA y CBT por adulto equivalente', panelKey: 'canastas-serie-adulto' },
+    {
+      title: '¿Las canastas suben más que la inflación?',
+      panelKey: 'canastas-vs-ipc',
+      keywords: ['ipc', 'interanual'],
+    },
+    { title: 'Canasta de crianza por tramo', panelKey: 'canastas-crianza-tramos' },
+    { title: 'Canasta de crianza en el tiempo', panelKey: 'canastas-crianza-serie' },
   ])
   add('card', '/economia/comercio-exterior', 'Comercio exterior', [
     { title: 'Exportaciones', panelKey: 'ce-kpi-exportaciones' },

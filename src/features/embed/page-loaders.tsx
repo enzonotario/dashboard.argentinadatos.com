@@ -49,6 +49,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/canastas',
+    load: () =>
+      import('@/features/economia/CanastasPage').then((m) => ({
+        default: m.CanastasPage,
+      })),
+  },
+  {
     path: '/economia/comercio-exterior',
     load: () =>
       import('@/features/economia/ComercioExteriorPage').then((m) => ({

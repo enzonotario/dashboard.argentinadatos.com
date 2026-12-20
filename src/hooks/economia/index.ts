@@ -70,4 +70,10 @@ export {
   useComercioExteriorRubrosAnual,
   useComercioExteriorPaisRubros,
 } from '@/hooks/economia/use-comercio-exterior'
+export {
+  useCanastas,
+  useCanastasMeta,
+  useCanastasHogares,
+  useCanastaCrianza,
+} from '@/hooks/economia/use-canastas'
 export { STALE } from '@/hooks/economia/stale-time'

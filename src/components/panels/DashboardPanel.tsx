@@ -101,15 +101,20 @@ export function DashboardPanel({
     if (isEmbedTarget) embedMode?.markFound()
   }, [isEmbedTarget, embedMode])
 
-  const badgeSources = useMemo(
-    () =>
+  const badgeSources = useMemo(() => {
+    const raw =
       sources && sources.length > 0
         ? sources
         : sourceName
           ? [{ name: sourceName, url: sourceUrl }]
-          : [],
-    [sources, sourceName, sourceUrl],
-  )
+          : []
+    const seen = new Set<string>()
+    return raw.filter((source) => {
+      if (seen.has(source.name)) return false
+      seen.add(source.name)
+      return true
+    })
+  }, [sources, sourceName, sourceUrl])
   const showFooter = Boolean(footer || badgeSources.length > 0 || updatedAt)
   const sourceNames = useMemo(() => badgeSources.map((s) => s.name), [badgeSources])
 

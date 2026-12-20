@@ -29,7 +29,7 @@ export function SourceMetaBlock({ meta }: SourceMetaBlockProps) {
             href={meta.url}
             target="_blank"
             rel="noreferrer"
-            className="underline-offset-2 hover:underline"
+            className="block truncate underline-offset-2 hover:underline"
           >
             {meta.url}
           </a>

@@ -69,7 +69,10 @@ export function MapKpi({
       </div>
       {footer ? (
         <div
-          className="text-muted-foreground mt-auto truncate font-mono text-[10px]"
+          className={cn(
+            'text-muted-foreground mt-auto font-mono text-[10px]',
+            typeof footer === 'string' ? 'truncate' : 'space-y-0.5',
+          )}
           title={footerTitle ?? (typeof footer === 'string' ? footer : undefined)}
         >
           {footer}

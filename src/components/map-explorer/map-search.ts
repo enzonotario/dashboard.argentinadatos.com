@@ -47,6 +47,8 @@ export const COMERCIO_EXTERIOR_METRICAS = [
   'importaciones',
   'saldo',
 ] as const
+export const CANASTAS_MIEMBROS_RE =
+  /^([vm](?:0|[1-9]\d?|10\d|110))(?:,[vm](?:0|[1-9]\d?|10\d|110))*$/
 
 const optionalYear = z.coerce.number().int().positive().optional().catch(undefined)
 
@@ -220,6 +222,11 @@ export type ComercioExteriorSearch = {
   sel: string | undefined
 }
 
+export type CanastasSearch = {
+  miembros: string | undefined
+  ingreso: number | undefined
+}
+
 export const mapaFiscalSearchDefaults: MapaFiscalSearch = {
   anio: undefined,
   unidad: 'nominal',
@@ -301,6 +308,26 @@ export const comercioExteriorSearchDefaults: ComercioExteriorSearch = {
   anio: undefined,
   ind: undefined,
   sel: undefined,
+}
+
+const optionalCanastasMiembros = z
+  .string()
+  .trim()
+  .regex(CANASTAS_MIEMBROS_RE)
+  .optional()
+  .catch(undefined)
+
+const optionalIngreso = z.coerce.number().finite().nonnegative().optional().catch(undefined)
+
+export const canastasSearchSchema = z.object({
+  panel: optionalPanel,
+  miembros: optionalCanastasMiembros,
+  ingreso: optionalIngreso,
+})
+
+export const canastasSearchDefaults: CanastasSearch = {
+  miembros: undefined,
+  ingreso: undefined,
 }
 
 export function unidadParamToCuenta(unidad: MapUnidadParam): MapUnidadCuenta {
