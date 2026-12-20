@@ -165,10 +165,18 @@ export function DashboardPanel({
         {children}
       </DashboardPanelContent>
       {showFooter ? (
-        <footer className="text-muted-foreground flex items-center justify-between gap-2 border-t px-2 py-1">
+        <footer
+          className="text-muted-foreground flex items-center justify-between gap-2 border-t px-2 py-1"
+          // Default footer only repeats the sources, which the export footer
+          // already prints; drop it from captures unless it carries a date.
+          {...(!footer && !updatedAt ? { [CAPTURE_EXCLUDE_ATTR]: '' } : {})}
+        >
           {footer ?? (
             <>
-              <div className="flex min-w-0 flex-wrap items-center gap-1">
+              <div
+                className="flex min-w-0 flex-wrap items-center gap-1"
+                {...{ [CAPTURE_EXCLUDE_ATTR]: '' }}
+              >
                 {badgeSources.length > 0 ? (
                   badgeSources.map((s) => (
                     <DataSourceBadge key={s.name} name={s.name} url={s.url} />

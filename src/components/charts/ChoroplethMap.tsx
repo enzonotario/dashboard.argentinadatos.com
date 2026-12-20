@@ -1,3 +1,4 @@
+import { CAPTURE_EXCLUDE_ATTR } from '@/lib/panel-capture'
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import echarts, { type EChartsMapOption } from '@/lib/echarts-map'
@@ -807,6 +808,7 @@ export function ChoroplethMap({
         <button
           type="button"
           onClick={resetRoam}
+          {...{ [CAPTURE_EXCLUDE_ATTR]: '' }}
           className="border-border bg-background/90 text-muted-foreground hover:text-foreground absolute top-2 right-2 z-10 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] uppercase"
         >
           Restablecer zoom
