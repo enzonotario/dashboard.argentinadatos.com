@@ -82,6 +82,8 @@ export {
   ephSearchSchema,
   ipcSearchDefaults,
   ipcSearchSchema,
+  comercioExteriorSearchDefaults,
+  comercioExteriorSearchSchema,
   unidadParamToCuenta,
   validateMapSearch,
 } from './map-search'
@@ -96,6 +98,7 @@ export type {
   TrabajoSearch,
   EphSearch,
   IpcSearch,
+  ComercioExteriorSearch,
 } from './map-search'
 export { useMapIsMobile } from './use-map-is-mobile'
 export { useMapSearchState } from './use-map-search-state'

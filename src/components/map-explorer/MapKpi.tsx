@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { DataSourceBadge } from '@/components/metadata/DataSourceBadge'
 import { MetricCard } from '@/components/metrics/MetricCard'
 import type { MetricFormat } from '@/components/metrics/MetricValue'
 import type { PanelSource } from '@/components/panels/DashboardPanel'
@@ -72,6 +73,18 @@ export function MapKpi({
           title={footerTitle ?? (typeof footer === 'string' ? footer : undefined)}
         >
           {footer}
+        </div>
+      ) : null}
+      {sources?.length ? (
+        <div className="mt-auto flex flex-wrap gap-1">
+          {sources.map((source) => (
+            <DataSourceBadge
+              key={`${source.name}-${source.url ?? ''}`}
+              name={source.name}
+              url={source.url}
+              size="sm"
+            />
+          ))}
         </div>
       ) : null}
     </div>

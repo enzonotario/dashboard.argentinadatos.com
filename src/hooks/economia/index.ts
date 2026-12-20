@@ -63,4 +63,11 @@ export {
 } from '@/hooks/economia/use-finanzas'
 export { useIpcMeta, useIpcSeries } from '@/hooks/economia/use-ipc'
 export { useSalarios } from '@/hooks/economia/use-salarios'
+export {
+  useComercioExteriorCatalogo,
+  useComercioExteriorPaisesAnual,
+  useComercioExteriorPaisesMensual,
+  useComercioExteriorRubrosAnual,
+  useComercioExteriorPaisRubros,
+} from '@/hooks/economia/use-comercio-exterior'
 export { STALE } from '@/hooks/economia/stale-time'

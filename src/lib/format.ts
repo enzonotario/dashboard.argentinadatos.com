@@ -58,6 +58,44 @@ export function formatAxisCompact(value: number): string {
   return formatNumber(value)
 }
 
+/**
+ * USD trade amounts already in dollars (not millions).
+ * "US$ 12.769 M", "US$ 87,1 mil M". Negative values keep a leading minus.
+ */
+export function formatUsdTrade(value: number): string {
+  if (!Number.isFinite(value)) return '—'
+  const abs = Math.abs(value)
+  const sign = value < 0 ? '-' : ''
+  // Keep country-scale billions in millions ("US$ 12.769 M"); national totals
+  // from 20 mil millones use "mil M" ("US$ 87,1 mil M").
+  if (abs >= 2e10) {
+    return `${sign}US$ ${formatNumber(abs / 1e9, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mil M`
+  }
+  if (abs >= 1e6) {
+    const millions = abs / 1e6
+    const digits = millions >= 100 ? 0 : millions >= 10 ? 1 : 2
+    return `${sign}US$ ${formatNumber(millions, { maximumFractionDigits: digits })} M`
+  }
+  return `${sign}US$ ${formatNumber(abs, { maximumFractionDigits: 0 })}`
+}
+
+/** Compact USD axis ticks: "0", "5 M", "10 mil M". */
+export function formatUsdTradeAxis(value: number): string {
+  if (!Number.isFinite(value)) return '—'
+  if (value === 0) return '0'
+  const abs = Math.abs(value)
+  const sign = value < 0 ? '-' : ''
+  if (abs >= 1e9) {
+    const n = abs / 1e9
+    const digits = Number.isInteger(n) || n >= 10 ? 0 : 1
+    return `${sign}${formatNumber(n, { maximumFractionDigits: digits })} mil M`
+  }
+  if (abs >= 1e6) {
+    return `${sign}${formatNumber(abs / 1e6, { maximumFractionDigits: 0 })} M`
+  }
+  return `${sign}${formatNumber(abs, { maximumFractionDigits: 0 })}`
+}
+
 /** ARS price labels for axes/tooltips: "$1.500", "$1.457,5". */
 export function formatArsPrice(value: number): string {
   if (!Number.isFinite(value)) return '—'

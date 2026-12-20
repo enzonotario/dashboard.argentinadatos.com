@@ -42,6 +42,11 @@ export const TRABAJO_NIVELES = ['departamentos', 'provincias'] as const
 export const EPH_PERIODO_RE = /^\d{4}-(S[12]|T[1-4])$/
 export const IPC_PERIODO_RE = /^\d{4}-\d{2}$/
 export const IPC_METRICAS = ['vm', 'via'] as const
+export const COMERCIO_EXTERIOR_METRICAS = [
+  'exportaciones',
+  'importaciones',
+  'saldo',
+] as const
 
 const optionalYear = z.coerce.number().int().positive().optional().catch(undefined)
 
@@ -209,6 +214,12 @@ export type IpcSearch = {
   sel: string | undefined
 }
 
+export type ComercioExteriorSearch = {
+  anio: number | undefined
+  ind: (typeof COMERCIO_EXTERIOR_METRICAS)[number] | undefined
+  sel: string | undefined
+}
+
 export const mapaFiscalSearchDefaults: MapaFiscalSearch = {
   anio: undefined,
   unidad: 'nominal',
@@ -276,6 +287,19 @@ export const ipcSearchDefaults: IpcSearch = {
   ind: undefined,
   met: undefined,
   periodo: undefined,
+  sel: undefined,
+}
+
+export const comercioExteriorSearchSchema = z.object({
+  panel: optionalPanel,
+  anio: optionalYear,
+  ind: optionalEnum(COMERCIO_EXTERIOR_METRICAS),
+  sel: optionalId,
+})
+
+export const comercioExteriorSearchDefaults: ComercioExteriorSearch = {
+  anio: undefined,
+  ind: undefined,
   sel: undefined,
 }
 

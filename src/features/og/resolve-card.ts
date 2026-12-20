@@ -1,4 +1,4 @@
-import { formatDate, formatCompact, formatNumber, formatChange } from '@/lib/format'
+import { formatDate, formatCompact, formatNumber, formatChange, formatUsdTrade } from '@/lib/format'
 import { memoFetch } from '@/features/og/cache'
 import { specForRoute } from '@/features/og/og-specs'
 import { resolveMetric, resolveTilesForRoute } from '@/features/og/resolve'
@@ -85,6 +85,8 @@ import { fetchConfianzaGobierno } from '@/services/gobierno'
 import { fetchRemUltimo, REM_IPC_INDICADOR, remSerie, remValue } from '@/services/rem'
 import { fetchIpcSeries } from '@/services/ipc'
 import { fetchSalarios } from '@/services/salarios'
+import { fetchComercioExteriorPaisesAnual } from '@/services/comercio-exterior'
+import { annualNationalSeries, anioFecha } from '@/features/economia/lib/comercio-exterior'
 import { periodoToFecha } from '@/features/economia/lib/ipc'
 import {
   ipcNacionalPorPeriodo,
@@ -239,7 +241,13 @@ function rankingFromBars(
 const SERIES_METRIC: Record<
   Exclude<
     OgSeriesSelector,
-    'confianza-gobierno' | 'rem-ipc' | 'cer' | 'dataset' | 'ipc-vm' | 'salario-real'
+    | 'confianza-gobierno'
+    | 'rem-ipc'
+    | 'cer'
+    | 'dataset'
+    | 'ipc-vm'
+    | 'salario-real'
+    | 'comercio-exterior-exportaciones'
   >,
   OgMetricId
 > = {
@@ -271,6 +279,9 @@ async function resolveSeriesSelector(
   if (selector === 'cer') return resolveCer(points)
   if (selector === 'ipc-vm') return resolveIpcVm(points)
   if (selector === 'salario-real') return resolveSalarioReal(points)
+  if (selector === 'comercio-exterior-exportaciones') {
+    return resolveComercioExteriorExportaciones(points)
+  }
 
   const metric = SERIES_METRIC[selector]
   const tile = await resolveMetric(metric, 'sparkline', points)
@@ -465,6 +476,41 @@ async function resolveIpcVm(n: number): Promise<OgCard | null> {
     stroke: '#8b5cf6',
     periodLabel: periodLabel(points),
     ...minMaxText(points, (v) => formatNumber(v)),
+  }
+}
+
+async function resolveComercioExteriorExportaciones(n: number): Promise<OgCard | null> {
+  const rows = await memoFetch(
+    'comercio-exterior-paises-anual',
+    () => fetchComercioExteriorPaisesAnual(),
+    45_000,
+  )
+  if (!rows?.length) return null
+  const series = annualNationalSeries(rows).filter((row) => !row.parcial)
+  const points = series.slice(-n).map((row) => ({
+    date: anioFecha(row.anio),
+    value: row.exportaciones,
+  }))
+  if (points.length < 2) return null
+  const last = series[series.length - 1]!
+  const prev = series[series.length - 2]
+  const change =
+    prev && prev.exportaciones !== 0
+      ? (last.exportaciones - prev.exportaciones) / Math.abs(prev.exportaciones)
+      : null
+  return {
+    kind: 'series',
+    kpi: {
+      label: `Exportaciones · ${last.anio}`,
+      valueText: formatUsdTrade(last.exportaciones),
+      changeText: change == null ? undefined : formatChange(change),
+      changeTone:
+        change == null ? 'flat' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat',
+    },
+    points,
+    stroke: '#2563eb',
+    periodLabel: periodLabel(points),
+    ...minMaxText(points, (v) => formatUsdTrade(v)),
   }
 }
 

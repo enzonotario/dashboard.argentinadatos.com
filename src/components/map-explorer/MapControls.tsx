@@ -132,7 +132,7 @@ export function MapRangeInput({
       value={value}
       disabled={disabled}
       onChange={(event) => onValueChange(Number(event.target.value))}
-      className={cn('accent-foreground h-7', className)}
+      className={cn('accent-foreground h-7 min-w-0 max-w-full', className)}
       {...props}
     />
   )
@@ -163,7 +163,7 @@ export function MapYearSlider({
         value={value ?? max}
         disabled={disabled}
         onValueChange={onChange}
-        className="w-full"
+        className="w-full min-w-0 max-w-full"
       />
     </MapControlField>
   )

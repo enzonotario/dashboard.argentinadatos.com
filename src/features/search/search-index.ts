@@ -55,6 +55,15 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/economia/inflacion': ['ipc', 'precios'],
   '/economia/ipc': ['ipc', 'indec', 'nucleo', 'regulados', 'divisiones', 'coicop'],
   '/economia/salario-real': ['salarios', 'poder adquisitivo', 'indec', 'ipc'],
+  '/economia/comercio-exterior': [
+    'exportaciones',
+    'importaciones',
+    'comercio',
+    'indec',
+    'fob',
+    'cif',
+    'paises',
+  ],
   '/economia/rem': ['expectativas', 'bcra', 'relevamiento'],
   '/economia/tipo-de-cambio': ['dolar', 'blue', 'mep', 'ccl'],
   '/economia/ahorro': ['plazo fijo', 'tasas', 'billetera', 'cuenta remunerada'],
@@ -380,6 +389,20 @@ function registerBlocks(): SearchEntry[] {
   add('panel', '/economia/salario-real', 'Salario real', [
     { title: 'Índice de salario real', panelKey: 'salario-real-indice' },
     { title: 'Salario e IPC interanual', panelKey: 'salario-real-tabla' },
+  ])
+  add('card', '/economia/comercio-exterior', 'Comercio exterior', [
+    { title: 'Exportaciones', panelKey: 'ce-kpi-exportaciones' },
+    { title: 'Importaciones', panelKey: 'ce-kpi-importaciones' },
+    { title: 'Saldo', panelKey: 'ce-kpi-saldo' },
+  ])
+  add('panel', '/economia/comercio-exterior', 'Comercio exterior', [
+    { title: 'Mapa por país', panelKey: 'ce-mapa-paises', keywords: ['mapa', 'mundo'] },
+    { title: 'Principales destinos', panelKey: 'ce-ranking-destinos' },
+    { title: 'Principales orígenes', panelKey: 'ce-ranking-origenes' },
+    { title: 'Serie anual', panelKey: 'ce-serie-anual' },
+    { title: 'Exportaciones por rubro', panelKey: 'ce-rubros-exportacion' },
+    { title: 'Importaciones por uso económico', panelKey: 'ce-usos-importacion' },
+    { title: 'Detalle de país', panelKey: 'ce-detalle-pais' },
   ])
   add('panel', '/economia/rem', 'REM', [
     {

@@ -141,6 +141,7 @@ export type OgSeriesSelector =
   | 'cer'
   | 'ipc-vm'
   | 'salario-real'
+  | 'comercio-exterior-exportaciones'
   | 'dataset'
 
 export type OgRankingSelector =

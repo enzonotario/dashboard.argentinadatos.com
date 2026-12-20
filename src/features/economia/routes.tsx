@@ -5,6 +5,8 @@ import {
   type AnyRoute,
 } from '@tanstack/react-router'
 import {
+  comercioExteriorSearchDefaults,
+  comercioExteriorSearchSchema,
   ipcSearchDefaults,
   ipcSearchSchema,
   validateMapSearch,
@@ -47,6 +49,21 @@ export function createEconomiaRoutes(parent: AnyRoute) {
       component: lazyRouteComponent(
         () => import('@/features/economia/SalarioRealPage'),
         'SalarioRealPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/economia/comercio-exterior',
+      validateSearch: validateMapSearch(
+        comercioExteriorSearchSchema,
+        comercioExteriorSearchDefaults,
+      ),
+      search: {
+        middlewares: [stripSearchParams(comercioExteriorSearchDefaults)],
+      },
+      component: lazyRouteComponent(
+        () => import('@/features/economia/ComercioExteriorPage'),
+        'ComercioExteriorPage',
       ),
     }),
     createRoute({
