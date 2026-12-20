@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import { Map, Users } from 'lucide-react'
+import { ChoroplethMap } from '@/components/charts/ChoroplethMap'
 import {
   DashboardCell,
   DashboardGrid,
@@ -12,12 +13,16 @@ import { DashboardSection } from '@/components/layout/DashboardSection'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { ProvinceDetailPanel } from '@/features/territorio/components/ProvinceDetailPanel'
-import { ProvinciasMap } from '@/features/territorio/components/ProvinciasMap'
 import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
+import { provinceShortName } from '@/features/territorio/lib/ejecucion-provincial'
 import { useProvinciasRanking } from '@/hooks/territorio'
 import { formatCompact, formatDate, formatNumber } from '@/lib/format'
 import { PROVINCIAS_GEOJSON_SOURCE } from '@/services/territorio'
 import type { ProvinciaRankingRow } from '@/types/territorio'
+
+function formatPoblacion(value: number): string {
+  return formatCompact(value)
+}
 
 export function TerritorioDashboardPage() {
   const ranking = useProvinciasRanking()
@@ -80,6 +85,22 @@ export function TerritorioDashboardPage() {
   )
 
   const totalPop = rows.reduce((acc, r) => acc + (r.poblacion ?? 0), 0)
+
+  const mapValues = useMemo(() => {
+    const values: Record<string, number | null> = {}
+    for (const row of rows) {
+      values[row.id] = row.poblacion
+    }
+    return values
+  }, [rows])
+
+  const labelNames = useMemo(() => {
+    const names: Record<string, string> = {}
+    for (const row of rows) {
+      names[row.id] = provinceShortName(row.id, row.nombre)
+    }
+    return names
+  }, [rows])
 
   return (
     <div className="space-y-3">
@@ -189,6 +210,7 @@ export function TerritorioDashboardPage() {
             <DashboardRow>
               <DashboardCell span={8}>
                 <DashboardPanel
+                  className="min-h-[min(62svh,520px)] md:min-h-[min(68svh,640px)]"
                   title="Mapa · población provincial"
                   description="Coroplético — click para detalle"
                   sourceName="datos.gob.ar"
@@ -199,14 +221,32 @@ export function TerritorioDashboardPage() {
                     ranking.isError ? 'No se pudo cargar población provincial' : null
                   }
                   empty={!ranking.isLoading && !ranking.isError && rows.length === 0}
-                  contentClassName="p-0"
+                  contentClassName="flex min-h-0 h-full flex-col p-0"
                 >
-                  <ProvinciasMap
-                    rows={rows}
-                    selectedId={selectedId}
-                    onSelect={setSelectedId}
-                    height={440}
-                  />
+                  <div className="min-h-0 flex-1">
+                    <ChoroplethMap
+                      level="provincias"
+                      values={mapValues}
+                      scale="linear"
+                      legend="continuous"
+                      palette="blues"
+                      robustScale
+                      valueFormatter={formatPoblacion}
+                      selectedId={selectedId}
+                      onSelect={setSelectedId}
+                      height="fill"
+                      showLabels
+                      labelNames={labelNames}
+                      tooltipExtra={(ctx) => {
+                        const row = rows.find((item) => item.id === ctx.id)
+                        const extra = [`ID ${ctx.id}`]
+                        if (row?.share != null) {
+                          extra.push(`Share ${formatNumber(row.share * 100)}%`)
+                        }
+                        return extra
+                      }}
+                    />
+                  </div>
                 </DashboardPanel>
               </DashboardCell>
               <DashboardCell span={4}>
