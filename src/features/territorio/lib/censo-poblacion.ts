@@ -101,7 +101,8 @@ export const DEMOGRAFIA_INDICADOR_OPTIONS: readonly DemografiaIndicadorOption[] 
   },
 ]
 
-export const FUENTE_DEMOGRAFIA_FALLBACK = 'INDEC – Censo 2022 y Censo 2010'
+export const FUENTE_DEMOGRAFIA_FALLBACK =
+  'ArgentinaDatos, con datos del Censo 2022 y Censo 2010 (INDEC)'
 
 export const METODOLOGIA_POBLACION_FALLBACK =
   'Los grupos de edad excluyen a las personas en situación de calle, por eso su suma puede ser menor que la población total. El crecimiento queda sin dato comparable cuando el departamento cambió de límites entre 2010 y 2022.'

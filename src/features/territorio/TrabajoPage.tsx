@@ -57,9 +57,10 @@ import {
   useCensoTrabajo,
   useCensoTrabajoDepartamentos,
 } from '@/hooks/territorio/useCensoTrabajo'
+import { CENSO_TRABAJO_SOURCES } from '@/services/censo-trabajo'
 import type { CensoTrabajoNivel } from '@/types/censo-trabajo'
 
-const SOURCE_BADGES = [{ name: 'INDEC' }]
+const SOURCE_BADGES = [CENSO_TRABAJO_SOURCES.departamentos]
 
 interface RankingRow extends MapRankingRow {
   nombre: string
@@ -418,7 +419,7 @@ export function TrabajoPage() {
       }
       footer={
         <MapLegendNote>
-          Fuentes: {FUENTE_TRABAJO_FALLBACK}. {legendNote(indicadorId)}{' '}
+          Fuente: {FUENTE_TRABAJO_FALLBACK}. {legendNote(indicadorId)}{' '}
           {baseNote(indicadorId)}{' '}
           {indicadorId === 'desocupacion' ? `${EPH_DESOCUPACION_NOTE} ` : null}
           {TRABAJO_SIN_DATO_NOTE} {metodologia}

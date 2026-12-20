@@ -47,9 +47,9 @@ import {
   useCensoEducacionDepartamentos,
 } from '@/hooks/territorio/useCensoEducacion'
 import { formatNumber } from '@/lib/format'
+import { API_BASE_URL } from '@/services/api'
+import { censoEducacionPaths } from '@/services/censo-educacion'
 import type { CensoEducacionBase, CensoEducacionNivel } from '@/types/censo-educacion'
-
-const SOURCE_BADGES = [{ name: 'INDEC' }]
 
 interface RankingRow extends MapRankingRow {
   nombre: string
@@ -69,6 +69,12 @@ export function NivelEducativoPage() {
     base,
     nivel === 'departamentos',
   )
+  const sourceBadges = [
+    {
+      name: 'ArgentinaDatos' as const,
+      url: `${API_BASE_URL}${censoEducacionPaths(base).departamentos}`,
+    },
+  ]
   const onSelectedIdChange = useCallback(
     (id: string | null) => setSearch({ sel: id ?? undefined }),
     [setSearch],
@@ -214,9 +220,12 @@ export function NivelEducativoPage() {
       categoria: category?.nombre ?? categoryId,
     }))
 
-  const fuente =
+  const fuenteApi =
     nacionalQuery.data?.fuente ??
     'INDEC – Censo Nacional de Población, Hogares y Viviendas 2022'
+  const fuente = fuenteApi.startsWith('ArgentinaDatos')
+    ? fuenteApi
+    : `ArgentinaDatos, con datos de ${fuenteApi.replace(/\.$/, '')}`
   const poblacionBase = poblacionBaseEducacion(base, nacionalQuery.data?.poblacionBase)
   const metodologia = metodologiaEducacion(nacionalQuery.data?.metodologia)
 
@@ -325,7 +334,7 @@ export function NivelEducativoPage() {
             label="Promedio país"
             displayValue={formatEducacionPercent(promedioPais)}
             footer={category?.nombre}
-            sources={SOURCE_BADGES}
+            sources={sourceBadges}
             panelKey="promedio-pais-educacion"
             loading={loading}
           />
@@ -335,7 +344,7 @@ export function NivelEducativoPage() {
             format="number"
             unit="personas"
             footer={category?.nombre}
-            sources={SOURCE_BADGES}
+            sources={sourceBadges}
             panelKey="personas-educacion"
             loading={loading}
           />
@@ -349,7 +358,7 @@ export function NivelEducativoPage() {
             nivel === 'provincias' ? 'provincias' : 'departamentos'
           }`}
           panelKey="mapa-nivel-educativo"
-          sources={SOURCE_BADGES}
+          sources={sourceBadges}
           loading={loading}
           error={error}
           empty={!loading && !error && unidades.length === 0}
@@ -387,7 +396,7 @@ export function NivelEducativoPage() {
           title="Ranking de nivel educativo"
           description="Ordenable · buscar unidad"
           panelKey="ranking-nivel-educativo"
-          sources={SOURCE_BADGES}
+          sources={sourceBadges}
           loading={loading}
           error={error}
           empty={!loading && !error && ranking.length === 0}
@@ -418,7 +427,7 @@ export function NivelEducativoPage() {
             dialogColumns={columns}
             csvFilename="nivel-educativo-ranking.csv"
             csvFromRows={csvFromRows}
-            sources={SOURCE_BADGES}
+            sources={sourceBadges}
           />
         </DashboardPanel>
       }

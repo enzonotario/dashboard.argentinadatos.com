@@ -17,9 +17,9 @@ export const CENSO_POBLACION_ENDPOINTS = {
 } as const
 
 export const CENSO_POBLACION_SOURCES = {
-  nacional: { name: 'INDEC' as const, url: CENSO_POBLACION_ENDPOINTS.nacional },
+  nacional: { name: 'ArgentinaDatos' as const, url: CENSO_POBLACION_ENDPOINTS.nacional },
   departamentos: {
-    name: 'INDEC' as const,
+    name: 'ArgentinaDatos' as const,
     url: CENSO_POBLACION_ENDPOINTS.departamentos,
   },
 } as const

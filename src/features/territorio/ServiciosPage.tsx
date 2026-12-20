@@ -58,9 +58,9 @@ import {
   useCensoServiciosDepartamentos,
 } from '@/hooks/territorio/useCensoServicios'
 import { formatNumber } from '@/lib/format'
+import { BARRIOS_POPULARES_SOURCES } from '@/services/barrios-populares'
+import { CENSO_SERVICIOS_SOURCES } from '@/services/censo-servicios'
 import type { CensoServiciosNivel } from '@/types/censo-servicios'
-
-const SOURCE_BADGES = [{ name: 'INDEC' }, { name: 'RENABAP' }]
 
 interface RankingRow extends MapRankingRow {
   nombre: string
@@ -94,6 +94,9 @@ export function ServiciosPage() {
   const indicador = indicadorOption(indicadorId)
   const indicadorPos = indicadorIndex(indicadorId)
   const cobertura = isCoberturaIndicador(indicadorId)
+  const sourceBadges = [
+    cobertura ? CENSO_SERVICIOS_SOURCES.departamentos : BARRIOS_POPULARES_SOURCES.nacional,
+  ]
 
   const unidades = useMemo<ServiciosUnidadVista[]>(() => {
     if (nivel === 'provincias') {
@@ -431,7 +434,7 @@ export function ServiciosPage() {
             }
             displayValue={formatServiciosMapValue(indicadorId, paisValue)}
             footer={indicador.nombre}
-            sources={SOURCE_BADGES}
+            sources={sourceBadges}
             panelKey="promedio-pais-servicios"
             loading={loading}
           />
@@ -440,8 +443,8 @@ export function ServiciosPage() {
             value={conteoPais}
             format="number"
             unit={cobertura ? 'hogares' : 'familias'}
-            footer={cobertura ? indicador.nombre : 'RENABAP'}
-            sources={SOURCE_BADGES}
+            footer={indicador.nombre}
+            sources={sourceBadges}
             panelKey="hogares-servicios"
             loading={loading}
           />
@@ -455,7 +458,7 @@ export function ServiciosPage() {
             nivel === 'provincias' ? 'provincias' : 'departamentos'
           }`}
           panelKey="mapa-servicios"
-          sources={SOURCE_BADGES}
+          sources={sourceBadges}
           loading={loading}
           error={error}
           empty={!loading && !error && unidades.length === 0}
@@ -509,7 +512,7 @@ export function ServiciosPage() {
               : 'Ordenable · buscar unidad'
           }
           panelKey="ranking-servicios"
-          sources={SOURCE_BADGES}
+          sources={sourceBadges}
           loading={loading}
           error={error}
           empty={!loading && !error && ranking.length === 0}
@@ -538,14 +541,14 @@ export function ServiciosPage() {
             dialogColumns={columns}
             csvFilename="servicios-ranking.csv"
             csvFromRows={csvFromRows}
-            sources={SOURCE_BADGES}
+            sources={sourceBadges}
           />
         </DashboardPanel>
       }
       footer={
         <MapLegendNote>
-          Fuentes: INDEC – Censo 2022 ({fuenteCenso.replace(/\.$/, '')}) y RENABAP (
-          {fuenteRenabap.replace(/\.$/, '')}
+          Fuente: ArgentinaDatos, con datos del Censo 2022 (INDEC) y RENABAP (
+          {fuenteCenso.replace(/\.$/, '')}; {fuenteRenabap.replace(/\.$/, '')}
           {actualizadoRenabap ? `, actualizado ${actualizadoRenabap}` : ''}). Base:{' '}
           {hogaresBase.replace(/\.$/, '')}.{' '}
           {cobertura ? coberturaLegendNote() : renabapLegendNote(indicadorId)}{' '}

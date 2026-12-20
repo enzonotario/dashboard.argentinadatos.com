@@ -17,8 +17,8 @@ export const BARRIOS_POPULARES_ENDPOINTS = {
 } as const
 
 export const BARRIOS_POPULARES_SOURCES = {
-  nacional: { name: 'RENABAP' as const, url: BARRIOS_POPULARES_ENDPOINTS.nacional },
-  puntos: { name: 'RENABAP' as const, url: BARRIOS_POPULARES_ENDPOINTS.puntos },
+  nacional: { name: 'ArgentinaDatos' as const, url: BARRIOS_POPULARES_ENDPOINTS.nacional },
+  puntos: { name: 'ArgentinaDatos' as const, url: BARRIOS_POPULARES_ENDPOINTS.puntos },
 } as const
 
 function parseOrThrow<T>(

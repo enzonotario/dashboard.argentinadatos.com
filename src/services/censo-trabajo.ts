@@ -17,9 +17,9 @@ export const CENSO_TRABAJO_ENDPOINTS = {
 } as const
 
 export const CENSO_TRABAJO_SOURCES = {
-  nacional: { name: 'INDEC' as const, url: CENSO_TRABAJO_ENDPOINTS.nacional },
+  nacional: { name: 'ArgentinaDatos' as const, url: CENSO_TRABAJO_ENDPOINTS.nacional },
   departamentos: {
-    name: 'INDEC' as const,
+    name: 'ArgentinaDatos' as const,
     url: CENSO_TRABAJO_ENDPOINTS.departamentos,
   },
 } as const

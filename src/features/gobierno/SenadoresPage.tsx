@@ -44,7 +44,7 @@ export function SenadoresPage() {
           <DashboardCell span={5}>
             <DashboardPanel
               title="Composición por bloque"
-              description="Fuente: /senado/bloques"
+              description="Fuente: ArgentinaDatos"
               loading={bloques.isLoading}
               error={bloques.isError ? 'No se pudo cargar /senado/bloques' : null}
               empty={!bloques.isLoading && !bloques.isError && !bloques.data?.bloques.length}

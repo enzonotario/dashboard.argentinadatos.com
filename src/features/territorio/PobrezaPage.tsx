@@ -56,9 +56,8 @@ import {
   useEphTrabajo,
   useEphTrabajoSeries,
 } from '@/hooks/territorio/useEph'
+import { EPH_SOURCES } from '@/services/eph'
 import type { EphPobrezaSeriePunto, EphTrabajoSeriePunto } from '@/types/eph'
-
-const SOURCE_BADGES = [{ name: 'INDEC' }]
 
 interface RankingRow extends MapRankingRow {
   nombre: string
@@ -259,6 +258,9 @@ export function PobrezaPage() {
       ? (pobrezaQuery.data?.fuente ?? trabajoQuery.data?.fuente)
       : (trabajoQuery.data?.fuente ?? pobrezaQuery.data?.fuente),
   )
+  const sourceBadges = [
+    indicador.familia === 'pobreza' ? EPH_SOURCES.pobreza : EPH_SOURCES.trabajo,
+  ]
   const valueFormatter = useCallback((value: number) => formatEphPercent(value), [])
   const periodoPos = periodo ? periodos.indexOf(periodo) : -1
 
@@ -429,7 +431,7 @@ export function PobrezaPage() {
             label="Total 31 aglomerados"
             displayValue={formatEphPercent(totalValue)}
             footer={indicador.nombre}
-            sources={SOURCE_BADGES}
+            sources={sourceBadges}
             panelKey="total-eph"
             loading={loading}
           />
@@ -437,7 +439,7 @@ export function PobrezaPage() {
             label="Período"
             displayValue={formatPeriodo(periodo)}
             footer={indicador.familia === 'pobreza' ? 'Semestre EPH' : 'Trimestre EPH'}
-            sources={SOURCE_BADGES}
+            sources={sourceBadges}
             panelKey="periodo-eph"
             loading={loading}
           />
@@ -449,7 +451,7 @@ export function PobrezaPage() {
           title="Mapa de pobreza y trabajo (EPH)"
           description={`${indicador.nombre} · ${formatPeriodo(periodo)} · departamentos`}
           panelKey="mapa-eph"
-          sources={SOURCE_BADGES}
+          sources={sourceBadges}
           loading={loading}
           error={error}
           empty={!loading && !error && aglomerados.length === 0}
@@ -490,7 +492,7 @@ export function PobrezaPage() {
           title="Ranking de aglomerados"
           description="Ordenable · buscar aglomerado"
           panelKey="ranking-eph"
-          sources={SOURCE_BADGES}
+          sources={sourceBadges}
           loading={loading}
           error={error}
           empty={!loading && !error && ranking.length === 0}
@@ -519,13 +521,13 @@ export function PobrezaPage() {
             dialogColumns={columns}
             csvFilename="eph-ranking.csv"
             csvFromRows={csvFromRows}
-            sources={SOURCE_BADGES}
+            sources={sourceBadges}
           />
         </DashboardPanel>
       }
       footer={
         <MapLegendNote>
-          Fuentes: {fuente.trim().replace(/\.+$/, '')}. {legendNote(indicadorId)}{' '}
+          Fuente: {fuente.trim().replace(/\.+$/, '')}. {legendNote(indicadorId)}{' '}
           {EPH_COBERTURA_NOTE}{' '}
           {metodologia}
         </MapLegendNote>

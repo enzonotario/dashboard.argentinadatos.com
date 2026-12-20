@@ -554,7 +554,9 @@ export function IpcPage() {
               sources={SOURCE_BADGES}
               panelKey="ipc-mapa-seleccion"
             />
-            <MapLegendNote>{IPC_MAPA_APROXIMACION}</MapLegendNote>
+            <MapLegendNote>
+              Fuente: ArgentinaDatos, con datos del IPC (INDEC). {IPC_MAPA_APROXIMACION}
+            </MapLegendNote>
           </div>
         </div>
       </DashboardPanel>

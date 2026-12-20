@@ -17,8 +17,8 @@ export const IPC_ENDPOINTS = {
 } as const
 
 export const IPC_SOURCES = {
-  meta: { name: 'INDEC' as const, url: IPC_ENDPOINTS.meta },
-  series: { name: 'INDEC' as const, url: IPC_ENDPOINTS.series },
+  meta: { name: 'ArgentinaDatos' as const, url: IPC_ENDPOINTS.meta },
+  series: { name: 'ArgentinaDatos' as const, url: IPC_ENDPOINTS.series },
 } as const
 
 function parseOrThrow<T>(

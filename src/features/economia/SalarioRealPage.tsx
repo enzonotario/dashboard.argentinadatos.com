@@ -22,11 +22,11 @@ import { useIpcSeries } from '@/hooks/economia/use-ipc'
 import { useSalarios } from '@/hooks/economia/use-salarios'
 import { formatNumber } from '@/lib/format'
 import { IPC_ENDPOINTS } from '@/services/ipc'
-import { SALARIOS_ENDPOINT } from '@/services/salarios'
+import { SALARIOS_ENDPOINT, SALARIOS_SOURCE } from '@/services/salarios'
 import { INFLATION_RANGES, type ChartRange } from '@/types/economia'
 import { SALARIO_SECTORES, type SalarioSectorId } from '@/types/salarios'
 
-const SOURCE_BADGES = [{ name: 'INDEC', url: SALARIOS_ENDPOINT }]
+const SOURCE_BADGES = [SALARIOS_SOURCE]
 
 interface TablaRow {
   periodo: string
@@ -272,7 +272,7 @@ export function SalarioRealPage() {
 
       <SourceMetaBlock
         meta={{
-          agency: 'INDEC',
+          agency: SALARIOS_SOURCE.name,
           url: SALARIOS_ENDPOINT,
           frequency: 'Mensual',
           unit: 'índice',

@@ -19,7 +19,7 @@ const IPC_DIVISION_IDS = [
   'coicop-argentina-2019-12',
 ] as const
 
-export const IPC_SOURCE_LABEL = 'INDEC'
+export const IPC_SOURCE_LABEL = 'ArgentinaDatos'
 
 export const IPC_REGION_LABEL: Record<IpcRegionId, string> = {
   nacional: 'Nacional',

@@ -50,9 +50,10 @@ import {
   useCensoPoblacion,
   useCensoPoblacionDepartamentos,
 } from '@/hooks/territorio/useCensoPoblacion'
+import { CENSO_POBLACION_SOURCES } from '@/services/censo-poblacion'
 import type { CensoPoblacionNivel } from '@/types/censo-poblacion'
 
-const SOURCE_BADGES = [{ name: 'INDEC' }]
+const SOURCE_BADGES = [CENSO_POBLACION_SOURCES.departamentos]
 
 interface RankingRow extends MapRankingRow {
   nombre: string

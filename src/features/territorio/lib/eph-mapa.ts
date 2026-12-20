@@ -129,7 +129,7 @@ export const EPH_INDICADOR_OPTIONS: readonly EphIndicadorOption[] = [
 ]
 
 export const FUENTE_EPH_FALLBACK =
-  'INDEC – EPH. Total 31 aglomerados: catálogo API-INDEC. Regiones y aglomerados: cuadros del informe técnico.'
+  'ArgentinaDatos, con datos de la EPH (INDEC). Total 31 aglomerados: catálogo API-INDEC. Regiones y aglomerados: cuadros del informe técnico.'
 
 export const METODOLOGIA_EPH_FALLBACK =
   'Las tasas están en porcentaje. El total 31 aglomerados (id 00) sale del catálogo API-INDEC cuando está disponible; si no, de los cuadros del informe técnico. Las regiones y los aglomerados salen de esos cuadros.'
@@ -216,7 +216,9 @@ export function metodologiaEph(fromApi?: string): string {
 
 export function fuenteEph(fromApi?: string): string {
   const trimmed = fromApi?.trim()
-  return trimmed || FUENTE_EPH_FALLBACK
+  if (!trimmed) return FUENTE_EPH_FALLBACK
+  if (trimmed.startsWith('ArgentinaDatos')) return trimmed
+  return `ArgentinaDatos, con datos de ${trimmed.replace(/\.$/, '')}`
 }
 
 export function isAglomeradoTipo(tipo: EphTipo): boolean {

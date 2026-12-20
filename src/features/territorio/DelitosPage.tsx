@@ -294,7 +294,7 @@ export function DelitosPage() {
           <div>
             <h1 className="text-sm font-semibold tracking-tight">Mapa del delito</h1>
             <p className="text-muted-foreground text-xs">
-              Hechos delictivos por departamento y provincia · SNIC
+              Hechos delictivos por departamento y provincia
             </p>
           </div>
           <TerritorioSubNav />

@@ -27,9 +27,9 @@ export const CENSO_EDUCACION_ENDPOINTS = {
 } as const
 
 export const CENSO_EDUCACION_SOURCES = {
-  nacional: { name: 'INDEC' as const, url: CENSO_EDUCACION_ENDPOINTS.nacional },
+  nacional: { name: 'ArgentinaDatos' as const, url: CENSO_EDUCACION_ENDPOINTS.nacional },
   departamentos: {
-    name: 'INDEC' as const,
+    name: 'ArgentinaDatos' as const,
     url: CENSO_EDUCACION_ENDPOINTS.departamentos,
   },
 } as const

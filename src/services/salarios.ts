@@ -3,7 +3,7 @@ import { SalariosIndexSchema, type SalariosIndex } from '@/types/salarios'
 
 export const SALARIOS_PATH = '/finanzas/indices/salarios'
 export const SALARIOS_ENDPOINT = `${API_BASE_URL}${SALARIOS_PATH}`
-export const SALARIOS_SOURCE = { name: 'INDEC' as const, url: SALARIOS_ENDPOINT }
+export const SALARIOS_SOURCE = { name: 'ArgentinaDatos' as const, url: SALARIOS_ENDPOINT }
 
 function parseOrThrow<T>(
   schema: { parse: (data: unknown) => T },

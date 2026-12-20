@@ -110,7 +110,7 @@ export const TRABAJO_INDICADOR_OPTIONS: readonly TrabajoIndicadorOption[] = [
   },
 ]
 
-export const FUENTE_TRABAJO_FALLBACK = 'INDEC – Censo 2022'
+export const FUENTE_TRABAJO_FALLBACK = 'ArgentinaDatos, con datos del Censo 2022 (INDEC)'
 
 export const METODOLOGIA_TRABAJO_FALLBACK =
   'La actividad cubre a la población de 14 años y más en viviendas particulares. La previsión y la cobertura de salud cubren a la población total en viviendas particulares. Se excluye a las personas en situación de calle.'

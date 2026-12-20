@@ -25,10 +25,10 @@ export const EPH_ENDPOINTS = {
 } as const
 
 export const EPH_SOURCES = {
-  pobreza: { name: 'INDEC' as const, url: EPH_ENDPOINTS.pobreza },
-  pobrezaSeries: { name: 'INDEC' as const, url: EPH_ENDPOINTS.pobrezaSeries },
-  trabajo: { name: 'INDEC' as const, url: EPH_ENDPOINTS.trabajo },
-  trabajoSeries: { name: 'INDEC' as const, url: EPH_ENDPOINTS.trabajoSeries },
+  pobreza: { name: 'ArgentinaDatos' as const, url: EPH_ENDPOINTS.pobreza },
+  pobrezaSeries: { name: 'ArgentinaDatos' as const, url: EPH_ENDPOINTS.pobrezaSeries },
+  trabajo: { name: 'ArgentinaDatos' as const, url: EPH_ENDPOINTS.trabajo },
+  trabajoSeries: { name: 'ArgentinaDatos' as const, url: EPH_ENDPOINTS.trabajoSeries },
 } as const
 
 function parseOrThrow<T>(
