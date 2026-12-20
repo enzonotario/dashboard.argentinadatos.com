@@ -54,6 +54,17 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/datos': ['dataset', 'catalogo'],
   '/economia/inflacion': ['ipc', 'precios'],
   '/economia/ipc': ['ipc', 'indec', 'nucleo', 'regulados', 'divisiones', 'coicop'],
+  '/economia/alimentos': [
+    'alimentos',
+    'ipc',
+    'indec',
+    'comida',
+    'carnes',
+    'verduras',
+    'lacteos',
+    'precios promedio',
+    'asado',
+  ],
   '/economia/salario-real': ['salarios', 'poder adquisitivo', 'indec', 'ipc'],
   '/economia/canastas': [
     'cba',
@@ -390,6 +401,52 @@ function registerBlocks(): SearchEntry[] {
       title: 'Comparación regional',
       panelKey: 'ipc-mapa-regional',
       keywords: ['mapa', 'region', 'gba'],
+    },
+  ])
+  add('card', '/economia/alimentos', 'Inflación de alimentos', [
+    { title: 'Alimentos y bebidas', panelKey: 'alimentos-kpi-division' },
+    { title: 'Vs nivel general', panelKey: 'alimentos-kpi-vs-general' },
+    { title: 'Interanual', panelKey: 'alimentos-kpi-via' },
+    { title: 'Rubro que más subió', panelKey: 'alimentos-kpi-mas-subio' },
+    { title: 'Rubro que más frenó', panelKey: 'alimentos-kpi-mas-freno' },
+    { title: 'Los que más subieron en 12 meses', panelKey: 'alimentos-kpi-precios-top' },
+    { title: 'Los que menos subieron en 12 meses', panelKey: 'alimentos-kpi-precios-bottom' },
+  ])
+  add('panel', '/economia/alimentos', 'Inflación de alimentos', [
+    {
+      title: 'Variación por rubro',
+      panelKey: 'alimentos-variacion-rubro',
+      keywords: ['mensual', 'interanual', 'clases'],
+    },
+    {
+      title: 'Incidencia por rubro',
+      panelKey: 'alimentos-incidencia-rubro',
+      keywords: ['ponderacion', 'puntos'],
+    },
+    {
+      title: 'Rubro × región',
+      panelKey: 'alimentos-heatmap-region',
+      keywords: ['heatmap', 'region'],
+    },
+    {
+      title: 'Serie por rubro',
+      panelKey: 'alimentos-serie-rubros',
+      keywords: ['indice', 'interanual'],
+    },
+    {
+      title: 'Precios promedio',
+      panelKey: 'alimentos-precios-tabla',
+      keywords: ['precio', 'producto', 'asado', 'indec'],
+    },
+    {
+      title: 'Ranking de precios',
+      panelKey: 'alimentos-precios-ranking',
+      keywords: ['ranking', 'interanual', 'subieron'],
+    },
+    {
+      title: 'Detalle de producto',
+      panelKey: 'alimentos-precios-detalle',
+      keywords: ['serie', 'real', 'region'],
     },
   ])
   add('card', '/economia/salario-real', 'Salario real', [

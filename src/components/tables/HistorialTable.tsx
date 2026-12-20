@@ -69,6 +69,7 @@ export function HistorialTable<T>({
                       className={cn(
                         'text-muted-foreground px-2 py-1.5 font-mono text-[10px] font-medium tracking-wider uppercase',
                         header.column.columnDef.meta?.align === 'right' && 'text-right',
+                        header.column.columnDef.meta?.className,
                       )}
                     >
                       {header.isPlaceholder ? null : canSort ? (
@@ -114,6 +115,7 @@ export function HistorialTable<T>({
                         'px-2 py-1',
                         meta?.numeric && 'font-mono tabular-nums',
                         meta?.align === 'right' && 'text-right',
+                        meta?.className,
                       )}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}

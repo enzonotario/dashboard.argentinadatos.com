@@ -249,6 +249,7 @@ const SERIES_METRIC: Record<
     | 'cer'
     | 'dataset'
     | 'ipc-vm'
+    | 'alimentos-vm'
     | 'salario-real'
     | 'canastas-cbt'
     | 'consumo-reales'
@@ -283,6 +284,7 @@ async function resolveSeriesSelector(
   if (selector === 'rem-ipc') return resolveRemIpc(points)
   if (selector === 'cer') return resolveCer(points)
   if (selector === 'ipc-vm') return resolveIpcVm(points)
+  if (selector === 'alimentos-vm') return resolveAlimentosVm(points)
   if (selector === 'salario-real') return resolveSalarioReal(points)
   if (selector === 'canastas-cbt') return resolveCanastasCbt(points)
   if (selector === 'consumo-reales') return resolveConsumoReales(points)
@@ -481,6 +483,43 @@ async function resolveIpcVm(n: number): Promise<OgCard | null> {
     },
     points,
     stroke: '#8b5cf6',
+    periodLabel: periodLabel(points),
+    ...minMaxText(points, (v) => formatNumber(v)),
+  }
+}
+
+async function resolveAlimentosVm(n: number): Promise<OgCard | null> {
+  const series = await memoFetch('ipc-series', () => fetchIpcSeries(), 45_000)
+  if (!series?.length) return null
+  const points = series
+    .filter(
+      (row) =>
+        row.regionId === 'nacional' &&
+        row.aperturaId === 'coicop-argentina-2019-01' &&
+        row.vm != null &&
+        Number.isFinite(row.vm),
+    )
+    .sort((a, b) => a.periodo.localeCompare(b.periodo))
+    .slice(-n)
+    .map((row) => ({ date: periodoToFecha(row.periodo), value: row.vm! }))
+  if (points.length < 2) return null
+  const last = points[points.length - 1]!
+  const change = lastChange(
+    points.map((p) => p.value),
+    'delta',
+  )
+  return {
+    kind: 'series',
+    kpi: {
+      label: 'Alimentos y bebidas',
+      valueText: formatNumber(last.value),
+      unit: '%',
+      changeText:
+        change == null ? undefined : formatChange(change, { asPercent: false }),
+      changeTone: change == null ? 'flat' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat',
+    },
+    points,
+    stroke: '#16a34a',
     periodLabel: periodLabel(points),
     ...minMaxText(points, (v) => formatNumber(v)),
   }

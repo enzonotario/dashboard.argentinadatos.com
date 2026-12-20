@@ -140,6 +140,7 @@ export type OgSeriesSelector =
   | 'badlar'
   | 'cer'
   | 'ipc-vm'
+  | 'alimentos-vm'
   | 'salario-real'
   | 'canastas-cbt'
   | 'consumo-reales'

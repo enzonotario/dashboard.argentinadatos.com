@@ -9,6 +9,8 @@ import {
   canastasSearchSchema,
   comercioExteriorSearchDefaults,
   comercioExteriorSearchSchema,
+  alimentosSearchDefaults,
+  alimentosSearchSchema,
   consumoSearchDefaults,
   consumoSearchSchema,
   ipcSearchDefaults,
@@ -45,6 +47,21 @@ export function createEconomiaRoutes(parent: AnyRoute) {
       component: lazyRouteComponent(
         () => import('@/features/economia/IpcPage'),
         'IpcPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/economia/alimentos',
+      validateSearch: validateMapSearch(
+        alimentosSearchSchema,
+        alimentosSearchDefaults,
+      ),
+      search: {
+        middlewares: [stripSearchParams(alimentosSearchDefaults)],
+      },
+      component: lazyRouteComponent(
+        () => import('@/features/economia/AlimentosPage'),
+        'AlimentosPage',
       ),
     }),
     createRoute({

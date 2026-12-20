@@ -42,6 +42,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/alimentos',
+    load: () =>
+      import('@/features/economia/AlimentosPage').then((m) => ({
+        default: m.AlimentosPage,
+      })),
+  },
+  {
     path: '/economia/salario-real',
     load: () =>
       import('@/features/economia/SalarioRealPage').then((m) => ({

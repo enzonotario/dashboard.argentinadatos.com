@@ -27,6 +27,8 @@ const ARGENTINA_DATOS_ROUTES: Array<{ match: RegExp; operationId: string }> = [
   { match: /^\/v1\/cotizaciones\/?$/, operationId: 'get-cotizaciones' },
   { match: /^\/v1\/finanzas\/indices\/inflacionInteranual\/?$/, operationId: 'get-finanzas-indices-inflacion-interanual' },
   { match: /^\/v1\/finanzas\/indices\/inflacion\/?$/, operationId: 'get-finanzas-indices-inflacion' },
+  { match: /^\/v1\/finanzas\/indices\/ipc\/precios-promedio\/series\/?$/, operationId: 'get-finanzas-indices-ipc-precios-promedio-series' },
+  { match: /^\/v1\/finanzas\/indices\/ipc\/precios-promedio\/?$/, operationId: 'get-finanzas-indices-ipc-precios-promedio' },
   { match: /^\/v1\/finanzas\/indices\/ipc\/series\/?$/, operationId: 'get-finanzas-indices-ipc-series' },
   { match: /^\/v1\/finanzas\/indices\/ipc\/?$/, operationId: 'get-finanzas-indices-ipc' },
   { match: /^\/v1\/finanzas\/indices\/salarios\/?$/, operationId: 'get-finanzas-indices-salarios' },

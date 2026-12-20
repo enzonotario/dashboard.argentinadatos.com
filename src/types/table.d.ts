@@ -5,5 +5,6 @@ declare module '@tanstack/react-table' {
   interface ColumnMeta<TData, TValue> {
     align?: 'left' | 'right'
     numeric?: boolean
+    className?: string
   }
 }

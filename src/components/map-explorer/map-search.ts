@@ -351,6 +351,38 @@ export const consumoSearchDefaults: ConsumoSearch = {
   sel: undefined,
 }
 
+export const ALIMENTOS_REGIONES = [
+  'nacional',
+  'gba',
+  'pampeana',
+  'noreste',
+  'noroeste',
+  'cuyo',
+  'patagonia',
+] as const
+
+export const alimentosSearchSchema = z.object({
+  panel: optionalPanel,
+  periodo: z.string().regex(IPC_PERIODO_RE).optional().catch(undefined),
+  reg: optionalEnum(ALIMENTOS_REGIONES),
+  met: optionalEnum(IPC_METRICAS),
+  prod: optionalId,
+})
+
+export type AlimentosSearch = {
+  periodo: string | undefined
+  reg: (typeof ALIMENTOS_REGIONES)[number] | undefined
+  met: (typeof IPC_METRICAS)[number] | undefined
+  prod: string | undefined
+}
+
+export const alimentosSearchDefaults: AlimentosSearch = {
+  periodo: undefined,
+  reg: undefined,
+  met: undefined,
+  prod: undefined,
+}
+
 export function unidadParamToCuenta(unidad: MapUnidadParam): MapUnidadCuenta {
   if (unidad === 'constantes') return 'constante'
   if (unidad === 'habitante') return 'perCapita'

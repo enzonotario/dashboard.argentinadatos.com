@@ -16,9 +16,12 @@ export const IPC_ENDPOINTS = {
   series: `${API_BASE_URL}${IPC_PATHS.series}`,
 } as const
 
+/** Production URLs so source badges resolve to docs even in local DEV. */
+const DOCS_API = 'https://api.argentinadatos.com/v1'
+
 export const IPC_SOURCES = {
-  meta: { name: 'ArgentinaDatos' as const, url: IPC_ENDPOINTS.meta },
-  series: { name: 'ArgentinaDatos' as const, url: IPC_ENDPOINTS.series },
+  meta: { name: 'ArgentinaDatos' as const, url: `${DOCS_API}${IPC_PATHS.meta}` },
+  series: { name: 'ArgentinaDatos' as const, url: `${DOCS_API}${IPC_PATHS.series}` },
 } as const
 
 function parseOrThrow<T>(
