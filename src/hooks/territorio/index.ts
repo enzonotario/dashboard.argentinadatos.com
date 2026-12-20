@@ -31,3 +31,11 @@ export {
   useCensoEducacion,
   useCensoEducacionDepartamentos,
 } from '@/hooks/territorio/useCensoEducacion'
+export {
+  useCensoServicios,
+  useCensoServiciosDepartamentos,
+} from '@/hooks/territorio/useCensoServicios'
+export {
+  useBarriosPopulares,
+  useBarriosPopularesPuntos,
+} from '@/hooks/territorio/useBarriosPopulares'

@@ -24,6 +24,16 @@ export type ChoroplethLevel = 'provincias' | 'departamentos'
 export type ChoroplethLegend = 'continuous' | 'piecewise'
 export type { ChoroplethPalette }
 
+/** Overlay point in WGS84. `value` scales the symbol; `meta` is extra tooltip text. */
+export interface ChoroplethPoint {
+  id: string
+  name: string
+  lon: number
+  lat: number
+  value?: number
+  meta?: string
+}
+
 export interface ChoroplethTooltipContext {
   id: string
   properties: GeoFeatureProperties
@@ -71,6 +81,23 @@ export interface ChoroplethMapProps {
    * Opt-in: other maps keep the existing linear / quantile / log coloring.
    */
   robustScale?: boolean
+  /**
+   * Optional scatter overlay in WGS84. Unused (`undefined` / `[]`) keeps the
+   * current map series only — no visual change.
+   */
+  points?: ChoroplethPoint[]
+  /** Scatter series / legend name. */
+  pointsLabel?: string
+  /** Point fill. Defaults to `--chart-5` (accent that reads in light and dark). */
+  pointColor?: string
+  onPointClick?: (id: string) => void
+  /** Format overlay point values in the tooltip. Defaults to `valueFormatter`. */
+  pointsValueFormatter?: (value: number) => string
+  /**
+   * Reverse the sequential ramp so low values take the darkest color.
+   * Ignored for diverging palettes.
+   */
+  invertScale?: boolean
 }
 
 /** Nudge labels off small province polygons so they do not cover neighbors. */
@@ -227,6 +254,28 @@ function sequentialColors(
   return choroplethPaletteColors(palette, isDark)
 }
 
+const POINT_SIZE_MIN = 2
+const POINT_SIZE_MAX = 6
+const POINTS_SERIES_ID = 'choropleth-points'
+/** Same polar cutoff as `withoutPolarFeatures` so overlay points stay on the mainland map. */
+const POINT_MIN_LAT = -60
+
+function plottablePoints(points: ChoroplethPoint[] | undefined): ChoroplethPoint[] {
+  if (!points?.length) return []
+  return points.filter(
+    (point) =>
+      Number.isFinite(point.lon) &&
+      Number.isFinite(point.lat) &&
+      point.lat >= POINT_MIN_LAT,
+  )
+}
+
+function pointSymbolSize(value: number | undefined, maxValue: number): number {
+  if (value == null || !Number.isFinite(value) || maxValue <= 0) return POINT_SIZE_MIN
+  const t = Math.sqrt(Math.max(0, value) / maxValue)
+  return Math.min(POINT_SIZE_MAX, POINT_SIZE_MIN + t * (POINT_SIZE_MAX - POINT_SIZE_MIN))
+}
+
 export function ChoroplethMap({
   level,
   values,
@@ -247,6 +296,12 @@ export function ChoroplethMap({
   legendEnds,
   centerZero = false,
   robustScale = false,
+  points,
+  pointsLabel,
+  pointColor,
+  onPointClick,
+  pointsValueFormatter,
+  invertScale = false,
 }: ChoroplethMapProps) {
   const geoQuery = useGeoMap(level)
   const tokens = useChartThemeTokens()
@@ -285,13 +340,22 @@ export function ChoroplethMap({
     return () => observer.disconnect()
   }, [geoQuery.data])
 
+  const overlayPoints = useMemo(() => plottablePoints(points), [points])
+  const hasPoints = overlayPoints.length > 0
+
   const resetRoam = useCallback(() => {
     const instance = chartRef.current?.getEchartsInstance()
     if (!instance) return
+    if (hasPoints) {
+      instance.setOption({
+        geo: { zoom: 1, center: null },
+      })
+      return
+    }
     instance.setOption({
       series: [{ id: 'choropleth', zoom: 1, center: null }],
     })
-  }, [])
+  }, [hasPoints])
 
   const chartModel = useMemo<{
     option: EChartsMapOption
@@ -301,8 +365,9 @@ export function ChoroplethMap({
     const key = mapKey(level)
     ensureRegistered(key, geoQuery.data)
     const emptyColor = noDataColor ?? (isDark ? '#334155' : '#e5e7eb')
-    const ramp = sequentialColors(isDark, palette, colors)
     const diverging = centerZero || palette === 'deficitSurplus'
+    const baseRamp = sequentialColors(isDark, palette, colors)
+    const ramp = invertScale && !diverging ? [...baseRamp].reverse() : baseRamp
 
     const features = withoutPolarFeatures(geoQuery.data.features)
     const rawValues = features.map((f) => values[f.properties.id] ?? null)
@@ -330,6 +395,26 @@ export function ChoroplethMap({
     }
 
     const bounds = boundingCoords ?? boundingCoordsFromFeatures(features)
+    const layoutCenter: [string, string] = ['50%', '52%']
+    const layoutSize = showLabels && level === 'provincias' ? '84%' : '92%'
+    const aspectScale = 0.85
+    const scaleLimit = { min: 0.6, max: 12 }
+    const overlayColor = pointColor ?? tokens.chart5
+    const overlayName = pointsLabel ?? 'Puntos'
+    const maxPointValue = overlayPoints.reduce((max, point) => {
+      const value = point.value
+      if (value == null || !Number.isFinite(value) || value <= max) return max
+      return value
+    }, 0)
+    const scatterData = overlayPoints.map((point) => ({
+      id: point.id,
+      name: point.name,
+      value: [point.lon, point.lat, point.value ?? 0] as [number, number, number],
+      raw: point.value != null && Number.isFinite(point.value) ? point.value : null,
+      meta: point.meta,
+      pointName: point.name,
+      symbolSize: pointSymbolSize(point.value, maxPointValue),
+    }))
 
     const data = features.map((feature) => {
       const id = feature.properties.id
@@ -429,8 +514,25 @@ export function ChoroplethMap({
           },
           formatter: (params: unknown) => {
             const p = params as {
+              seriesId?: string
+              seriesType?: string
               name?: string
-              data?: { id?: string; raw?: number | null }
+              data?: {
+                id?: string
+                raw?: number | null
+                pointName?: string
+                meta?: string
+              }
+            }
+            if (p.seriesId === POINTS_SERIES_ID || p.seriesType === 'scatter') {
+              const pointName = p.data?.pointName ?? p.name ?? ''
+              const lines = [`<strong>${escapeHtml(pointName)}</strong>`]
+              const pointRaw = p.data?.raw
+              if (pointRaw != null && Number.isFinite(pointRaw)) {
+                lines.push(escapeHtml((pointsValueFormatter ?? valueFormatter)(pointRaw)))
+              }
+              if (p.data?.meta) lines.push(escapeHtml(p.data.meta))
+              return lines.join('<br/>')
             }
             const id = p.data?.id ?? p.name ?? ''
             const props = propertiesById.get(id)
@@ -461,6 +563,7 @@ export function ChoroplethMap({
           ? {
               type: 'piecewise' as const,
               show: !compactLegend,
+              ...(hasPoints ? { seriesIndex: 0 } : {}),
               pieces: (pieces ?? []).map((piece) => ({
                 min: piece.min,
                 max: piece.max,
@@ -481,6 +584,7 @@ export function ChoroplethMap({
           : {
               type: 'continuous' as const,
               show: !compactLegend,
+              ...(hasPoints ? { seriesIndex: 0 } : {}),
               min: scaledMin,
               max: continuousMax,
               left: 8,
@@ -502,19 +606,47 @@ export function ChoroplethMap({
               itemWidth: 10,
               itemHeight: 80,
             },
+        ...(hasPoints
+          ? {
+              geo: {
+                map: key,
+                roam: true,
+                scaleLimit,
+                nameProperty: 'id',
+                boundingCoords: bounds,
+                layoutCenter,
+                layoutSize,
+                aspectScale,
+                silent: true,
+                itemStyle: {
+                  areaColor: emptyColor,
+                  borderColor: isDark
+                    ? 'rgba(226, 232, 240, 0.42)'
+                    : 'rgba(55, 48, 40, 0.38)',
+                  borderWidth: level === 'departamentos' ? 0.45 : 0.8,
+                },
+                emphasis: { disabled: true },
+                label: { show: false },
+              },
+            }
+          : {}),
         series: [
           {
             id: 'choropleth',
             type: 'map' as const,
             map: key,
-            roam: true,
-            scaleLimit: { min: 0.6, max: 12 },
+            ...(hasPoints
+              ? { geoIndex: 0 }
+              : {
+                  roam: true,
+                  scaleLimit,
+                  boundingCoords: bounds,
+                  layoutCenter,
+                  layoutSize,
+                  aspectScale,
+                }),
             selectedMode: 'single',
             nameProperty: 'id',
-            boundingCoords: bounds,
-            layoutCenter: ['50%', '52%'],
-            layoutSize: showLabels && level === 'provincias' ? '84%' : '92%',
-            aspectScale: 0.85,
             data,
             itemStyle: {
               areaColor: emptyColor,
@@ -564,6 +696,33 @@ export function ChoroplethMap({
               label: { show: showLabels },
             },
           },
+          ...(hasPoints
+            ? [
+                {
+                  id: POINTS_SERIES_ID,
+                  type: 'scatter' as const,
+                  name: overlayName,
+                  coordinateSystem: 'geo' as const,
+                  geoIndex: 0,
+                  data: scatterData,
+                  symbol: 'circle',
+                  z: 10,
+                  clip: true,
+                  large: overlayPoints.length >= 2000,
+                  largeThreshold: 2000,
+                  progressive: 400,
+                  progressiveThreshold: 2000,
+                  itemStyle: {
+                    color: overlayColor,
+                    opacity: 0.45,
+                  },
+                  emphasis: {
+                    scale: 1.35,
+                    itemStyle: { opacity: 0.92 },
+                  },
+                },
+              ]
+            : []),
         ],
       },
     }
@@ -590,16 +749,32 @@ export function ChoroplethMap({
     propertiesById,
     mapWidth,
     compactLegend,
+    overlayPoints,
+    hasPoints,
+    pointsLabel,
+    pointColor,
+    pointsValueFormatter,
+    invertScale,
   ])
 
   const onEvents = useMemo(
     () => ({
-      click: (params: { data?: { id?: string }; name?: string }) => {
+      click: (params: {
+        seriesId?: string
+        seriesType?: string
+        data?: { id?: string }
+        name?: string
+      }) => {
+        if (params.seriesId === POINTS_SERIES_ID || params.seriesType === 'scatter') {
+          const id = params.data?.id
+          if (id && onPointClick) onPointClick(id)
+          return
+        }
         const id = params.data?.id ?? params.name
         if (id && onSelect) onSelect(id)
       },
     }),
-    [onSelect],
+    [onSelect, onPointClick],
   )
 
   const option = chartModel?.option ?? null
@@ -658,6 +833,21 @@ export function ChoroplethMap({
       {chartModel?.legend ? (
         <div className="border-border shrink-0 border-t">
           <ChoroplethCompactLegend model={chartModel.legend} />
+        </div>
+      ) : null}
+      {hasPoints && pointsLabel ? (
+        <div
+          className={cn(
+            'pointer-events-none absolute right-2 z-10 flex items-center gap-1.5 font-mono text-[10px] leading-none',
+            chartModel?.legend ? 'bottom-12' : 'bottom-2',
+          )}
+          style={{ color: tokens.muted }}
+        >
+          <span
+            className="size-2 shrink-0 rounded-full"
+            style={{ backgroundColor: pointColor ?? tokens.chart5, opacity: 0.72 }}
+          />
+          <span>{pointsLabel}</span>
         </div>
       ) : null}
       {selectedId ? (

@@ -1,5 +1,18 @@
 /** Shared HTTP clients. Feature services build on these; never fetch from components. */
-export const API_BASE_URL = 'https://api.argentinadatos.com/v1'
+const PRODUCTION_API_BASE_URL = 'https://api.argentinadatos.com/v1'
+
+function resolveApiBaseUrl(): string {
+  // Production builds always hit the public API. Dev may override with a local
+  // static server (`VITE_API_BASE_URL`, including `/v1`).
+  if (import.meta.env.PROD) return PRODUCTION_API_BASE_URL
+  const override = import.meta.env.VITE_API_BASE_URL
+  if (typeof override === 'string' && override.trim()) {
+    return override.trim().replace(/\/+$/, '')
+  }
+  return PRODUCTION_API_BASE_URL
+}
+
+export const API_BASE_URL = resolveApiBaseUrl()
 export const SERIES_API_URL = 'https://apis.datos.gob.ar/series/api/series/'
 export const BCRA_API_URL = 'https://api.bcra.gob.ar/estadisticas/v4.0'
 export const GEOREF_API_URL = 'https://apis.datos.gob.ar/georef/api'
@@ -48,9 +61,19 @@ export async function seriesGet(
   ids: string[],
   params: Record<string, string> = {},
 ): Promise<{ series: SeriesPoint[][]; meta: unknown[] }> {
-  const search = new URLSearchParams({ ids: ids.join(','), limit: '5000', format: 'json', ...params })
+  const search = new URLSearchParams({
+    ids: ids.join(','),
+    limit: '5000',
+    format: 'json',
+    ...params,
+  })
   const res = await fetchJson<SeriesApiResponse>(`${SERIES_API_URL}?${search}`)
   const rows = [...res.data].sort((a, b) => a[0].localeCompare(b[0]))
-  const series = ids.map((_, i) => rows.map((row) => ({ date: row[0], value: (row[i + 1] as number | null | undefined) ?? null })))
+  const series = ids.map((_, i) =>
+    rows.map((row) => ({
+      date: row[0],
+      value: (row[i + 1] as number | null | undefined) ?? null,
+    })),
+  )
   return { series, meta: res.meta }
 }

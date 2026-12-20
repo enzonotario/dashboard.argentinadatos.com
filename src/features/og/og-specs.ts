@@ -17,7 +17,11 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/economia': { kind: 'tiles', tiles: OVERVIEW_TILES },
   '/economia/inflacion': { kind: 'multiSeries', selector: 'inflacion-dual', points: 36 },
   '/economia/rem': { kind: 'series', selector: 'rem-ipc', points: 18 },
-  '/economia/tipo-de-cambio': { kind: 'multiSeries', selector: 'dolar-casas', points: 60 },
+  '/economia/tipo-de-cambio': {
+    kind: 'multiSeries',
+    selector: 'dolar-casas',
+    points: 60,
+  },
   '/economia/ahorro': { kind: 'ranking', selector: 'ahorro-tasas', top: 5 },
   '/economia/creditos': { kind: 'ranking', selector: 'creditos-tna', top: 5 },
   '/economia/fci': { kind: 'ranking', selector: 'fci-tna', top: 5 },
@@ -55,7 +59,11 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
     selector: 'presupuesto-proyecto-finalidades',
     top: 5,
   },
-  '/gobierno/ingresos-gastos': { kind: 'series', selector: 'fiscal-primario', points: 24 },
+  '/gobierno/ingresos-gastos': {
+    kind: 'series',
+    selector: 'fiscal-primario',
+    points: 24,
+  },
   '/gobierno/presidencia': { kind: 'series', selector: 'confianza-gobierno', points: 36 },
   '/gobierno/elecciones': { kind: 'ranking', selector: 'elecciones', top: 5 },
 
@@ -84,6 +92,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/territorio/mapa-gasto': { kind: 'map', selector: 'gasto-nacional' },
   '/territorio/delitos': { kind: 'ranking', selector: 'delitos-departamentos', top: 5 },
   '/territorio/nivel-educativo': { kind: 'map', selector: 'censo-educacion' },
+  '/territorio/servicios': { kind: 'map', selector: 'censo-servicios' },
 
   '/datos': { kind: 'ranking', selector: 'datasets-count', top: 5 },
 }

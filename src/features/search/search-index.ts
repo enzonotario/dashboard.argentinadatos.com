@@ -130,6 +130,18 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'instruccion',
     'escolaridad',
   ],
+  '/territorio/servicios': [
+    'mapa',
+    'censo',
+    'indec',
+    'cloacas',
+    'agua',
+    'gas',
+    'internet',
+    'renabap',
+    'barrios populares',
+    'infraestructura',
+  ],
 }
 
 const MONETARIO_CARD_KEYS = [
@@ -797,6 +809,22 @@ function registerBlocks(): SearchEntry[] {
     {
       title: 'Ranking de nivel educativo',
       panelKey: 'ranking-nivel-educativo',
+      keywords: ['ranking'],
+    },
+  ])
+  add('card', '/territorio/servicios', 'Servicios', [
+    { title: 'Promedio país', panelKey: 'promedio-pais-servicios' },
+    { title: 'Hogares', panelKey: 'hogares-servicios' },
+  ])
+  add('panel', '/territorio/servicios', 'Servicios', [
+    {
+      title: 'Mapa de servicios e infraestructura',
+      panelKey: 'mapa-servicios',
+      keywords: ['coropleta', 'mapa', 'censo', 'cloacas', 'renabap'],
+    },
+    {
+      title: 'Ranking de servicios',
+      panelKey: 'ranking-servicios',
       keywords: ['ranking'],
     },
   ])

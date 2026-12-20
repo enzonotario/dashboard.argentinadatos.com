@@ -5,4 +5,5 @@ export const TERRITORIO_NAV = [
   { to: '/territorio/mapa-gasto', label: 'Mapa del gasto' },
   { to: '/territorio/delitos', label: 'Delitos' },
   { to: '/territorio/nivel-educativo', label: 'Nivel educativo' },
+  { to: '/territorio/servicios', label: 'Servicios' },
 ] as const

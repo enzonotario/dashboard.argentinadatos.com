@@ -13,6 +13,11 @@
  *    - `aside`: `<DashboardPanel>` + `<MapRanking>` (top N + "Ver todos")
  *    - `map`: `<DashboardPanel panelKey="…">` wrapping `<ChoroplethMap>`
  *      (`level`, `palette`/`scale`, `showLabels`, `height="fill"`)
+ *      Overlay opcional de puntos (sin cambio visual si no se usa):
+ *      `points?: { id, name, lon, lat, value?, meta? }[]`,
+ *      `pointsLabel` (nombre de serie/leyenda), `pointColor`,
+ *      `onPointClick?(id)`. Scatter sobre el mismo geo; ~6.500 puntos OK
+ *      (modo large/progressive).
  *    - `footer`: `<MapLegendNote>` with sources
  *    - `detail`: `<MapUnitDetailSheet>` (or a thin wrapper) with KPI/chart slots
  * 5. Drive selection from `sel` with `useMapSelection({ selectedId, onSelectedIdChange })`
@@ -66,6 +71,8 @@ export {
   nivelEducativoSearchSchema,
   parseMapSearch,
   serializeMapSearch,
+  serviciosSearchDefaults,
+  serviciosSearchSchema,
   unidadParamToCuenta,
   validateMapSearch,
 } from './map-search'
@@ -75,6 +82,7 @@ export type {
   MapaGastoSearch,
   MapUnidadParam,
   NivelEducativoSearch,
+  ServiciosSearch,
 } from './map-search'
 export { useMapIsMobile } from './use-map-is-mobile'
 export { useMapSearchState } from './use-map-search-state'

@@ -13,6 +13,8 @@ import {
   mapaGastoSearchSchema,
   nivelEducativoSearchDefaults,
   nivelEducativoSearchSchema,
+  serviciosSearchDefaults,
+  serviciosSearchSchema,
   validateMapSearch,
 } from '@/components/map-explorer'
 
@@ -85,5 +87,17 @@ export function createTerritorioRoutes(parent: AnyRoute) {
       'NivelEducativoPage',
     ),
   })
-  return [index, provincias, mapaFiscal, mapaGasto, delitos, nivelEducativo]
+  const servicios = createRoute({
+    getParentRoute: () => parent,
+    path: '/territorio/servicios',
+    validateSearch: validateMapSearch(serviciosSearchSchema, serviciosSearchDefaults),
+    search: {
+      middlewares: [stripSearchParams(serviciosSearchDefaults)],
+    },
+    component: lazyRouteComponent(
+      () => import('@/features/territorio/ServiciosPage'),
+      'ServiciosPage',
+    ),
+  })
+  return [index, provincias, mapaFiscal, mapaGasto, delitos, nivelEducativo, servicios]
 }

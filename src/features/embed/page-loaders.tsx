@@ -287,6 +287,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/territorio/servicios',
+    load: () =>
+      import('@/features/territorio/ServiciosPage').then((m) => ({
+        default: m.ServiciosPage,
+      })),
+  },
+  {
     path: '/datos',
     load: () =>
       import('@/features/datasets/DatasetsPage').then((m) => ({

@@ -35,6 +35,8 @@ export const DELITOS_METRICAS = ['hechos', 'tasa', 'victimas'] as const
 export const DELITOS_NIVELES = ['departamentos', 'provincias'] as const
 export const NIVEL_EDUCATIVO_NIVELES = ['departamentos', 'provincias'] as const
 export const NIVEL_EDUCATIVO_BASES = ['25', '5'] as const
+export const SERVICIOS_NIVELES = ['departamentos', 'provincias'] as const
+export const SERVICIOS_BARRIOS_FLAGS = ['0', '1'] as const
 
 const optionalYear = z.coerce.number().int().positive().optional().catch(undefined)
 
@@ -93,6 +95,25 @@ export const nivelEducativoSearchSchema = z.object({
   sel: optionalId,
 })
 
+/** URL `barrios` may arrive as string, number, or boolean. */
+const optionalBarriosFlag = z
+  .union([z.string(), z.number(), z.boolean()])
+  .transform((value) => {
+    if (value === true || value === 1 || value === '1') return '1' as const
+    if (value === false || value === 0 || value === '0') return '0' as const
+    return undefined
+  })
+  .optional()
+  .catch(undefined)
+
+export const serviciosSearchSchema = z.object({
+  panel: optionalPanel,
+  ind: optionalId,
+  nivel: optionalEnum(SERVICIOS_NIVELES),
+  barrios: optionalBarriosFlag,
+  sel: optionalId,
+})
+
 export type MapaFiscalSearch = {
   anio: number | undefined
   unidad: MapUnidadParam
@@ -123,6 +144,13 @@ export type NivelEducativoSearch = {
   sel: string | undefined
 }
 
+export type ServiciosSearch = {
+  ind: string | undefined
+  nivel: (typeof SERVICIOS_NIVELES)[number]
+  barrios: (typeof SERVICIOS_BARRIOS_FLAGS)[number]
+  sel: string | undefined
+}
+
 export const mapaFiscalSearchDefaults: MapaFiscalSearch = {
   anio: undefined,
   unidad: 'nominal',
@@ -150,6 +178,13 @@ export const nivelEducativoSearchDefaults: NivelEducativoSearch = {
   cat: undefined,
   nivel: 'departamentos',
   base: '25',
+  sel: undefined,
+}
+
+export const serviciosSearchDefaults: ServiciosSearch = {
+  ind: undefined,
+  nivel: 'departamentos',
+  barrios: '1',
   sel: undefined,
 }
 
