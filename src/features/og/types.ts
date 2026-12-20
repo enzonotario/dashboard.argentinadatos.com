@@ -172,6 +172,7 @@ export type OgMapSelector =
   | 'gasto-nacional'
   | 'censo-educacion'
   | 'censo-servicios'
+  | 'censo-poblacion'
 
 /** One OG spec per page: kind + data selector. */
 export type OgPageSpec =

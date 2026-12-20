@@ -142,6 +142,16 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'barrios populares',
     'infraestructura',
   ],
+  '/territorio/demografia': [
+    'mapa',
+    'censo',
+    'indec',
+    'poblacion',
+    'densidad',
+    'crecimiento',
+    'envejecimiento',
+    'masculinidad',
+  ],
 }
 
 const MONETARIO_CARD_KEYS = [
@@ -825,6 +835,22 @@ function registerBlocks(): SearchEntry[] {
     {
       title: 'Ranking de servicios',
       panelKey: 'ranking-servicios',
+      keywords: ['ranking'],
+    },
+  ])
+  add('card', '/territorio/demografia', 'Demografía', [
+    { title: 'País', panelKey: 'promedio-pais-demografia' },
+    { title: 'Población', panelKey: 'poblacion-demografia' },
+  ])
+  add('panel', '/territorio/demografia', 'Demografía', [
+    {
+      title: 'Mapa demográfico',
+      panelKey: 'mapa-demografia',
+      keywords: ['coropleta', 'mapa', 'censo', 'poblacion', 'densidad'],
+    },
+    {
+      title: 'Ranking demográfico',
+      panelKey: 'ranking-demografia',
       keywords: ['ranking'],
     },
   ])

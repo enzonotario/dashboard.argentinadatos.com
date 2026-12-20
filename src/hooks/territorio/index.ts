@@ -36,6 +36,10 @@ export {
   useCensoServiciosDepartamentos,
 } from '@/hooks/territorio/useCensoServicios'
 export {
+  useCensoPoblacion,
+  useCensoPoblacionDepartamentos,
+} from '@/hooks/territorio/useCensoPoblacion'
+export {
   useBarriosPopulares,
   useBarriosPopularesPuntos,
 } from '@/hooks/territorio/useBarriosPopulares'

@@ -104,6 +104,11 @@ import {
   formatServiciosPercent,
   indicadorCount,
 } from '@/features/territorio/lib/censo-servicios'
+import { fetchCensoPoblacion } from '@/services/censo-poblacion'
+import {
+  crecimientoPercent,
+  formatCrecimientoPercent,
+} from '@/features/territorio/lib/censo-poblacion'
 import type { DolarCasa } from '@/types/economia'
 
 const TEXT: OgCard = { kind: 'text' }
@@ -1149,6 +1154,41 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         note: formatServiciosPercent(item.value),
       })),
       caption: 'Hogares con cloacas · Censo 2022 · menor cobertura primero',
+    }
+  }
+
+  if (selector === 'censo-poblacion') {
+    const data = await memoFetch('censo-poblacion-2022', () => fetchCensoPoblacion())
+    if (!data) return null
+    const ranked = [...data.provincias]
+      .map((row) => ({
+        row,
+        value: crecimientoPercent(row.poblacion, row.poblacion2010),
+      }))
+      .filter((item) => item.value != null)
+      .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
+    const nacional = crecimientoPercent(data.pais.poblacion, data.pais.poblacion2010)
+    return {
+      kind: 'map',
+      kpi: {
+        label: 'Crecimiento país',
+        valueText: formatCrecimientoPercent(nacional),
+        caption:
+          data.pais.poblacion != null
+            ? `${formatCompact(data.pais.poblacion)} hab.`
+            : undefined,
+      },
+      palette: 'deficitSurplus',
+      regions: data.provincias.map((row) => ({
+        id: row.id,
+        value: crecimientoPercent(row.poblacion, row.poblacion2010),
+      })),
+      items: ranked.slice(0, 5).map((item) => ({
+        label: provinceShortName(item.row.id, item.row.nombre),
+        value: item.value ?? 0,
+        note: formatCrecimientoPercent(item.value),
+      })),
+      caption: 'Crecimiento 2010–2022 · Censo 2022 y Censo 2010',
     }
   }
 

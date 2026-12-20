@@ -74,11 +74,14 @@ export {
   serializeMapSearch,
   serviciosSearchDefaults,
   serviciosSearchSchema,
+  demografiaSearchDefaults,
+  demografiaSearchSchema,
   unidadParamToCuenta,
   validateMapSearch,
 } from './map-search'
 export type {
   DelitosSearch,
+  DemografiaSearch,
   MapaFiscalSearch,
   MapaGastoSearch,
   MapUnidadParam,

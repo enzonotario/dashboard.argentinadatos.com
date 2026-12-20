@@ -93,6 +93,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/territorio/delitos': { kind: 'ranking', selector: 'delitos-departamentos', top: 5 },
   '/territorio/nivel-educativo': { kind: 'map', selector: 'censo-educacion' },
   '/territorio/servicios': { kind: 'map', selector: 'censo-servicios' },
+  '/territorio/demografia': { kind: 'map', selector: 'censo-poblacion' },
 
   '/datos': { kind: 'ranking', selector: 'datasets-count', top: 5 },
 }

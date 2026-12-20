@@ -294,6 +294,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/territorio/demografia',
+    load: () =>
+      import('@/features/territorio/DemografiaPage').then((m) => ({
+        default: m.DemografiaPage,
+      })),
+  },
+  {
     path: '/datos',
     load: () =>
       import('@/features/datasets/DatasetsPage').then((m) => ({

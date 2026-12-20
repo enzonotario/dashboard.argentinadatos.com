@@ -15,6 +15,8 @@ import {
   nivelEducativoSearchSchema,
   serviciosSearchDefaults,
   serviciosSearchSchema,
+  demografiaSearchDefaults,
+  demografiaSearchSchema,
   validateMapSearch,
 } from '@/components/map-explorer'
 
@@ -99,5 +101,26 @@ export function createTerritorioRoutes(parent: AnyRoute) {
       'ServiciosPage',
     ),
   })
-  return [index, provincias, mapaFiscal, mapaGasto, delitos, nivelEducativo, servicios]
+  const demografia = createRoute({
+    getParentRoute: () => parent,
+    path: '/territorio/demografia',
+    validateSearch: validateMapSearch(demografiaSearchSchema, demografiaSearchDefaults),
+    search: {
+      middlewares: [stripSearchParams(demografiaSearchDefaults)],
+    },
+    component: lazyRouteComponent(
+      () => import('@/features/territorio/DemografiaPage'),
+      'DemografiaPage',
+    ),
+  })
+  return [
+    index,
+    provincias,
+    mapaFiscal,
+    mapaGasto,
+    delitos,
+    nivelEducativo,
+    servicios,
+    demografia,
+  ]
 }
