@@ -73,7 +73,7 @@ const WHEEL_STEP_COOLDOWN_MS = 120
 
 /**
  * Range input that also steps with the mouse wheel / trackpad while hovered,
- * instead of letting the page scroll. Scrolling down moves forward.
+ * instead of letting the page scroll. Scrolling up moves forward (right).
  */
 export function MapRangeInput({
   value,
@@ -106,7 +106,8 @@ export function MapRangeInput({
       const current = latest.current
       if (current.disabled || current.max <= current.min) return
       event.preventDefault()
-      accumulated += Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+      // Wheel up / swipe right moves forward; wheel down / swipe left moves back.
+      accumulated += Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? -event.deltaY : event.deltaX
       const now = performance.now()
       if (Math.abs(accumulated) < WHEEL_STEP_THRESHOLD || now - lastStepAt < WHEEL_STEP_COOLDOWN_MS) {
         return
