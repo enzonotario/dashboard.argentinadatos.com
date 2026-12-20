@@ -420,6 +420,15 @@ function TimeSeriesChartWithPresidentialBands(props: TimeSeriesChartProps) {
   return <TimeSeriesChartView {...props} mandatos={mandatos} portraits={portraits} />
 }
 
+const MONTHLY_CATEGORY_RE = /^\d{4}-\d{2}-01$/
+const MONTH_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+
+function formatMonthCategory(value: string): string {
+  const [year, month] = String(value).split('-')
+  const label = MONTH_SHORT[Number(month) - 1]
+  return label ? `${label} ${year}` : String(value)
+}
+
 export function TimeSeriesChart(props: TimeSeriesChartProps) {
   if (props.presidentialBands) {
     return <TimeSeriesChartWithPresidentialBands {...props} />
@@ -675,6 +684,9 @@ function TimeSeriesChartView({
       }
     }
 
+    // Monthly series (every category is the 1st of a month) read better as "ene 2024".
+    const monthlyCategories =
+      categories.length > 0 && categories.every((c) => MONTHLY_CATEGORY_RE.test(String(c)))
     const yearLabelIndexes = xAxisYearLabels
       ? yearAxisShownIndexes(categories, plotWidth)
       : null
@@ -763,7 +775,9 @@ function TimeSeriesChartView({
                 interval: (index: number) => yearLabelIndexes.has(index),
                 formatter: (value: string) => String(value).slice(0, 4),
               }
-            : {}),
+            : monthlyCategories
+              ? { formatter: formatMonthCategory }
+              : {}),
         },
         axisLine: { lineStyle: { color: tokens.border } },
         axisTick: { show: false },

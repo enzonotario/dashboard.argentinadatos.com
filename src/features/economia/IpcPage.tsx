@@ -294,8 +294,6 @@ export function IpcPage() {
               value={row?.vm ?? undefined}
               format="number"
               unit="%"
-              change={row?.via ?? undefined}
-              changeAsPercent={false}
               footer={
                 row?.via != null ? `Interanual ${formatNumber(row.via)} %` : undefined
               }
