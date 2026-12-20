@@ -34,6 +34,7 @@ export const MAPA_GASTO_MEDIDAS = [
 export const DELITOS_METRICAS = ['hechos', 'tasa', 'victimas'] as const
 export const DELITOS_NIVELES = ['departamentos', 'provincias'] as const
 export const NIVEL_EDUCATIVO_NIVELES = ['departamentos', 'provincias'] as const
+export const NIVEL_EDUCATIVO_BASES = ['25', '5'] as const
 
 const optionalYear = z.coerce.number().int().positive().optional().catch(undefined)
 
@@ -49,6 +50,14 @@ const optionalPanel = z.string().min(1).optional().catch(undefined)
 function optionalEnum<T extends string>(values: readonly [T, ...T[]]) {
   return z.enum(values).optional().catch(undefined)
 }
+
+/** URL `base` may arrive as string or number (`25` / `5`). */
+const optionalEducacionBase = z
+  .union([z.string(), z.number()])
+  .transform((value) => String(value).trim())
+  .pipe(z.enum(NIVEL_EDUCATIVO_BASES))
+  .optional()
+  .catch(undefined)
 
 export const mapaFiscalSearchSchema = z.object({
   panel: optionalPanel,
@@ -80,6 +89,7 @@ export const nivelEducativoSearchSchema = z.object({
   panel: optionalPanel,
   cat: optionalId,
   nivel: optionalEnum(NIVEL_EDUCATIVO_NIVELES),
+  base: optionalEducacionBase,
   sel: optionalId,
 })
 
@@ -109,6 +119,7 @@ export type DelitosSearch = {
 export type NivelEducativoSearch = {
   cat: string | undefined
   nivel: (typeof NIVEL_EDUCATIVO_NIVELES)[number]
+  base: (typeof NIVEL_EDUCATIVO_BASES)[number]
   sel: string | undefined
 }
 
@@ -138,6 +149,7 @@ export const delitosSearchDefaults: DelitosSearch = {
 export const nivelEducativoSearchDefaults: NivelEducativoSearch = {
   cat: undefined,
   nivel: 'departamentos',
+  base: '25',
   sel: undefined,
 }
 

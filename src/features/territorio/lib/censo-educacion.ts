@@ -1,4 +1,5 @@
 import type {
+  CensoEducacionBase,
   CensoEducacionCategoria,
   CensoEducacionDepartamento,
   CensoEducacionNivel,
@@ -64,8 +65,38 @@ export function orderedCategorias(
 /** Shown when the URL omits `cat`. Universitario completo is the default map. */
 export const DEFAULT_CENSO_EDUCACION_CATEGORY = 'universitario-completo'
 
-export const POBLACION_BASE_EDUCACION =
+export const DEFAULT_CENSO_EDUCACION_BASE: CensoEducacionBase = '25'
+
+export const POBLACION_BASE_EDUCACION_25 =
+  'Población de 25 años y más en viviendas particulares'
+
+export const POBLACION_BASE_EDUCACION_5 =
   'Población de 5 años y más en viviendas particulares'
+
+/** Fallback when the API omits `metodologia`. */
+export const METODOLOGIA_EDUCACION_FALLBACK =
+  'Las personas que asisten actualmente se asignan al nivel incompleto que cursan. EGB y Polimodal se homologan a primario y secundario.'
+
+export function poblacionBaseEducacion(
+  base: CensoEducacionBase,
+  fromApi?: string,
+): string {
+  const trimmed = fromApi?.trim()
+  if (trimmed) return trimmed
+  return base === '5' ? POBLACION_BASE_EDUCACION_5 : POBLACION_BASE_EDUCACION_25
+}
+
+export function metodologiaEducacion(fromApi?: string): string {
+  // The page already states the base; drop a leading "Base: ..." sentence.
+  const trimmed = fromApi?.trim().replace(/^Base:[^.]*\.\s*/i, '')
+  return trimmed || METODOLOGIA_EDUCACION_FALLBACK
+}
+
+export function defaultBaseParam(
+  base: CensoEducacionBase,
+): CensoEducacionBase | undefined {
+  return base === DEFAULT_CENSO_EDUCACION_BASE ? undefined : base
+}
 
 export function resolveCategoryId(
   categorias: readonly CensoEducacionCategoria[],
@@ -190,17 +221,13 @@ export function categoryPickerHint(
   categoryId: string | null,
   categoryName: string | undefined,
 ): string | undefined {
-  if (categoryId === 'asiste') {
-    return 'Asiste actualmente a un establecimiento educativo'
-  }
   if (categoryId === 'sin-dato') {
-    return 'Nivel educativo ignorado'
+    return 'Nivel educativo sin dato'
   }
   return categoryName
 }
 
 export function categoryMapCaption(categoryId: string | null): string {
-  if (categoryId === 'asiste') return 'Asistencia actual'
-  if (categoryId === 'sin-dato') return 'Nivel ignorado'
+  if (categoryId === 'sin-dato') return 'Nivel sin dato'
   return 'Máximo nivel alcanzado'
 }

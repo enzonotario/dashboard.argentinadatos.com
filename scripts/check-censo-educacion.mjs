@@ -7,10 +7,13 @@ import {
   categoryCount,
   categoryIndex,
   categoryPercent,
+  defaultBaseParam,
   defaultCategoryParam,
   distributionRows,
   formatEducacionPercent,
+  metodologiaEducacion,
   orderedCategorias,
+  poblacionBaseEducacion,
   resolveCategoryId,
   valuesByUnitId,
 } from '../src/features/territorio/lib/censo-educacion.ts'
@@ -84,10 +87,10 @@ assertEqual(
 )
 
 const withDefault = [
-  { id: 'nunca-asistio', nombre: 'Nunca asistió' },
+  { id: 'sin-instruccion', nombre: 'Sin instrucción' },
   { id: 'universitario-completo', nombre: 'Universitario de grado completo' },
-  { id: 'asiste', nombre: 'Asiste actualmente' },
-  { id: 'sin-dato', nombre: 'Ignorado' },
+  { id: 'primario-incompleto', nombre: 'Primario incompleto' },
+  { id: 'sin-dato', nombre: 'Sin dato' },
 ]
 assertEqual(
   resolveCategoryId(withDefault, undefined),
@@ -100,8 +103,8 @@ assertEqual(
   'universitario-completo omitted from URL',
 )
 assertEqual(
-  defaultCategoryParam(withDefault, 'nunca-asistio'),
-  'nunca-asistio',
+  defaultCategoryParam(withDefault, 'sin-instruccion'),
+  'sin-instruccion',
   'non-default category stays in URL',
 )
 
@@ -136,6 +139,28 @@ assertEqual(formatEducacionPercent(10.14), '10,1 %', 'percent uses one decimal')
 assertEqual(formatEducacionPercent(null), '—', 'missing percent')
 
 assertEqual(
+  poblacionBaseEducacion('25'),
+  'Población de 25 años y más en viviendas particulares',
+  'default base label is 25+',
+)
+assertEqual(
+  poblacionBaseEducacion('5', 'Población en viviendas particulares de 5 años y más'),
+  'Población en viviendas particulares de 5 años y más',
+  'API poblacionBase wins over fallback',
+)
+assertEqual(
+  metodologiaEducacion('  Nota de método.  '),
+  'Nota de método.',
+  'API metodologia is trimmed',
+)
+assert(
+  metodologiaEducacion(undefined).includes('nivel incompleto'),
+  'missing metodologia uses fallback note',
+)
+assertEqual(defaultBaseParam('25'), undefined, 'default base omitted from URL')
+assertEqual(defaultBaseParam('5'), '5', 'base 5 stays in URL')
+
+assertEqual(
   parseMapSearch(nivelEducativoSearchSchema, {}, nivelEducativoSearchDefaults),
   nivelEducativoSearchDefaults,
   'empty search uses defaults',
@@ -154,7 +179,12 @@ assertEqual(
     { cat: 'universitario-completo', nivel: 'provincias', sel: 2 },
     nivelEducativoSearchDefaults,
   ),
-  { cat: 'universitario-completo', nivel: 'provincias', sel: '2' },
+  {
+    cat: 'universitario-completo',
+    nivel: 'provincias',
+    base: '25',
+    sel: '2',
+  },
   'valid params parse',
 )
 assertEqual(
@@ -172,11 +202,40 @@ assertEqual(
 assertEqual(
   parseMapSearch(
     nivelEducativoSearchSchema,
-    { nivel: 'municipios', sel: '' },
+    { nivel: 'municipios', sel: '', base: '99' },
     nivelEducativoSearchDefaults,
   ),
   nivelEducativoSearchDefaults,
-  'invalid nivel falls back',
+  'invalid nivel and base fall back',
+)
+assertEqual(
+  parseMapSearch(nivelEducativoSearchSchema, { base: 5 }, nivelEducativoSearchDefaults),
+  { ...nivelEducativoSearchDefaults, base: '5' },
+  'numeric base 5 parses',
+)
+assertEqual(
+  serializeMapSearch(
+    parseMapSearch(
+      nivelEducativoSearchSchema,
+      { base: '5', cat: 'primario-incompleto' },
+      nivelEducativoSearchDefaults,
+    ),
+    nivelEducativoSearchDefaults,
+  ),
+  { cat: 'primario-incompleto', base: '5' },
+  'base 5 stays in the URL',
+)
+assertEqual(
+  serializeMapSearch(
+    parseMapSearch(
+      nivelEducativoSearchSchema,
+      { base: '25' },
+      nivelEducativoSearchDefaults,
+    ),
+    nivelEducativoSearchDefaults,
+  ),
+  {},
+  'default base 25 omitted from URL',
 )
 
 console.log('check-censo-educacion: ok')

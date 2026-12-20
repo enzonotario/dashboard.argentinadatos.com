@@ -1059,7 +1059,9 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
   }
 
   if (selector === 'censo-educacion') {
-    const data = await memoFetch('censo-educacion-2022', () => fetchCensoEducacion())
+    const data = await memoFetch('censo-educacion-2022-25', () =>
+      fetchCensoEducacion('25'),
+    )
     if (!data) return null
     const categorias = orderedCategorias(data.categorias)
     const categoryId = resolveCategoryId(categorias, undefined)
@@ -1092,7 +1094,7 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         value: item.value ?? 0,
         note: formatEducacionPercent(item.value),
       })),
-      caption: `${category.nombre} · Censo 2022`,
+      caption: `${category.nombre} · 25 años y más · Censo 2022`,
     }
   }
 

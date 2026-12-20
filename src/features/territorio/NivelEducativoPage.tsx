@@ -22,7 +22,6 @@ import { Button } from '@/components/ui/button'
 import { NivelEducativoDetalleSheet } from '@/features/territorio/components/NivelEducativoDetalleSheet'
 import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import {
-  POBLACION_BASE_EDUCACION,
   categoryAtIndex,
   categoryCount,
   categoryIndex,
@@ -32,7 +31,9 @@ import {
   defaultCategoryParam,
   departamentoToVista,
   formatEducacionPercent,
+  metodologiaEducacion,
   orderedCategorias,
+  poblacionBaseEducacion,
   provinciaToVista,
   resolveCategoryId,
   unitLabel,
@@ -45,7 +46,7 @@ import {
   useCensoEducacionDepartamentos,
 } from '@/hooks/territorio/useCensoEducacion'
 import { formatNumber } from '@/lib/format'
-import type { CensoEducacionNivel } from '@/types/censo-educacion'
+import type { CensoEducacionBase, CensoEducacionNivel } from '@/types/censo-educacion'
 
 const SOURCE_BADGES = [{ name: 'INDEC' }]
 
@@ -56,13 +57,17 @@ interface RankingRow extends MapRankingRow {
 }
 
 export function NivelEducativoPage() {
-  const nacionalQuery = useCensoEducacion()
   const { search, setSearch } = useMapSearchState(
     nivelEducativoSearchSchema,
     nivelEducativoSearchDefaults,
   )
   const nivel = search.nivel
-  const departamentosQuery = useCensoEducacionDepartamentos(nivel === 'departamentos')
+  const base = search.base
+  const nacionalQuery = useCensoEducacion(base)
+  const departamentosQuery = useCensoEducacionDepartamentos(
+    base,
+    nivel === 'departamentos',
+  )
   const onSelectedIdChange = useCallback(
     (id: string | null) => setSearch({ sel: id ?? undefined }),
     [setSearch],
@@ -211,6 +216,8 @@ export function NivelEducativoPage() {
   const fuente =
     nacionalQuery.data?.fuente ??
     'INDEC – Censo Nacional de Población, Hogares y Viviendas 2022'
+  const poblacionBase = poblacionBaseEducacion(base, nacionalQuery.data?.poblacionBase)
+  const metodologia = metodologiaEducacion(nacionalQuery.data?.metodologia)
 
   return (
     <MapExplorerLayout
@@ -221,7 +228,7 @@ export function NivelEducativoPage() {
               Mapa de nivel educativo
             </h1>
             <p className="text-muted-foreground text-xs">
-              {categoryMapCaption(categoryId)} · Censo 2022 · {POBLACION_BASE_EDUCACION}
+              {categoryMapCaption(categoryId)} · Censo 2022 · {poblacionBase}
             </p>
           </div>
           <TerritorioSubNav />
@@ -289,6 +296,17 @@ export function NivelEducativoPage() {
               ))}
             </MapSelect>
           </MapControlField>
+          <MapSegmentedToggle
+            label="Base"
+            value={base}
+            options={[
+              { id: '25', label: '25 años y más' },
+              { id: '5', label: '5 años y más' },
+            ]}
+            onChange={(next: CensoEducacionBase) => {
+              setSearch({ base: next })
+            }}
+          />
           <MapSegmentedToggle
             label="Nivel"
             value={nivel}
@@ -407,11 +425,9 @@ export function NivelEducativoPage() {
       }
       footer={
         <MapLegendNote>
-          Fuente: {fuente.replace(/\.$/, '')}. Base: {POBLACION_BASE_EDUCACION}. El color
-          indica el porcentaje de esa población en la categoría seleccionada. «Asiste
-          actualmente» agrupa a quienes asisten a un establecimiento educativo; el INDEC
-          no publica su máximo nivel alcanzado por departamento. «Ignorado» son casos sin
-          dato de nivel.
+          Fuente: {fuente.replace(/\.$/, '')}. Base: {poblacionBase}. El color indica el
+          porcentaje de esa población en la categoría seleccionada. {metodologia} «Sin
+          dato» son casos sin nivel declarado.
         </MapLegendNote>
       }
       detail={
@@ -423,7 +439,7 @@ export function NivelEducativoPage() {
           categorias={categorias}
           categoryId={categoryId}
           categoryName={category?.nombre ?? ''}
-          poblacionBase={POBLACION_BASE_EDUCACION}
+          poblacionBase={poblacionBase}
         />
       }
     />
