@@ -10,6 +10,7 @@ export const PresupuestoProyectoTotalSchema = z.object({
   resultado: z.number(),
   cerPromedioAnio: NullableNumberSchema,
   leyAprobada: z.boolean().nullable(),
+  tramite: z.string().nullable().optional(),
   creditoInicialEjecucion: z.number().optional(),
   devengado: z.number().optional(),
 })

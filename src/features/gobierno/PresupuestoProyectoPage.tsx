@@ -36,6 +36,7 @@ import {
   RECURSOS_FIGURATIVAS_NOTE,
   latestProyecto,
   leyAprobadaLabel,
+  tramiteTexto,
   ninezPorJurisdiccion,
   ninezProgramaDetalle,
   ninezProgramaLabel,
@@ -339,7 +340,8 @@ export function PresupuestoProyectoPage() {
       {
         accessorKey: 'leyAprobada',
         header: 'Ley',
-        cell: ({ getValue }) => leyAprobadaLabel(getValue<boolean | null>()),
+        cell: ({ row }) =>
+          leyAprobadaLabel(row.original.leyAprobada, tramiteTexto(row.original)),
       },
       {
         accessorKey: 'creditoInicialEjecucion',
@@ -476,6 +478,7 @@ export function PresupuestoProyectoPage() {
       ? 'No se pudo cargar el proyecto de presupuesto'
       : null
 
+  const latestTramite = tramiteTexto(latest)
   const yearsMissingPib = comparisonRows.some((row) => !pibMap.has(row.anio))
   const changeNote =
     selectedYear === 2027 || previousYear === 2027
@@ -527,11 +530,18 @@ export function PresupuestoProyectoPage() {
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-1.5 px-0.5">
             <Badge variant="outline">Proyecto de ley</Badge>
-            <Badge variant="secondary">{leyAprobadaLabel(latest?.leyAprobada ?? null)}</Badge>
+            <Badge variant="secondary">
+              {leyAprobadaLabel(latest?.leyAprobada ?? null, latestTramite)}
+            </Badge>
             <span className="text-muted-foreground font-mono text-[10px]">
               {latestYear}
             </span>
           </div>
+          {latestTramite ? (
+            <p className="text-muted-foreground px-0.5 font-mono text-[10px]">
+              {latestTramite}
+            </p>
+          ) : null}
           <DashboardGrid>
             <DashboardRow height={KPI_ROW_HEIGHT}>
               <DashboardCell span={4}>

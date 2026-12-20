@@ -46,9 +46,29 @@ export function seguridadSocialShare(
   return seguridad ? shareOfTotal(seguridad.credito, total) : null
 }
 
-export function leyAprobadaLabel(value: boolean | null): string {
+const TRAMITE_2027_FALLBACK =
+  'En trámite: el Senado lo aprobó con cambios el 17/12/2026 y vuelve a Diputados para su sanción definitiva.'
+
+export function tramiteTexto(
+  row:
+    | Pick<PresupuestoProyectoTotal, 'anio' | 'leyAprobada' | 'tramite'>
+    | null
+    | undefined,
+): string | null {
+  if (!row) return null
+  const fromApi = row.tramite?.trim()
+  if (fromApi) return fromApi
+  if (row.leyAprobada == null && row.anio === 2027) return TRAMITE_2027_FALLBACK
+  return null
+}
+
+export function leyAprobadaLabel(
+  value: boolean | null,
+  tramite?: string | null,
+): string {
   if (value === true) return 'Ley aprobada'
   if (value === false) return 'Sin ley · presupuesto prorrogado'
+  if (tramite?.trim()) return 'En trámite'
   return 'Sin aprobación registrada'
 }
 
