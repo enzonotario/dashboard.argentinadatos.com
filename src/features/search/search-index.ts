@@ -93,6 +93,15 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'cif',
     'paises',
   ],
+  '/economia/exportaciones-provincias': [
+    'exportaciones',
+    'provincias',
+    'opex',
+    'origen provincial',
+    'indec',
+    'fob',
+    'mapa',
+  ],
   '/economia/rem': ['expectativas', 'bcra', 'relevamiento'],
   '/economia/tipo-de-cambio': ['dolar', 'blue', 'mep', 'ccl'],
   '/economia/ahorro': ['plazo fijo', 'tasas', 'billetera', 'cuenta remunerada'],
@@ -520,6 +529,23 @@ function registerBlocks(): SearchEntry[] {
     { title: 'Exportaciones por rubro', panelKey: 'ce-rubros-exportacion' },
     { title: 'Importaciones por uso económico', panelKey: 'ce-usos-importacion' },
     { title: 'Detalle de país', panelKey: 'ce-detalle-pais' },
+  ])
+  add('card', '/economia/exportaciones-provincias', 'Exportaciones por provincia', [
+    { title: 'Total nacional', panelKey: 'opex-kpi-nacional' },
+    { title: 'Principal provincia', panelKey: 'opex-kpi-principal' },
+    { title: 'Total semestral', panelKey: 'opex-kpi-semestre' },
+  ])
+  add('panel', '/economia/exportaciones-provincias', 'Exportaciones por provincia', [
+    {
+      title: 'Mapa por provincia',
+      panelKey: 'opex-mapa-provincias',
+      keywords: ['mapa', 'provincias'],
+    },
+    { title: 'Ranking de provincias', panelKey: 'opex-ranking-provincias' },
+    { title: 'Composición por rubro', panelKey: 'opex-composicion-rubros' },
+    { title: 'Serie anual provincial', panelKey: 'opex-serie-provincia' },
+    { title: 'Principales productos', panelKey: 'opex-productos-provincia' },
+    { title: 'Principales destinos', panelKey: 'opex-destinos-provincia' },
   ])
   add('panel', '/economia/rem', 'REM', [
     {

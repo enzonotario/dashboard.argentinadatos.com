@@ -26,6 +26,11 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
     selector: 'comercio-exterior-exportaciones',
     points: 36,
   },
+  '/economia/exportaciones-provincias': {
+    kind: 'series',
+    selector: 'exportaciones-provincias',
+    points: 36,
+  },
   '/economia/rem': { kind: 'series', selector: 'rem-ipc', points: 18 },
   '/economia/tipo-de-cambio': {
     kind: 'multiSeries',

@@ -9,6 +9,8 @@ import {
   canastasSearchSchema,
   comercioExteriorSearchDefaults,
   comercioExteriorSearchSchema,
+  exportacionesProvinciasSearchDefaults,
+  exportacionesProvinciasSearchSchema,
   alimentosSearchDefaults,
   alimentosSearchSchema,
   consumoSearchDefaults,
@@ -109,6 +111,21 @@ export function createEconomiaRoutes(parent: AnyRoute) {
       component: lazyRouteComponent(
         () => import('@/features/economia/ComercioExteriorPage'),
         'ComercioExteriorPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/economia/exportaciones-provincias',
+      validateSearch: validateMapSearch(
+        exportacionesProvinciasSearchSchema,
+        exportacionesProvinciasSearchDefaults,
+      ),
+      search: {
+        middlewares: [stripSearchParams(exportacionesProvinciasSearchDefaults)],
+      },
+      component: lazyRouteComponent(
+        () => import('@/features/economia/ExportacionesProvinciasPage'),
+        'ExportacionesProvinciasPage',
       ),
     }),
     createRoute({

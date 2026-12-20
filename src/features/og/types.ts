@@ -145,6 +145,7 @@ export type OgSeriesSelector =
   | 'canastas-cbt'
   | 'consumo-reales'
   | 'comercio-exterior-exportaciones'
+  | 'exportaciones-provincias'
   | 'dataset'
 
 export type OgRankingSelector =

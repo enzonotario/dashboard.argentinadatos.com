@@ -47,6 +47,13 @@ export const COMERCIO_EXTERIOR_METRICAS = [
   'importaciones',
   'saldo',
 ] as const
+export const EXPORTACIONES_PROVINCIAS_METRICAS = [
+  'total',
+  'primarios',
+  'moa',
+  'moi',
+  'combustibles',
+] as const
 export const CONSUMO_MAP_METRICAS = ['porBoca', 'porM2', 'yoy'] as const
 export const CONSUMO_PERIODO_RE = /^\d{4}-\d{2}$/
 export const CANASTAS_MIEMBROS_RE =
@@ -224,6 +231,12 @@ export type ComercioExteriorSearch = {
   sel: string | undefined
 }
 
+export type ExportacionesProvinciasSearch = {
+  anio: number | undefined
+  ind: (typeof EXPORTACIONES_PROVINCIAS_METRICAS)[number] | undefined
+  sel: string | undefined
+}
+
 export type CanastasSearch = {
   miembros: string | undefined
   ingreso: number | undefined
@@ -313,6 +326,19 @@ export const comercioExteriorSearchSchema = z.object({
 })
 
 export const comercioExteriorSearchDefaults: ComercioExteriorSearch = {
+  anio: undefined,
+  ind: undefined,
+  sel: undefined,
+}
+
+export const exportacionesProvinciasSearchSchema = z.object({
+  panel: optionalPanel,
+  anio: optionalYear,
+  ind: optionalEnum(EXPORTACIONES_PROVINCIAS_METRICAS),
+  sel: optionalId,
+})
+
+export const exportacionesProvinciasSearchDefaults: ExportacionesProvinciasSearch = {
   anio: undefined,
   ind: undefined,
   sel: undefined,

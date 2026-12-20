@@ -138,7 +138,7 @@ export function HorizontalBarChart({
       option={option}
       notMerge
       lazyUpdate
-      className={cn('w-full', className)}
+      className={cn('w-full min-w-0', className)}
       style={{ height: resolvedHeight }}
     />
   )

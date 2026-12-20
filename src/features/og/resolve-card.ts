@@ -86,10 +86,15 @@ import { fetchRemUltimo, REM_IPC_INDICADOR, remSerie, remValue } from '@/service
 import { fetchIpcSeries } from '@/services/ipc'
 import { fetchSalarios } from '@/services/salarios'
 import { fetchComercioExteriorPaisesAnual } from '@/services/comercio-exterior'
+import { fetchComercioExteriorProvinciasAnual } from '@/services/comercio-exterior-provincias'
 import { fetchCanastas } from '@/services/canastas'
 import { fetchConsumoVentas } from '@/services/consumo'
 import { constantIndexSeries, formatSignedPct, ventasYoY } from '@/features/economia/lib/consumo'
 import { annualNationalSeries, anioFecha } from '@/features/economia/lib/comercio-exterior'
+import {
+  anioFecha as provinciaAnioFecha,
+  nationalAnnualSeries,
+} from '@/features/economia/lib/exportaciones-provincias'
 import { periodoToFecha } from '@/features/economia/lib/ipc'
 import {
   ipcNacionalPorPeriodo,
@@ -254,6 +259,7 @@ const SERIES_METRIC: Record<
     | 'canastas-cbt'
     | 'consumo-reales'
     | 'comercio-exterior-exportaciones'
+    | 'exportaciones-provincias'
   >,
   OgMetricId
 > = {
@@ -290,6 +296,9 @@ async function resolveSeriesSelector(
   if (selector === 'consumo-reales') return resolveConsumoReales(points)
   if (selector === 'comercio-exterior-exportaciones') {
     return resolveComercioExteriorExportaciones(points)
+  }
+  if (selector === 'exportaciones-provincias') {
+    return resolveExportacionesProvincias(points)
   }
 
   const metric = SERIES_METRIC[selector]
@@ -573,6 +582,41 @@ async function resolveConsumoReales(n: number): Promise<OgCard | null> {
     stroke: '#2563eb',
     periodLabel: periodLabel(points),
     ...minMaxText(points, (v) => formatNumber(v)),
+  }
+}
+
+async function resolveExportacionesProvincias(n: number): Promise<OgCard | null> {
+  const rows = await memoFetch(
+    'comercio-exterior-provincias-anual',
+    () => fetchComercioExteriorProvinciasAnual(),
+    45_000,
+  )
+  if (!rows?.length) return null
+  const series = nationalAnnualSeries(rows)
+  const points = series.slice(-n).map((row) => ({
+    date: provinciaAnioFecha(row.anio),
+    value: row.total,
+  }))
+  if (points.length < 2) return null
+  const last = series[series.length - 1]!
+  const prev = series[series.length - 2]
+  const change =
+    prev && prev.total !== 0
+      ? (last.total - prev.total) / Math.abs(prev.total)
+      : null
+  return {
+    kind: 'series',
+    kpi: {
+      label: `Exportaciones · ${last.anio}${last.provisorio ? ' (provisorio)' : ''}`,
+      valueText: formatUsdTrade(last.total),
+      changeText: change == null ? undefined : formatChange(change),
+      changeTone:
+        change == null ? 'flat' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat',
+    },
+    points,
+    stroke: '#2563eb',
+    periodLabel: periodLabel(points),
+    ...minMaxText(points, (v) => formatUsdTrade(v)),
   }
 }
 

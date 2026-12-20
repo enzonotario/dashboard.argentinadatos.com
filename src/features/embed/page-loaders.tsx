@@ -77,6 +77,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/exportaciones-provincias',
+    load: () =>
+      import('@/features/economia/ExportacionesProvinciasPage').then((m) => ({
+        default: m.ExportacionesProvinciasPage,
+      })),
+  },
+  {
     path: '/economia/rem',
     load: () =>
       import('@/features/economia/RemPage').then((m) => ({

@@ -71,6 +71,13 @@ export {
   useComercioExteriorPaisRubros,
 } from '@/hooks/economia/use-comercio-exterior'
 export {
+  useComercioExteriorProvinciasCatalogo,
+  useComercioExteriorProvinciasAnual,
+  useComercioExteriorProvinciasSemestral,
+  useComercioExteriorProvinciasDestinos,
+  useComercioExteriorProvinciaProductos,
+} from '@/hooks/economia/use-comercio-exterior-provincias'
+export {
   useCanastas,
   useCanastasMeta,
   useCanastasHogares,

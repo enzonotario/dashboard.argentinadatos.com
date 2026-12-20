@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { Link } from '@tanstack/react-router'
 import { HorizontalBarChart } from '@/components/charts/HorizontalBarChart'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import {
@@ -319,7 +320,14 @@ export function ComercioExteriorPage() {
           <h1 className="text-sm font-semibold tracking-tight">Comercio exterior</h1>
           <p className="text-muted-foreground text-xs">
             Exportaciones FOB e importaciones CIF de bienes, por país, rubro y uso
-            económico. Valores en dólares corrientes.
+            económico. Valores en dólares corrientes.{' '}
+            <Link
+              to="/economia/exportaciones-provincias"
+              className="underline-offset-2 hover:underline"
+            >
+              Ver exportaciones por provincia
+            </Link>
+            .
           </p>
         </div>
         <EconomiaSubNav />
