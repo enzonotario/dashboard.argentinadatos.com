@@ -95,6 +95,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/territorio/servicios': { kind: 'map', selector: 'censo-servicios' },
   '/territorio/demografia': { kind: 'map', selector: 'censo-poblacion' },
   '/territorio/trabajo': { kind: 'map', selector: 'censo-trabajo' },
+  '/territorio/pobreza': { kind: 'map', selector: 'eph-pobreza' },
 
   '/datos': { kind: 'ranking', selector: 'datasets-count', top: 5 },
 }

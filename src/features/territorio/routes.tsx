@@ -19,6 +19,8 @@ import {
   demografiaSearchSchema,
   trabajoSearchDefaults,
   trabajoSearchSchema,
+  ephSearchDefaults,
+  ephSearchSchema,
   validateMapSearch,
 } from '@/components/map-explorer'
 
@@ -127,6 +129,18 @@ export function createTerritorioRoutes(parent: AnyRoute) {
       'TrabajoPage',
     ),
   })
+  const pobreza = createRoute({
+    getParentRoute: () => parent,
+    path: '/territorio/pobreza',
+    validateSearch: validateMapSearch(ephSearchSchema, ephSearchDefaults),
+    search: {
+      middlewares: [stripSearchParams(ephSearchDefaults)],
+    },
+    component: lazyRouteComponent(
+      () => import('@/features/territorio/PobrezaPage'),
+      'PobrezaPage',
+    ),
+  })
   return [
     index,
     provincias,
@@ -137,5 +151,6 @@ export function createTerritorioRoutes(parent: AnyRoute) {
     servicios,
     demografia,
     trabajo,
+    pobreza,
   ]
 }

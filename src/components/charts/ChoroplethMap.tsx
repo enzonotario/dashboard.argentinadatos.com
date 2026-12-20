@@ -52,6 +52,8 @@ export interface ChoroplethMapProps {
   tooltipExtra?: (ctx: ChoroplethTooltipContext) => string[]
   noDataColor?: string
   selectedId?: string | null
+  /** Highlight several features at once (e.g. every department of an aglomerado). */
+  selectedIds?: readonly string[] | null
   onSelect?: (id: string) => void
   className?: string
   /** Pixel height, or `'fill'` to stretch with the parent (min 420px). */
@@ -91,6 +93,8 @@ export interface ChoroplethMapProps {
   pointsLabel?: string
   /** Point fill. Defaults to `--chart-5` (accent that reads in light and dark). */
   pointColor?: string
+  /** Uniform scatter size in pixels. When set, `value` is tooltip-only. */
+  pointSize?: number
   onPointClick?: (id: string) => void
   /** Format overlay point values in the tooltip. Defaults to `valueFormatter`. */
   pointsValueFormatter?: (value: number) => string
@@ -286,6 +290,7 @@ export function ChoroplethMap({
   tooltipExtra,
   noDataColor,
   selectedId,
+  selectedIds,
   onSelect,
   className,
   height = 440,
@@ -300,6 +305,7 @@ export function ChoroplethMap({
   points,
   pointsLabel,
   pointColor,
+  pointSize,
   onPointClick,
   pointsValueFormatter,
   invertScale = false,
@@ -407,6 +413,13 @@ export function ChoroplethMap({
       if (value == null || !Number.isFinite(value) || value <= max) return max
       return value
     }, 0)
+    const selectedSet = new Set(
+      selectedIds && selectedIds.length > 0
+        ? selectedIds
+        : selectedId
+          ? [selectedId]
+          : [],
+    )
     const scatterData = overlayPoints.map((point) => ({
       id: point.id,
       name: point.name,
@@ -414,7 +427,10 @@ export function ChoroplethMap({
       raw: point.value != null && Number.isFinite(point.value) ? point.value : null,
       meta: point.meta,
       pointName: point.name,
-      symbolSize: pointSymbolSize(point.value, maxPointValue),
+      symbolSize:
+        pointSize != null && Number.isFinite(pointSize) && pointSize > 0
+          ? pointSize
+          : pointSymbolSize(point.value, maxPointValue),
     }))
 
     const data = features.map((feature) => {
@@ -440,7 +456,7 @@ export function ChoroplethMap({
         id,
         value: painted,
         raw: hasValue ? raw : null,
-        selected: selectedId === id,
+        selected: selectedSet.has(id),
         itemStyle: hasValue ? undefined : { areaColor: emptyColor },
         label: labelOffset ? { offset: labelOffset } : undefined,
       }
@@ -646,7 +662,7 @@ export function ChoroplethMap({
                   layoutSize,
                   aspectScale,
                 }),
-            selectedMode: 'single',
+            selectedMode: selectedSet.size > 1 ? 'multiple' : 'single',
             nameProperty: 'id',
             data,
             itemStyle: {
@@ -737,6 +753,7 @@ export function ChoroplethMap({
     tooltipExtra,
     noDataColor,
     selectedId,
+    selectedIds,
     palette,
     colors,
     boundingCoords,
@@ -754,6 +771,7 @@ export function ChoroplethMap({
     hasPoints,
     pointsLabel,
     pointColor,
+    pointSize,
     pointsValueFormatter,
     invertScale,
   ])
@@ -852,8 +870,11 @@ export function ChoroplethMap({
           <span>{pointsLabel}</span>
         </div>
       ) : null}
-      {selectedId ? (
-        <span className="sr-only">Unidad seleccionada: {selectedId}</span>
+      {selectedId || (selectedIds && selectedIds.length > 0) ? (
+        <span className="sr-only">
+          Unidad seleccionada:{' '}
+          {selectedIds && selectedIds.length > 0 ? selectedIds.join(', ') : selectedId}
+        </span>
       ) : null}
     </div>
   )

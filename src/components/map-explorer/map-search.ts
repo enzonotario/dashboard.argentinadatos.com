@@ -39,6 +39,7 @@ export const SERVICIOS_NIVELES = ['departamentos', 'provincias'] as const
 export const SERVICIOS_BARRIOS_FLAGS = ['0', '1'] as const
 export const DEMOGRAFIA_NIVELES = ['departamentos', 'provincias'] as const
 export const TRABAJO_NIVELES = ['departamentos', 'provincias'] as const
+export const EPH_PERIODO_RE = /^\d{4}-(S[12]|T[1-4])$/
 
 const optionalYear = z.coerce.number().int().positive().optional().catch(undefined)
 
@@ -130,6 +131,20 @@ export const trabajoSearchSchema = z.object({
   sel: optionalId,
 })
 
+const optionalPeriodo = z
+  .string()
+  .trim()
+  .regex(EPH_PERIODO_RE)
+  .optional()
+  .catch(undefined)
+
+export const ephSearchSchema = z.object({
+  panel: optionalPanel,
+  ind: optionalId,
+  periodo: optionalPeriodo,
+  sel: optionalId,
+})
+
 export type MapaFiscalSearch = {
   anio: number | undefined
   unidad: MapUnidadParam
@@ -179,6 +194,12 @@ export type TrabajoSearch = {
   sel: string | undefined
 }
 
+export type EphSearch = {
+  ind: string | undefined
+  periodo: string | undefined
+  sel: string | undefined
+}
+
 export const mapaFiscalSearchDefaults: MapaFiscalSearch = {
   anio: undefined,
   unidad: 'nominal',
@@ -225,6 +246,12 @@ export const demografiaSearchDefaults: DemografiaSearch = {
 export const trabajoSearchDefaults: TrabajoSearch = {
   ind: undefined,
   nivel: 'departamentos',
+  sel: undefined,
+}
+
+export const ephSearchDefaults: EphSearch = {
+  ind: undefined,
+  periodo: undefined,
   sel: undefined,
 }
 

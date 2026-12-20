@@ -308,6 +308,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/territorio/pobreza',
+    load: () =>
+      import('@/features/territorio/PobrezaPage').then((m) => ({
+        default: m.PobrezaPage,
+      })),
+  },
+  {
     path: '/datos',
     load: () =>
       import('@/features/datasets/DatasetsPage').then((m) => ({

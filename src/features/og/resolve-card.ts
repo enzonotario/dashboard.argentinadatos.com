@@ -114,6 +114,12 @@ import {
   desocupacionPercent,
   formatTrabajoPercent,
 } from '@/features/territorio/lib/censo-trabajo'
+import { fetchEphPobreza } from '@/services/eph'
+import {
+  formatEphPercent,
+  provinciaPromedioDesdeAglomerados,
+  totalUnidad,
+} from '@/features/territorio/lib/eph-mapa'
 import type { DolarCasa } from '@/types/economia'
 
 const TEXT: OgCard = { kind: 'text' }
@@ -1228,6 +1234,41 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         note: formatTrabajoPercent(item.value),
       })),
       caption: 'Desocupación · Censo 2022 · 14 años y más',
+    }
+  }
+
+  if (selector === 'eph-pobreza') {
+    const data = await memoFetch('eph-pobreza', () => fetchEphPobreza())
+    if (!data) return null
+    const aglomerados = data.aglomerados.filter((row) => row.tipo === 'aglomerado')
+    if (aglomerados.length < 2) return null
+    const ranked = [...aglomerados]
+      .map((row) => ({ row, value: row.ultimo.pobrezaPersonas }))
+      .filter((item) => item.value != null)
+      .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
+    const total = totalUnidad(data.aglomerados)
+    return {
+      kind: 'map',
+      kpi: {
+        label: 'Pobreza 31 aglomerados',
+        valueText: formatEphPercent(total?.ultimo.pobrezaPersonas ?? null),
+        caption: total?.ultimo.periodo,
+      },
+      palette: 'greenToRed',
+      regions: provinciaPromedioDesdeAglomerados(
+        aglomerados.map((row) => ({
+          tipo: row.tipo,
+          provinciaId: row.provinciaId,
+          departamentos: row.departamentos,
+          value: row.ultimo.pobrezaPersonas,
+        })),
+      ),
+      items: ranked.slice(0, 5).map((item) => ({
+        label: item.row.nombre,
+        value: item.value ?? 0,
+        note: formatEphPercent(item.value),
+      })),
+      caption: `Pobreza (personas) · EPH ${total?.ultimo.periodo ?? ''}`.trim(),
     }
   }
 

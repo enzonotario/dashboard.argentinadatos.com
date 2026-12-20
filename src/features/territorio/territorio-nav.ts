@@ -8,4 +8,5 @@ export const TERRITORIO_NAV = [
   { to: '/territorio/servicios', label: 'Servicios' },
   { to: '/territorio/demografia', label: 'Demografía' },
   { to: '/territorio/trabajo', label: 'Trabajo' },
+  { to: '/territorio/pobreza', label: 'Pobreza EPH' },
 ] as const

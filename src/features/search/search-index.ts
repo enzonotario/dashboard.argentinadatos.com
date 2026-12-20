@@ -165,6 +165,17 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'salud',
     'obra social',
   ],
+  '/territorio/pobreza': [
+    'mapa',
+    'eph',
+    'indec',
+    'pobreza',
+    'indigencia',
+    'desocupacion',
+    'empleo',
+    'aglomerado',
+    'trabajo',
+  ],
 }
 
 const MONETARIO_CARD_KEYS = [
@@ -880,6 +891,22 @@ function registerBlocks(): SearchEntry[] {
     {
       title: 'Ranking de trabajo',
       panelKey: 'ranking-trabajo',
+      keywords: ['ranking'],
+    },
+  ])
+  add('card', '/territorio/pobreza', 'Pobreza EPH', [
+    { title: 'Total 31 aglomerados', panelKey: 'total-eph' },
+    { title: 'Período', panelKey: 'periodo-eph' },
+  ])
+  add('panel', '/territorio/pobreza', 'Pobreza EPH', [
+    {
+      title: 'Mapa de pobreza y trabajo (EPH)',
+      panelKey: 'mapa-eph',
+      keywords: ['coropleta', 'mapa', 'eph', 'pobreza', 'desocupacion'],
+    },
+    {
+      title: 'Ranking de aglomerados',
+      panelKey: 'ranking-eph',
       keywords: ['ranking'],
     },
   ])

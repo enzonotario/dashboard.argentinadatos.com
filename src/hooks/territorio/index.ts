@@ -44,6 +44,12 @@ export {
   useCensoTrabajoDepartamentos,
 } from '@/hooks/territorio/useCensoTrabajo'
 export {
+  useEphPobreza,
+  useEphPobrezaSeries,
+  useEphTrabajo,
+  useEphTrabajoSeries,
+} from '@/hooks/territorio/useEph'
+export {
   useBarriosPopulares,
   useBarriosPopularesPuntos,
 } from '@/hooks/territorio/useBarriosPopulares'

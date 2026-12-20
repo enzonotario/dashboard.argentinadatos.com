@@ -174,6 +174,7 @@ export type OgMapSelector =
   | 'censo-servicios'
   | 'censo-poblacion'
   | 'censo-trabajo'
+  | 'eph-pobreza'
 
 /** One OG spec per page: kind + data selector. */
 export type OgPageSpec =

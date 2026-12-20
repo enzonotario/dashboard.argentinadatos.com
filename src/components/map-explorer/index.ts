@@ -78,6 +78,8 @@ export {
   demografiaSearchSchema,
   trabajoSearchDefaults,
   trabajoSearchSchema,
+  ephSearchDefaults,
+  ephSearchSchema,
   unidadParamToCuenta,
   validateMapSearch,
 } from './map-search'
@@ -90,6 +92,7 @@ export type {
   NivelEducativoSearch,
   ServiciosSearch,
   TrabajoSearch,
+  EphSearch,
 } from './map-search'
 export { useMapIsMobile } from './use-map-is-mobile'
 export { useMapSearchState } from './use-map-search-state'
