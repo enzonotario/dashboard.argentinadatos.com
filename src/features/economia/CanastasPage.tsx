@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Info, Plus, X } from 'lucide-react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import {
   MapCopyLinkButton,
@@ -11,6 +12,7 @@ import {
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { CanastaCrianzaStackedChart } from '@/features/economia/components/CanastaCrianzaStackedChart'
 import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
@@ -31,6 +33,7 @@ import {
   decodeMembers,
   defaultHouseholdMembers,
   encodeMembers,
+  formatIngresoInput,
   formatSignedPct,
   hogarChange,
   hogarTipo2Label,
@@ -39,6 +42,7 @@ import {
   lastCanasta,
   latestCrianzaByTramo,
   latestHogar,
+  parseIngresoInput,
   canastaChange,
   yoySeries,
   type CanastaChartMetric,
@@ -54,6 +58,7 @@ import {
 } from '@/hooks/economia/use-canastas'
 import { useIpcSeries } from '@/hooks/economia/use-ipc'
 import { formatArsPrice, formatCurrency, formatNumber } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { CANASTAS_SOURCES } from '@/services/canastas'
 import { INFLATION_RANGES, type ChartRange } from '@/types/economia'
 import { CANASTA_CRIANZA_TRAMOS, type CanastaSexo } from '@/types/canastas'
@@ -75,6 +80,36 @@ function kpiFooter(mensual: number | null, interanual: number | null): string {
 function clampEdad(value: number): number {
   if (!Number.isFinite(value)) return 0
   return Math.min(CANASTAS_MAX_EDAD, Math.max(0, Math.round(value)))
+}
+
+const MEMBER_GRID =
+  'grid max-w-full grid-cols-[minmax(5.5rem,10rem)_minmax(6.5rem,7.5rem)_minmax(7.25rem,10.75rem)_1.75rem] items-center gap-1.5'
+
+function incomeVerdict(status: 'indigencia' | 'pobreza' | 'sobre', gap: number): {
+  title: string
+  detail: string
+  className: string
+} {
+  if (status === 'indigencia') {
+    return {
+      title: 'Bajo línea de indigencia',
+      detail: `Faltan ${formatCurrency(gap)} para cubrir la CBA del hogar.`,
+      className: 'border-destructive/40 bg-destructive/10 text-destructive',
+    }
+  }
+  if (status === 'pobreza') {
+    return {
+      title: 'Bajo línea de pobreza',
+      detail: `Faltan ${formatCurrency(gap)} para cubrir la CBT del hogar.`,
+      className:
+        'border-amber-600/40 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+    }
+  }
+  return {
+    title: 'Sobre la línea de pobreza',
+    detail: `El excedente sobre la CBT del hogar es ${formatCurrency(gap)}.`,
+    className: 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
+  }
 }
 
 export function CanastasPage() {
@@ -117,6 +152,7 @@ export function CanastasPage() {
     ingreso != null && householdCba != null && householdCbt != null
       ? classifyHouseholdIncome(ingreso, householdCba, householdCbt)
       : null
+  const verdict = incomeResult ? incomeVerdict(incomeResult.status, incomeResult.gap) : null
 
   const loadingKpi = seriesQuery.isLoading || hogaresQuery.isLoading
   const errorKpi = seriesQuery.isError || hogaresQuery.isError
@@ -267,7 +303,7 @@ export function CanastasPage() {
 
       <DashboardPanel
         title="Calculadora de hogar"
-        description="Unidades consumidoras según la tabla de adulto equivalente de INDEC. El estado vive en la URL."
+        description="Podés compartir el resultado con Copiar enlace."
         panelKey="canastas-calculadora"
         loading={loadingCalc}
         error={errorCalc ? 'No se pudo cargar la calculadora' : null}
@@ -277,15 +313,45 @@ export function CanastasPage() {
         actions={<MapCopyLinkButton />}
       >
         <div className="min-w-0 space-y-3">
-          <div className="max-w-xl space-y-2">
+          <p className="text-muted-foreground max-w-2xl text-xs leading-relaxed">
+            Cargá quiénes viven en tu hogar (sexo y edad) para calcular cuánto
+            necesita por mes para no ser pobre ni indigente.
+          </p>
+          <div className="max-w-2xl space-y-2">
+            <div
+              className={`${MEMBER_GRID} text-muted-foreground px-0.5 font-mono text-[10px] tracking-wider uppercase`}
+            >
+              <span>Sexo</span>
+              <span>Edad</span>
+              <span className="inline-flex items-center justify-end gap-1 whitespace-nowrap text-right">
+                <span className="leading-tight">Unidades consumidoras</span>
+                <Tooltip>
+                  <TooltipTrigger
+                    delay={200}
+                    aria-label="Qué son las unidades consumidoras"
+                    className="text-muted-foreground hover:text-foreground inline-flex size-4 shrink-0 items-center justify-center rounded-sm"
+                  >
+                    <Info className="size-3" />
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="top"
+                    className="max-w-[18rem] px-2.5 py-1.5 text-left leading-snug"
+                  >
+                    Cuánto consume cada persona respecto de un varón adulto de 30 a
+                    60 años (= 1). Tabla de INDEC.
+                  </TooltipContent>
+                </Tooltip>
+              </span>
+              <span className="sr-only">Quitar</span>
+            </div>
             {members.map((member, index) => (
               <div
                 key={`${member.sexo}-${member.edad}-${index}`}
-                className="grid grid-cols-[minmax(0,10rem)_6rem_auto_auto] items-center gap-1.5"
+                className={MEMBER_GRID}
               >
                 <select
                   value={member.sexo}
-                  aria-label={`Sexo integrante ${index + 1}`}
+                  aria-label={`Sexo del integrante ${index + 1}`}
                   className={selectClassName}
                   onChange={(event) => {
                     const sexo = event.target.value as CanastaSexo
@@ -297,22 +363,27 @@ export function CanastasPage() {
                   <option value="varon">Varón</option>
                   <option value="mujer">Mujer</option>
                 </select>
-                <Input
-                  type="number"
-                  min={0}
-                  max={CANASTAS_MAX_EDAD}
-                  inputMode="numeric"
-                  aria-label={`Edad integrante ${index + 1}`}
-                  value={member.edad}
-                  className="h-7 w-full rounded-sm font-mono text-[11px]"
-                  onChange={(event) => {
-                    const edad = clampEdad(Number(event.target.value))
-                    setMembers(
-                      members.map((row, i) => (i === index ? { ...row, edad } : row)),
-                    )
-                  }}
-                />
-                <span className="text-muted-foreground w-12 text-right font-mono text-[10px] tabular-nums">
+                <div className="relative min-w-0">
+                  <Input
+                    type="number"
+                    min={0}
+                    max={CANASTAS_MAX_EDAD}
+                    inputMode="numeric"
+                    aria-label={`Edad del integrante ${index + 1}`}
+                    value={member.edad}
+                    className="h-7 w-full rounded-sm pr-9 font-mono text-[11px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    onChange={(event) => {
+                      const edad = clampEdad(Number(event.target.value))
+                      setMembers(
+                        members.map((row, i) => (i === index ? { ...row, edad } : row)),
+                      )
+                    }}
+                  />
+                  <span className="text-muted-foreground pointer-events-none absolute inset-y-0 right-1.5 flex items-center font-mono text-[10px]">
+                    años
+                  </span>
+                </div>
+                <span className="text-muted-foreground text-right font-mono text-[11px] tabular-nums">
                   {equivalentes.parts[index] == null
                     ? '—'
                     : formatNumber(equivalentes.parts[index]!)}
@@ -320,16 +391,17 @@ export function CanastasPage() {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="xs"
+                  size="icon-xs"
+                  aria-label="Quitar integrante"
                   disabled={members.length <= 1}
                   onClick={() => setMembers(members.filter((_, i) => i !== index))}
                 >
-                  Quitar
+                  <X />
                 </Button>
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex max-w-2xl flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
@@ -337,22 +409,23 @@ export function CanastasPage() {
               disabled={members.length >= CANASTAS_MAX_MIEMBROS}
               onClick={() => setMembers([...members, { sexo: 'varon', edad: 30 }])}
             >
+              <Plus />
               Agregar integrante
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="secondary"
               size="xs"
               onClick={() =>
                 setSearch({ miembros: undefined, ingreso: search.ingreso })
               }
             >
-              Hogar tipo 2
+              Usar hogar tipo INDEC (2 adultos + 2 hijos)
             </Button>
-            <span className="text-muted-foreground font-mono text-[10px]">
-              {formatNumber(equivalentes.total)} adultos equivalentes
-            </span>
           </div>
+          <p className="font-mono text-sm font-semibold tabular-nums">
+            Total: {formatNumber(equivalentes.total)} unidades consumidoras
+          </p>
           <div className="grid gap-2 sm:grid-cols-3">
             <MapKpi
               label="CBA del hogar · indigencia"
@@ -370,38 +443,31 @@ export function CanastasPage() {
             />
             <label className="bg-panel border-border flex min-w-0 flex-col gap-1 rounded-sm border p-2.5">
               <span className="text-muted-foreground font-mono text-[10px] tracking-wider uppercase">
-                Ingreso del hogar
+                Ingreso mensual del hogar (opcional)
               </span>
               <Input
-                type="number"
-                min={0}
-                inputMode="decimal"
-                placeholder="Opcional"
-                aria-label="Ingreso del hogar"
-                value={ingreso ?? ''}
+                type="text"
+                inputMode="numeric"
+                placeholder="$ 0"
+                aria-label="Ingreso mensual del hogar (opcional)"
+                value={ingreso == null ? '' : formatIngresoInput(ingreso)}
                 className="h-7 rounded-sm font-mono text-[11px]"
                 onChange={(event) => {
-                  const raw = event.target.value
-                  if (!raw) {
-                    setSearch({ ingreso: undefined })
-                    return
-                  }
-                  const next = Number(raw)
-                  setSearch({
-                    ingreso: Number.isFinite(next) && next >= 0 ? next : undefined,
-                  })
+                  setSearch({ ingreso: parseIngresoInput(event.target.value) })
                 }}
               />
             </label>
           </div>
-          {incomeResult ? (
-            <p className="font-mono text-[11px]">
-              {incomeResult.status === 'indigencia'
-                ? `El ingreso queda debajo de la línea de indigencia. Faltan ${formatCurrency(incomeResult.gap)} para cubrir la CBA del hogar.`
-                : incomeResult.status === 'pobreza'
-                  ? `El ingreso cubre la CBA y queda debajo de la línea de pobreza. Faltan ${formatCurrency(incomeResult.gap)} para cubrir la CBT del hogar.`
-                  : `El ingreso cubre la CBT del hogar. El excedente sobre la línea de pobreza es ${formatCurrency(incomeResult.gap)}.`}
-            </p>
+          {verdict ? (
+            <div
+              className={cn(
+                'max-w-2xl rounded-sm border px-2.5 py-2',
+                verdict.className,
+              )}
+            >
+              <p className="text-xs font-semibold">{verdict.title}</p>
+              <p className="mt-0.5 font-mono text-[11px]">{verdict.detail}</p>
+            </div>
           ) : (
             <p className="text-muted-foreground font-mono text-[10px]">
               Completá el ingreso para comparar con las líneas de indigencia y pobreza.

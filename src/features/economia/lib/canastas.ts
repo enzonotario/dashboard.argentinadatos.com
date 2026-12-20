@@ -255,3 +255,18 @@ export function formatSignedPct(value: number | null | undefined): string {
   const sign = value > 0 ? '+' : ''
   return `${sign}${formatNumber(value)} %`
 }
+
+/** Integer pesos for the household income field, e.g. `$ 900.000`. */
+export function formatIngresoInput(value: number): string {
+  if (!Number.isFinite(value)) return ''
+  return `$ ${formatNumber(value, { maximumFractionDigits: 0 })}`
+}
+
+/** Accepts `900000`, `900.000` or `$ 900.000`. Empty input clears the value. */
+export function parseIngresoInput(raw: string): number | undefined {
+  const digits = raw.replace(/[^\d]/g, '')
+  if (!digits) return undefined
+  const value = Number(digits)
+  if (!Number.isFinite(value)) return undefined
+  return value
+}
