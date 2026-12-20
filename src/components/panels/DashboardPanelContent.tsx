@@ -24,7 +24,7 @@ export function DashboardPanelContent({
 }: DashboardPanelContentProps) {
   if (loading) {
     return (
-      <div className={cn('space-y-2 p-2', className)} aria-busy="true">
+      <div className={cn('space-y-3 p-4', className)} aria-busy="true">
         {Array.from({ length: skeletonRows }).map((_, i) => (
           <Skeleton key={i} className="h-4 w-full" />
         ))}
