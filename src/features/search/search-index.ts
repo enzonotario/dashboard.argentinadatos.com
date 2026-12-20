@@ -152,6 +152,19 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'envejecimiento',
     'masculinidad',
   ],
+  '/territorio/trabajo': [
+    'mapa',
+    'censo',
+    'indec',
+    'desocupacion',
+    'empleo',
+    'actividad',
+    'jubilacion',
+    'pension',
+    'prevision',
+    'salud',
+    'obra social',
+  ],
 }
 
 const MONETARIO_CARD_KEYS = [
@@ -851,6 +864,22 @@ function registerBlocks(): SearchEntry[] {
     {
       title: 'Ranking demográfico',
       panelKey: 'ranking-demografia',
+      keywords: ['ranking'],
+    },
+  ])
+  add('card', '/territorio/trabajo', 'Trabajo', [
+    { title: 'País', panelKey: 'promedio-pais-trabajo' },
+    { title: 'Población 14+', panelKey: 'base-trabajo' },
+  ])
+  add('panel', '/territorio/trabajo', 'Trabajo', [
+    {
+      title: 'Mapa de trabajo y previsión',
+      panelKey: 'mapa-trabajo',
+      keywords: ['coropleta', 'mapa', 'censo', 'desocupacion', 'prevision'],
+    },
+    {
+      title: 'Ranking de trabajo',
+      panelKey: 'ranking-trabajo',
       keywords: ['ranking'],
     },
   ])

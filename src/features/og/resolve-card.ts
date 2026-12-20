@@ -109,6 +109,11 @@ import {
   crecimientoPercent,
   formatCrecimientoPercent,
 } from '@/features/territorio/lib/censo-poblacion'
+import { fetchCensoTrabajo } from '@/services/censo-trabajo'
+import {
+  desocupacionPercent,
+  formatTrabajoPercent,
+} from '@/features/territorio/lib/censo-trabajo'
 import type { DolarCasa } from '@/types/economia'
 
 const TEXT: OgCard = { kind: 'text' }
@@ -1189,6 +1194,40 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         note: formatCrecimientoPercent(item.value),
       })),
       caption: 'Crecimiento 2010–2022 · Censo 2022 y Censo 2010',
+    }
+  }
+
+  if (selector === 'censo-trabajo') {
+    const data = await memoFetch('censo-trabajo-2022', () => fetchCensoTrabajo())
+    if (!data) return null
+    const ranked = [...data.provincias]
+      .map((row) => ({
+        row,
+        value: desocupacionPercent(row.actividad.ocupados, row.actividad.desocupados),
+      }))
+      .filter((item) => item.value != null)
+      .sort((a, b) => (b.value ?? 0) - (a.value ?? 0))
+    const nacional = desocupacionPercent(
+      data.pais.actividad.ocupados,
+      data.pais.actividad.desocupados,
+    )
+    return {
+      kind: 'map',
+      kpi: {
+        label: 'Desocupación país',
+        valueText: formatTrabajoPercent(nacional),
+      },
+      palette: 'greenToRed',
+      regions: data.provincias.map((row) => ({
+        id: row.id,
+        value: desocupacionPercent(row.actividad.ocupados, row.actividad.desocupados),
+      })),
+      items: ranked.slice(0, 5).map((item) => ({
+        label: provinceShortName(item.row.id, item.row.nombre),
+        value: item.value ?? 0,
+        note: formatTrabajoPercent(item.value),
+      })),
+      caption: 'Desocupación · Censo 2022 · 14 años y más',
     }
   }
 

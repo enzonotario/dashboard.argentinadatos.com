@@ -94,6 +94,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/territorio/nivel-educativo': { kind: 'map', selector: 'censo-educacion' },
   '/territorio/servicios': { kind: 'map', selector: 'censo-servicios' },
   '/territorio/demografia': { kind: 'map', selector: 'censo-poblacion' },
+  '/territorio/trabajo': { kind: 'map', selector: 'censo-trabajo' },
 
   '/datos': { kind: 'ranking', selector: 'datasets-count', top: 5 },
 }

@@ -17,6 +17,8 @@ import {
   serviciosSearchSchema,
   demografiaSearchDefaults,
   demografiaSearchSchema,
+  trabajoSearchDefaults,
+  trabajoSearchSchema,
   validateMapSearch,
 } from '@/components/map-explorer'
 
@@ -113,6 +115,18 @@ export function createTerritorioRoutes(parent: AnyRoute) {
       'DemografiaPage',
     ),
   })
+  const trabajo = createRoute({
+    getParentRoute: () => parent,
+    path: '/territorio/trabajo',
+    validateSearch: validateMapSearch(trabajoSearchSchema, trabajoSearchDefaults),
+    search: {
+      middlewares: [stripSearchParams(trabajoSearchDefaults)],
+    },
+    component: lazyRouteComponent(
+      () => import('@/features/territorio/TrabajoPage'),
+      'TrabajoPage',
+    ),
+  })
   return [
     index,
     provincias,
@@ -122,5 +136,6 @@ export function createTerritorioRoutes(parent: AnyRoute) {
     nivelEducativo,
     servicios,
     demografia,
+    trabajo,
   ]
 }

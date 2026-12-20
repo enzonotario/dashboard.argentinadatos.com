@@ -301,6 +301,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/territorio/trabajo',
+    load: () =>
+      import('@/features/territorio/TrabajoPage').then((m) => ({
+        default: m.TrabajoPage,
+      })),
+  },
+  {
     path: '/datos',
     load: () =>
       import('@/features/datasets/DatasetsPage').then((m) => ({

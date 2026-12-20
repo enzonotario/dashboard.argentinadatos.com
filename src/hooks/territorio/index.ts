@@ -40,6 +40,10 @@ export {
   useCensoPoblacionDepartamentos,
 } from '@/hooks/territorio/useCensoPoblacion'
 export {
+  useCensoTrabajo,
+  useCensoTrabajoDepartamentos,
+} from '@/hooks/territorio/useCensoTrabajo'
+export {
   useBarriosPopulares,
   useBarriosPopularesPuntos,
 } from '@/hooks/territorio/useBarriosPopulares'

@@ -38,6 +38,7 @@ export const NIVEL_EDUCATIVO_BASES = ['25', '5'] as const
 export const SERVICIOS_NIVELES = ['departamentos', 'provincias'] as const
 export const SERVICIOS_BARRIOS_FLAGS = ['0', '1'] as const
 export const DEMOGRAFIA_NIVELES = ['departamentos', 'provincias'] as const
+export const TRABAJO_NIVELES = ['departamentos', 'provincias'] as const
 
 const optionalYear = z.coerce.number().int().positive().optional().catch(undefined)
 
@@ -122,6 +123,13 @@ export const demografiaSearchSchema = z.object({
   sel: optionalId,
 })
 
+export const trabajoSearchSchema = z.object({
+  panel: optionalPanel,
+  ind: optionalId,
+  nivel: optionalEnum(TRABAJO_NIVELES),
+  sel: optionalId,
+})
+
 export type MapaFiscalSearch = {
   anio: number | undefined
   unidad: MapUnidadParam
@@ -165,6 +173,12 @@ export type DemografiaSearch = {
   sel: string | undefined
 }
 
+export type TrabajoSearch = {
+  ind: string | undefined
+  nivel: (typeof TRABAJO_NIVELES)[number]
+  sel: string | undefined
+}
+
 export const mapaFiscalSearchDefaults: MapaFiscalSearch = {
   anio: undefined,
   unidad: 'nominal',
@@ -203,6 +217,12 @@ export const serviciosSearchDefaults: ServiciosSearch = {
 }
 
 export const demografiaSearchDefaults: DemografiaSearch = {
+  ind: undefined,
+  nivel: 'departamentos',
+  sel: undefined,
+}
+
+export const trabajoSearchDefaults: TrabajoSearch = {
   ind: undefined,
   nivel: 'departamentos',
   sel: undefined,
