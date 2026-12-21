@@ -35,15 +35,19 @@ import {
   spark,
 } from '@/features/overview/lib/overview-stats'
 import { filterByRange } from '@/features/economia/lib/range'
+import {
+  EMAE_FOOTNOTE,
+  emaeDesestacionalizadaPoints,
+  emaeOriginalPoints,
+} from '@/features/economia/lib/actividad-emae'
 import { ParliamentChart } from '@/features/gobierno/components/ParliamentChart'
 import { VotesTable } from '@/features/gobierno/components/VotesTable'
 import { kpiFromBundle, sparkline } from '@/features/sociedad/lib/display'
 import {
   useArgBonds,
   useComparaDolarProviders,
+  useActividadEmae,
   useDolarCasa,
-  useEmae,
-  useEmaeOriginal,
   useInflacionInteranual,
   useInflacionMensual,
   useLetras,
@@ -76,6 +80,7 @@ import {
   COMPARADOLAR_SOURCE,
   providerLabel,
 } from '@/services/comparadolar'
+import { ACTIVIDAD_EMAE_SOURCES } from '@/services/actividad-emae'
 import {
   bestLecapByTem,
   bonosUsdPairs,
@@ -117,8 +122,7 @@ export function OverviewPage() {
   const riesgo = useRiesgoPais()
   const riesgoActual = useRiesgoPaisActual()
   const reservas = useReservas()
-  const emae = useEmae()
-  const emaeOriginal = useEmaeOriginal()
+  const emae = useActividadEmae()
   const bonosUsd = useArgBonds()
   const letras = useLetras()
   const plazoFijo = usePlazoFijo()
@@ -143,9 +147,17 @@ export function OverviewPage() {
   const lastMep = lastDolar(mep.data ?? [])
   const lastCcl = lastDolar(ccl.data ?? [])
   const lastReservas = reservas.data?.[reservas.data.length - 1]
-  const emaeYoy = emaeYoySeries(emaeOriginal.data ?? [])
+  const emaeRows = emae.data
+  const emaeNivel = useMemo(
+    () => emaeDesestacionalizadaPoints(emaeRows ?? []),
+    [emaeRows],
+  )
+  const emaeYoy = useMemo(
+    () => emaeYoySeries(emaeOriginalPoints(emaeRows ?? [])),
+    [emaeRows],
+  )
   const lastEmaeYoy = emaeYoy[emaeYoy.length - 1] ?? null
-  const lastEmaeIdx = lastEmaePoint(emae.data ?? [])
+  const lastEmaeIdx = lastEmaePoint(emaeNivel)
   const fxLiveAt = dolarLiveTimestamp(lastOficial, lastBlue, lastMep, lastCcl)
 
   const brechaBlue = computeBrecha(lastBlue?.venta ?? NaN, lastOficial?.venta ?? NaN)
@@ -256,12 +268,10 @@ export function OverviewPage() {
         id: 'emae',
         name: 'EMAE desest.',
         type: 'line' as const,
-        data: (emae.data ?? [])
-          .filter((p) => p.value != null)
-          .map((p) => ({ date: p.date, value: p.value as number })),
+        data: emaeNivel,
       },
     ],
-    [emae.data],
+    [emaeNivel],
   )
 
   const fiscalSeries = useMemo(() => {
@@ -643,8 +653,8 @@ export function OverviewPage() {
               <DashboardCell span={4}>
                 <KpiSlot
                   label="EMAE YoY (original)"
-                  loading={emaeOriginal.isLoading}
-                  error={emaeOriginal.isError}
+                  loading={emae.isLoading}
+                  error={emae.isError}
                   value={lastEmaeYoy?.value}
                   unit="%"
                   change={lastChange(emaeYoyVals, 'delta')}
@@ -653,8 +663,8 @@ export function OverviewPage() {
                   footer={lastEmaeYoy ? formatDate(lastEmaeYoy.date) : '—'}
                   sources={[
                     {
-                      name: ECONOMIA_SOURCES.emaeOriginal.agency,
-                      url: ECONOMIA_SOURCES.emaeOriginal.url,
+                      name: ACTIVIDAD_EMAE_SOURCES.serie.name,
+                      url: ACTIVIDAD_EMAE_SOURCES.serie.url,
                     },
                   ]}
                 />
@@ -698,12 +708,15 @@ export function OverviewPage() {
                   empty={
                     !emae.isLoading && !emae.isError && emaeSeries[0]!.data.length === 0
                   }
-                  sourceName="datos.gob.ar"
-                  sourceUrl={ECONOMIA_ENDPOINTS.emae}
+                  sourceName={ACTIVIDAD_EMAE_SOURCES.serie.name}
+                  sourceUrl={ACTIVIDAD_EMAE_SOURCES.serie.url}
                   updatedAt={lastEmaeIdx?.date}
                   actions={<DetailLink to="/economia/actividad-economica" />}
                 >
                   <TimeSeriesChart series={emaeSeries} height={180} showLegend={false} />
+                  <p className="text-muted-foreground mt-2 font-mono text-[10px]">
+                    {EMAE_FOOTNOTE}
+                  </p>
                 </DashboardPanel>
               </DashboardCell>
             </DashboardRow>

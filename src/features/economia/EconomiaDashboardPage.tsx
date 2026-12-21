@@ -16,6 +16,10 @@ import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { ChangeCell, DashboardTable } from '@/components/tables/DashboardTable'
 import { CotizacionesVsOficialPanel } from '@/features/economia/components/CotizacionesVsOficialPanel'
 import { EmaeChartPanel } from '@/features/economia/components/EmaeChartPanel'
+import {
+  emaeDesestacionalizadaPoints,
+  emaeOriginalPoints,
+} from '@/features/economia/lib/actividad-emae'
 import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { InflacionChartPanel } from '@/features/economia/components/InflacionChartPanel'
 import { TasasReferenciaPanel } from '@/features/economia/components/TasasReferenciaPanel'
@@ -28,9 +32,8 @@ import {
   useArgStocks,
   useBcraMonetarioBundle,
   useBonosCer,
+  useActividadEmae,
   useDolarCasa,
-  useEmae,
-  useEmaeOriginal,
   useInflacionInteranual,
   useInflacionMensual,
   useReservas,
@@ -38,6 +41,7 @@ import {
   useRiesgoPaisActual,
 } from '@/hooks/economia'
 import { formatDate, formatMillionScale, formatNumber } from '@/lib/format'
+import { ACTIVIDAD_EMAE_SOURCES } from '@/services/actividad-emae'
 import {
   BCRA_MONETARIA_VARS,
   bonosUsdPairs,
@@ -92,8 +96,7 @@ export function EconomiaDashboardPage() {
   const riesgo = useRiesgoPais()
   const riesgoActual = useRiesgoPaisActual()
   const reservas = useReservas()
-  const emae = useEmae()
-  const emaeOriginal = useEmaeOriginal()
+  const emae = useActividadEmae()
   const bonos = useBonosCer()
   const bonosUsd = useArgBonds()
   const stocks = useArgStocks()
@@ -106,15 +109,9 @@ export function EconomiaDashboardPage() {
   const lastMep = lastDolar(mep.data ?? [])
   const lastCcl = lastDolar(ccl.data ?? [])
   const lastReservas = reservas.data?.[reservas.data.length - 1]
-  const lastEmae = (() => {
-    const pts = emae.data ?? []
-    for (let i = pts.length - 1; i >= 0; i--) {
-      const p = pts[i]
-      if (p?.value != null) return p
-    }
-    return null
-  })()
-  const emaeYoy = emaeYoySeries(emaeOriginal.data ?? [])
+  const emaeRows = emae.data ?? []
+  const lastEmae = emaeDesestacionalizadaPoints(emaeRows).at(-1) ?? null
+  const emaeYoy = emaeYoySeries(emaeOriginalPoints(emaeRows))
   const lastEmaeYoy = emaeYoy[emaeYoy.length - 1] ?? null
   const fxLiveAt = dolarLiveTimestamp(lastOficial, lastBlue, lastMep, lastCcl)
 
@@ -450,18 +447,18 @@ export function EconomiaDashboardPage() {
               <DashboardCell span={4}>
                 <KpiSlot
                   label="EMAE YoY (original)"
-                  loading={emaeOriginal.isLoading}
-                  error={emaeOriginal.isError}
+                  loading={emae.isLoading}
+                  error={emae.isError}
                   value={lastEmaeYoy?.value}
                   unit="%"
                   sparkline={spark(
                     emaeYoy.map((p) => ({ date: p.date, value: p.value })),
                   )}
-                  footer={`${lastEmaeYoy ? formatDate(lastEmaeYoy.date) : '—'}${lastEmae ? ` · niv. desest. ${formatNumber(lastEmae.value as number)}` : ''}`}
+                  footer={`${lastEmaeYoy ? formatDate(lastEmaeYoy.date) : '—'}${lastEmae ? ` · niv. desest. ${formatNumber(lastEmae.value)}` : ''}`}
                   sources={[
                     {
-                      name: ECONOMIA_SOURCES.emaeOriginal.agency,
-                      url: ECONOMIA_SOURCES.emaeOriginal.url,
+                      name: ACTIVIDAD_EMAE_SOURCES.serie.name,
+                      url: ACTIVIDAD_EMAE_SOURCES.serie.url,
                     },
                   ]}
                 />

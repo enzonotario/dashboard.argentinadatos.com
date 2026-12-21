@@ -2,13 +2,21 @@ import { subYears } from 'date-fns'
 import { formatNumber } from '@/lib/format'
 import type {
   ActividadEmaeMeta,
+  ActividadEmaePunto,
   ActividadEmaeSectorMeta,
   ActividadEmaeSectorPunto,
 } from '@/types/actividad-emae'
 
 export const EMAE_SECTOR_SOURCE_LABEL = 'ArgentinaDatos'
+export const EMAE_FOOTNOTE = 'Fuente: ArgentinaDatos, con datos de INDEC (EMAE).'
 export const EMAE_SECTOR_FOOTNOTE =
   'Fuente: ArgentinaDatos, con datos de INDEC (EMAE). INDEC no publica en este conjunto las contribuciones ponderadas por sector, así que los gráficos muestran variaciones y no incidencias.'
+
+export const EMAE_SOURCE_META = {
+  agency: 'ArgentinaDatos',
+  frequency: 'Mensual',
+  unit: 'Índice 2004=100',
+} as const
 
 export const EMAE_SECTOR_DEFAULT_IDS = ['D', 'F', 'G', 'A'] as const
 export const EMAE_SECTOR_MAX_SELECTED = 4
@@ -55,6 +63,30 @@ export function formatIndex(value: number | null | undefined): string {
 
 export function fechaToChartDate(fecha: string): string {
   return fecha.length === 7 ? `${fecha}-01` : fecha
+}
+
+/** Nivel desestacionalizado — level / trend charts. Dates as YYYY-MM-DD. */
+export function emaeDesestacionalizadaPoints(
+  rows: readonly ActividadEmaePunto[],
+): Array<{ date: string; value: number }> {
+  return rows
+    .filter((row) => Number.isFinite(row.desestacionalizada))
+    .map((row) => ({
+      date: fechaToChartDate(row.fecha),
+      value: row.desestacionalizada,
+    }))
+}
+
+/** Serie original — input for YoY (value_t / value_{t-12} − 1). */
+export function emaeOriginalPoints(
+  rows: readonly ActividadEmaePunto[],
+): Array<{ date: string; value: number }> {
+  return rows
+    .filter((row) => Number.isFinite(row.original))
+    .map((row) => ({
+      date: fechaToChartDate(row.fecha),
+      value: row.original,
+    }))
 }
 
 export function uniqueMeses(rows: readonly { fecha: string }[]): string[] {

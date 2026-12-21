@@ -2,9 +2,13 @@ import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { useEmae } from '@/hooks/economia'
+import {
+  EMAE_FOOTNOTE,
+  emaeDesestacionalizadaPoints,
+} from '@/features/economia/lib/actividad-emae'
+import { useActividadEmae } from '@/hooks/economia'
 import { CAPTURE_EXCLUDE_ATTR } from '@/lib/panel-capture'
-import { ECONOMIA_SOURCES } from '@/services/economia'
+import { ACTIVIDAD_EMAE_SOURCES } from '@/services/actividad-emae'
 
 export function EmaeChartPanel({
   showDetailLink = true,
@@ -13,15 +17,12 @@ export function EmaeChartPanel({
   showDetailLink?: boolean
   height?: number
 }) {
-  const emae = useEmae()
-  const lastEmae = (() => {
-    const pts = emae.data ?? []
-    for (let i = pts.length - 1; i >= 0; i--) {
-      const p = pts[i]
-      if (p?.value != null) return p
-    }
-    return null
-  })()
+  const emae = useActividadEmae()
+  const points = useMemo(
+    () => emaeDesestacionalizadaPoints(emae.data ?? []),
+    [emae.data],
+  )
+  const lastEmae = points[points.length - 1] ?? null
 
   const emaeSeries = useMemo(
     () => [
@@ -29,12 +30,10 @@ export function EmaeChartPanel({
         id: 'emae',
         name: 'EMAE desest.',
         type: 'line' as const,
-        data: (emae.data ?? [])
-          .filter((p) => p.value != null)
-          .map((p) => ({ date: p.date, value: p.value as number })),
+        data: points,
       },
     ],
-    [emae.data],
+    [points],
   )
 
   return (
@@ -44,8 +43,8 @@ export function EmaeChartPanel({
       loading={emae.isLoading}
       error={emae.isError ? 'No se pudo cargar EMAE' : null}
       empty={!emae.isLoading && !emae.isError && emaeSeries[0]!.data.length === 0}
-      sourceName={ECONOMIA_SOURCES.emae.agency}
-      sourceUrl={ECONOMIA_SOURCES.emae.url}
+      sourceName={ACTIVIDAD_EMAE_SOURCES.serie.name}
+      sourceUrl={ACTIVIDAD_EMAE_SOURCES.serie.url}
       updatedAt={lastEmae?.date}
       actions={
         showDetailLink ? (
@@ -60,6 +59,7 @@ export function EmaeChartPanel({
       }
     >
       <TimeSeriesChart series={emaeSeries} height={height} showLegend={false} />
+      <p className="text-muted-foreground mt-2 font-mono text-[10px]">{EMAE_FOOTNOTE}</p>
     </DashboardPanel>
   )
 }

@@ -19,6 +19,10 @@ import type {
   OgTileSpec,
 } from '@/features/og/types'
 import { getDataset, listDatasets, type DatasetRow } from '@/features/datasets/catalog'
+import {
+  emaeDesestacionalizadaPoints,
+  emaeOriginalPoints,
+} from '@/features/economia/lib/actividad-emae'
 import { lastChange } from '@/features/overview/lib/overview-stats'
 import { kpiFromBundle } from '@/features/sociedad/lib/display'
 import { toDolarSpreadRows } from '@/features/economia/lib/dolar-spread'
@@ -48,8 +52,6 @@ import {
   fetchBonosCer,
   fetchDolarCasa,
   fetchDolaresActual,
-  fetchEmae,
-  fetchEmaeOriginal,
   fetchInflacionInteranual,
   fetchInflacionMensual,
   fetchLetras,
@@ -66,6 +68,7 @@ import {
   quoteMovers,
   toLetraRows,
 } from '@/services/economia'
+import { fetchActividadEmae } from '@/services/actividad-emae'
 import {
   composeBloquesFromMembers,
   composeBloquesFromSenado,
@@ -391,10 +394,11 @@ async function resolveEmae(
   kind: 'kpi' | 'sparkline',
   n: number,
 ): Promise<OgTile | null> {
+  const rows = await memoFetch('actividad-emae', () => fetchActividadEmae())
+  if (!rows?.length) return null
+
   if (which === 'yoy') {
-    const original = await memoFetch('emae-original', () => fetchEmaeOriginal())
-    if (!original) return null
-    const yoy = emaeYoySeries(original)
+    const yoy = emaeYoySeries(emaeOriginalPoints(rows))
     if (!yoy.length) return null
     const last = yoy[yoy.length - 1]!
     const ch = seriesChange(
@@ -409,7 +413,7 @@ async function resolveEmae(
         unit: '%',
         changeText: ch.text,
         changeTone: ch.tone,
-        source: 'datos.gob.ar',
+        source: 'ArgentinaDatos',
       }
     }
     const points = sliceSpark(
@@ -426,16 +430,11 @@ async function resolveEmae(
       changeTone: ch.tone,
       points,
       stroke: '#0ea5e9',
-      source: 'datos.gob.ar',
+      source: 'ArgentinaDatos',
     }
   }
 
-  const series = await memoFetch('emae', () => fetchEmae())
-  if (!series) return null
-  const pts = series.filter(
-    (p): p is { date: string; value: number } =>
-      p.value != null && Number.isFinite(p.value),
-  )
+  const pts = emaeDesestacionalizadaPoints(rows)
   if (!pts.length) return null
   const last = pts[pts.length - 1]!
   const ch = seriesChange(
@@ -449,7 +448,7 @@ async function resolveEmae(
       valueText: formatNumber(last.value),
       changeText: ch.text,
       changeTone: ch.tone,
-      source: 'datos.gob.ar',
+      source: 'ArgentinaDatos',
     }
   }
   const points = sliceSpark(pts, n)
@@ -462,7 +461,7 @@ async function resolveEmae(
     changeTone: ch.tone,
     points,
     stroke: '#0ea5e9',
-    source: 'datos.gob.ar',
+    source: 'ArgentinaDatos',
   }
 }
 

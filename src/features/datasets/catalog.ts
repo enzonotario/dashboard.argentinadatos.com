@@ -33,7 +33,6 @@ import {
   fetchDolarCasa,
   fetchDolares,
   fetchDolaresActual,
-  fetchEmae,
   fetchInflacionInteranual,
   fetchInflacionMensual,
   fetchLetras,
@@ -101,6 +100,11 @@ import {
   fetchPresupuestoProvinciasIndex,
   fetchPresupuestoProyecto,
 } from '@/services/presupuesto'
+import {
+  ACTIVIDAD_EMAE_ENDPOINTS,
+  fetchActividadEmae,
+} from '@/services/actividad-emae'
+import { emaeDesestacionalizadaPoints } from '@/features/economia/lib/actividad-emae'
 import { API_BASE_URL, GEOREF_API_URL, SERIES_API_URL, seriesGet } from '@/services/api'
 import type { DolarCasa } from '@/types/economia'
 import type { SeriesBundle } from '@/types/sociedad'
@@ -435,15 +439,19 @@ export const DATASETS: DatasetDefinition[] = [
     name: 'EMAE',
     category: 'Economía',
     description: 'Estimador Mensual de Actividad Económica (desestacionalizado)',
-    agency: 'datos.gob.ar',
-    originalSource: 'INDEC EMAE (Series API)',
-    endpointUrl: ECONOMIA_ENDPOINTS.emae,
+    agency: 'ArgentinaDatos',
+    originalSource: 'INDEC EMAE',
+    endpointUrl: ACTIVIDAD_EMAE_ENDPOINTS.serie,
     frequency: 'Mensual',
     unit: 'Índice 2004=100',
     coverage: 'Serie nacional',
-    docsUrl: DOCS.seriesApi,
+    docsUrl: `${DOCS.argentinaDatos}operations/get-actividad-emae`,
     chartable: true,
-    fetcher: async () => fromSeriePoints(await fetchEmae()),
+    fetcher: async () =>
+      emaeDesestacionalizadaPoints(await fetchActividadEmae()).map((p) => ({
+        fecha: p.date,
+        valor: p.value,
+      })),
   },
 
   // ── Mercados ──────────────────────────────────────────────────────────

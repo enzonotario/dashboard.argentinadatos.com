@@ -11,7 +11,6 @@ export {
   useRiesgoPaisUltimo,
 } from '@/hooks/economia/use-riesgo-pais'
 export { useReservas } from '@/hooks/economia/use-reservas'
-export { useEmae, useEmaeOriginal } from '@/hooks/economia/use-emae'
 export { useBonosCer } from '@/hooks/economia/use-bonos-cer'
 export {
   useArgBonds,

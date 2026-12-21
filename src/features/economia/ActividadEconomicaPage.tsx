@@ -6,11 +6,18 @@ import { ChangeCell } from '@/components/tables/DashboardTable'
 import { HistorialTable } from '@/components/tables/HistorialTable'
 import { DetailPageShell } from '@/features/economia/components/DetailPageShell'
 import { EmaeSectorSection } from '@/features/economia/components/EmaeSectorSection'
+import {
+  EMAE_FOOTNOTE,
+  EMAE_SOURCE_META,
+  emaeDesestacionalizadaPoints,
+  emaeOriginalPoints,
+} from '@/features/economia/lib/actividad-emae'
 import { filterByRange } from '@/features/economia/lib/range'
 import { computeSeriesStats, toDatedValues } from '@/features/economia/lib/stats'
-import { useEmae, useEmaeOriginal } from '@/hooks/economia'
+import { useActividadEmae } from '@/hooks/economia'
 import { formatDate, formatNumber } from '@/lib/format'
-import { emaeYoySeries, ECONOMIA_SOURCES } from '@/services/economia'
+import { ACTIVIDAD_EMAE_SOURCES } from '@/services/actividad-emae'
+import { emaeYoySeries } from '@/services/economia'
 import type { ChartRange } from '@/types/economia'
 
 interface EmaeRow {
@@ -21,18 +28,12 @@ interface EmaeRow {
 
 export function ActividadEconomicaPage() {
   const [range, setRange] = useState<ChartRange>('5A')
-  const emae = useEmae()
-  const emaeOriginal = useEmaeOriginal()
+  const emae = useActividadEmae()
+  const rows = emae.data
 
-  const points = useMemo(
-    () =>
-      (emae.data ?? [])
-        .filter((p): p is { date: string; value: number } => p.value != null)
-        .map((p) => ({ date: p.date, value: p.value })),
-    [emae.data],
-  )
-
-  const yoy = useMemo(() => emaeYoySeries(emaeOriginal.data ?? []), [emaeOriginal.data])
+  const points = useMemo(() => emaeDesestacionalizadaPoints(rows ?? []), [rows])
+  const original = useMemo(() => emaeOriginalPoints(rows ?? []), [rows])
+  const yoy = useMemo(() => emaeYoySeries(original), [original])
   const yoyByDate = useMemo(() => new Map(yoy.map((p) => [p.date, p.value])), [yoy])
 
   const filtered = useMemo(() => filterByRange(points, range), [points, range])
@@ -102,8 +103,6 @@ export function ActividadEconomicaPage() {
 
   const last = points[points.length - 1]
   const lastYoy = yoy[yoy.length - 1]
-  const loading = emae.isLoading || emaeOriginal.isLoading
-  const error = emae.isError || emaeOriginal.isError
 
   return (
     <DetailPageShell
@@ -113,7 +112,8 @@ export function ActividadEconomicaPage() {
       onRangeChange={setRange}
       stats={stats}
       meta={{
-        ...ECONOMIA_SOURCES.emae,
+        ...EMAE_SOURCE_META,
+        url: ACTIVIDAD_EMAE_SOURCES.serie.url,
         lastDataDate: last?.date ?? lastYoy?.date ?? null,
       }}
       csvFilename="emae.csv"
@@ -122,9 +122,9 @@ export function ActividadEconomicaPage() {
         indice_desest: r.value,
         yoy_original_pct: r.yoy,
       }))}
-      chartLoading={loading}
-      chartError={error ? 'No se pudo cargar EMAE' : null}
-      chartEmpty={!loading && !error && filtered.length === 0}
+      chartLoading={emae.isLoading}
+      chartError={emae.isError ? 'No se pudo cargar EMAE' : null}
+      chartEmpty={!emae.isLoading && !emae.isError && filtered.length === 0}
       chart={
         <div className="space-y-3">
           <TimeSeriesChart series={levelSeries} height={260} showLegend={false} />
@@ -145,18 +145,17 @@ export function ActividadEconomicaPage() {
           <DashboardPanel
             title="EMAE YoY"
             description="Variación interanual sobre serie original (no desestacionalizada)"
-            loading={emaeOriginal.isLoading}
-            error={emaeOriginal.isError ? 'No se pudo cargar EMAE original' : null}
-            empty={
-              !emaeOriginal.isLoading && !emaeOriginal.isError && yoyFiltered.length === 0
-            }
-            sourceName={ECONOMIA_SOURCES.emaeOriginal.agency}
-            sourceUrl={ECONOMIA_SOURCES.emaeOriginal.url}
+            loading={emae.isLoading}
+            error={emae.isError ? 'No se pudo cargar EMAE original' : null}
+            empty={!emae.isLoading && !emae.isError && yoyFiltered.length === 0}
+            sourceName={ACTIVIDAD_EMAE_SOURCES.serie.name}
+            sourceUrl={ACTIVIDAD_EMAE_SOURCES.serie.url}
             updatedAt={lastYoy?.date}
           >
             <TimeSeriesChart series={yoySeries} height={220} showLegend={false} />
           </DashboardPanel>
           <EmaeSectorSection />
+          <p className="text-muted-foreground font-mono text-[10px]">{EMAE_FOOTNOTE}</p>
         </>
       }
     />

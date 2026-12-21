@@ -3,7 +3,6 @@ import {
   BCRA_API_URL,
   apiGet,
   fetchJson,
-  seriesGet,
 } from '@/services/api'
 import {
   BonosCerResponseSchema,
@@ -177,11 +176,6 @@ export const BONOS_USD_PAIRS: ReadonlyArray<{
   { year: 2041, al: 'AL41', gd: 'GD41' },
 ]
 
-/** EMAE desestacionalizado (índice base 2004) — level charts. */
-export const EMAE_SERIES_ID = '143.3_NO_PR_2004_A_31'
-/** EMAE serie original / no desestacionalizada (índice base 2004) — YoY. */
-export const EMAE_ORIGINAL_SERIES_ID = '143.3_NO_PR_2004_A_21'
-
 export const ECONOMIA_ENDPOINTS = {
   inflacion: `${API_BASE_URL}/finanzas/indices/inflacion`,
   inflacionInteranual: `${API_BASE_URL}/finanzas/indices/inflacionInteranual`,
@@ -193,8 +187,6 @@ export const ECONOMIA_ENDPOINTS = {
   reservas: `${BCRA_API_URL}/Monetarias/${RESERVAS_VARIABLE_ID}`,
   bcraMonetarias: `${BCRA_API_URL}/Monetarias`,
   bcraMonetaria: (id: number) => `${BCRA_API_URL}/Monetarias/${id}`,
-  emae: `https://apis.datos.gob.ar/series/api/series/?ids=${EMAE_SERIES_ID}`,
-  emaeOriginal: `https://apis.datos.gob.ar/series/api/series/?ids=${EMAE_ORIGINAL_SERIES_ID}`,
   bonosCer: `${API_BASE_URL}/finanzas/bonos-cer`,
   letras: `${API_BASE_URL}/finanzas/letras`,
   data912Bonds: `${DATA912_URL}/live/arg_bonds`,
@@ -247,18 +239,6 @@ export const ECONOMIA_SOURCES = {
     url: ECONOMIA_ENDPOINTS.reservas,
     frequency: 'Diaria',
     unit: 'M USD',
-  },
-  emae: {
-    agency: 'datos.gob.ar',
-    url: ECONOMIA_ENDPOINTS.emae,
-    frequency: 'Mensual',
-    unit: 'Índice 2004=100',
-  },
-  emaeOriginal: {
-    agency: 'datos.gob.ar',
-    url: ECONOMIA_ENDPOINTS.emaeOriginal,
-    frequency: 'Mensual',
-    unit: 'Índice 2004=100 (serie original)',
   },
   bonosCer: {
     agency: 'ArgentinaDatos',
@@ -503,17 +483,6 @@ export async function fetchBcraMonetariaRecent(
   desde.setFullYear(desde.getFullYear() - years)
   const fmt = (d: Date) => d.toISOString().slice(0, 10)
   return fetchBcraMonetaria(idVariable, { desde: fmt(desde), hasta: fmt(hasta) })
-}
-
-export async function fetchEmae(): Promise<SerieGobArPoint[]> {
-  const { series } = await seriesGet([EMAE_SERIES_ID], { sort: 'asc' })
-  return (series[0] ?? []).map((p) => ({ date: p.date, value: p.value }))
-}
-
-/** EMAE serie original (no desestacionalizada) — use for YoY. */
-export async function fetchEmaeOriginal(): Promise<SerieGobArPoint[]> {
-  const { series } = await seriesGet([EMAE_ORIGINAL_SERIES_ID], { sort: 'asc' })
-  return (series[0] ?? []).map((p) => ({ date: p.date, value: p.value }))
 }
 
 /** Live `fechaActualizacion` from the newest spliced DolarApi point, if any. */
