@@ -31,8 +31,11 @@ export function computeSeriesStats(points: DatedValue[], now = new Date()): Seri
   const min = Math.min(...values)
   const max = Math.max(...values)
 
-  const ref1M = findNear(points, subMonths(now, 1))
-  const ref1A = findNear(points, subYears(now, 1))
+  // Anchor deltas on the latest observation so lagged series (monthly, quarterly)
+  // compare against the previous period instead of against today.
+  const anchor = parsePointDate(last.date) ?? now
+  const ref1M = findNear(points, subMonths(anchor, 1))
+  const ref1A = findNear(points, subYears(anchor, 1))
 
   return {
     last: last.value,
