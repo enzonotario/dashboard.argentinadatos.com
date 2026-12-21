@@ -2,6 +2,7 @@ export const ECONOMIA_NAV = [
   { to: '/economia', label: 'Dashboard', exact: true },
   { to: '/economia/inflacion', label: 'Inflación' },
   { to: '/economia/ipc', label: 'IPC detallado' },
+  { to: '/economia/precios-mayoristas', label: 'Precios mayoristas' },
   { to: '/economia/alimentos', label: 'Inflación de alimentos' },
   { to: '/economia/salario-real', label: 'Salario real' },
   { to: '/economia/canastas', label: 'Canastas básicas' },

@@ -55,6 +55,14 @@ export function createEconomiaRoutes(parent: AnyRoute) {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/economia/precios-mayoristas',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/PreciosMayoristasPage'),
+        'PreciosMayoristasPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/economia/alimentos',
       validateSearch: validateMapSearch(
         alimentosSearchSchema,

@@ -62,6 +62,14 @@ export {
   useMcp,
 } from '@/hooks/economia/use-finanzas'
 export { useIpcMeta, useIpcSeries } from '@/hooks/economia/use-ipc'
+export {
+  useSipm,
+  useSipmMeta,
+  useSipmAperturasRecientes,
+  useSipmAperturas,
+  useIcc,
+  useIccMeta,
+} from '@/hooks/economia/use-precios-mayoristas'
 export { useSalarios } from '@/hooks/economia/use-salarios'
 export {
   useComercioExteriorCatalogo,

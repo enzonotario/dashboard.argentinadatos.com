@@ -54,6 +54,16 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/datos': ['dataset', 'catalogo'],
   '/economia/inflacion': ['ipc', 'precios'],
   '/economia/ipc': ['ipc', 'indec', 'nucleo', 'regulados', 'divisiones', 'coicop'],
+  '/economia/precios-mayoristas': [
+    'sipm',
+    'ipim',
+    'ipib',
+    'ipp',
+    'icc',
+    'mayoristas',
+    'construccion',
+    'indec',
+  ],
   '/economia/alimentos': [
     'alimentos',
     'ipc',
@@ -766,6 +776,49 @@ function registerBlocks(): SearchEntry[] {
       title: 'Evolución por sector',
       panelKey: 'emae-evolucion-sector',
       keywords: ['emae', 'sector', 'indice'],
+    },
+  ])
+  add('card', '/economia/precios-mayoristas', 'Precios mayoristas', [
+    { title: 'IPIM mensual', panelKey: 'sipm-kpi-ipim-mm' },
+    { title: 'IPIM interanual', panelKey: 'sipm-kpi-ipim-yoy' },
+    { title: 'ICC mensual', panelKey: 'sipm-kpi-icc-mm' },
+    { title: 'ICC interanual', panelKey: 'sipm-kpi-icc-yoy' },
+    {
+      title: 'ICC mano de obra vs materiales',
+      panelKey: 'sipm-kpi-icc-mo-mat',
+    },
+    { title: 'IPC del mismo mes', panelKey: 'sipm-kpi-ipc-mm' },
+  ])
+  add('panel', '/economia/precios-mayoristas', 'Precios mayoristas', [
+    {
+      title: 'Mayoristas vs. consumidor',
+      panelKey: 'sipm-mayoristas-vs-ipc',
+      keywords: ['ipim', 'ipp', 'ipc', 'interanual'],
+    },
+    {
+      title: 'Precios mayoristas por rubro',
+      panelKey: 'sipm-rubro',
+      keywords: ['sipm', 'division', 'ipim'],
+    },
+    {
+      title: 'Mapa de calor mayorista',
+      panelKey: 'sipm-heatmap',
+      keywords: ['heatmap', 'sipm', 'division'],
+    },
+    {
+      title: 'Costo de la construcción',
+      panelKey: 'sipm-icc-costo',
+      keywords: ['icc', 'materiales', 'mano de obra'],
+    },
+    {
+      title: 'Construcción por capítulo',
+      panelKey: 'sipm-icc-capitulo',
+      keywords: ['icc', 'capitulo', 'item'],
+    },
+    {
+      title: 'Evolución por rubro',
+      panelKey: 'sipm-evolucion-rubro',
+      keywords: ['sipm', 'division', 'interanual'],
     },
   ])
   add('card', '/economia/industria-mineria', 'Industria y minería', [

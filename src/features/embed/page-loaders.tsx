@@ -42,6 +42,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/precios-mayoristas',
+    load: () =>
+      import('@/features/economia/PreciosMayoristasPage').then((m) => ({
+        default: m.PreciosMayoristasPage,
+      })),
+  },
+  {
     path: '/economia/alimentos',
     load: () =>
       import('@/features/economia/AlimentosPage').then((m) => ({

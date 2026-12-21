@@ -17,6 +17,11 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/economia': { kind: 'tiles', tiles: OVERVIEW_TILES },
   '/economia/inflacion': { kind: 'multiSeries', selector: 'inflacion-dual', points: 36 },
   '/economia/ipc': { kind: 'series', selector: 'ipc-vm', points: 36 },
+  '/economia/precios-mayoristas': {
+    kind: 'series',
+    selector: 'sipm-ipim-yoy',
+    points: 36,
+  },
   '/economia/alimentos': { kind: 'series', selector: 'alimentos-vm', points: 36 },
   '/economia/salario-real': { kind: 'series', selector: 'salario-real', points: 36 },
   '/economia/canastas': { kind: 'series', selector: 'canastas-cbt', points: 36 },
