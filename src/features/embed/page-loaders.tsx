@@ -161,6 +161,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/industria-mineria',
+    load: () =>
+      import('@/features/economia/IndustriaMineriaPage').then((m) => ({
+        default: m.IndustriaMineriaPage,
+      })),
+  },
+  {
     path: '/economia/bonos',
     load: () =>
       import('@/features/economia/BonosPage').then((m) => ({

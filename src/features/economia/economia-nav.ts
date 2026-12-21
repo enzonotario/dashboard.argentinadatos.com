@@ -19,6 +19,7 @@ export const ECONOMIA_NAV = [
   { to: '/economia/riesgo-pais', label: 'Riesgo país' },
   { to: '/economia/reservas', label: 'Reservas' },
   { to: '/economia/actividad-economica', label: 'Actividad' },
+  { to: '/economia/industria-mineria', label: 'Industria y minería' },
   { to: '/economia/bonos', label: 'Bonos CER' },
   { to: '/economia/bonos-usd', label: 'Bonos USD' },
   { to: '/economia/ons', label: 'ONs' },

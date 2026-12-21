@@ -89,6 +89,13 @@ export {
   useActividadEmaeMeta,
 } from '@/hooks/economia/use-actividad-emae'
 export {
+  useActividadIpiManufacturero,
+  useActividadIpiManufactureroDivisiones,
+  useActividadIpiMinero,
+  useActividadIpiMineroDesglose,
+  useActividadIpiMeta,
+} from '@/hooks/economia/use-actividad-ipi'
+export {
   useCanastas,
   useCanastasMeta,
   useCanastasHogares,

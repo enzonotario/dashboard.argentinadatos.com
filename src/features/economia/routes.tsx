@@ -227,6 +227,14 @@ export function createEconomiaRoutes(parent: AnyRoute) {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/economia/industria-mineria',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/IndustriaMineriaPage'),
+        'IndustriaMineriaPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/economia/bonos',
       component: lazyRouteComponent(
         () => import('@/features/economia/BonosPage'),

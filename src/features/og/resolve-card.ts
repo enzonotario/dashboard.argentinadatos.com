@@ -88,6 +88,7 @@ import { fetchSalarios } from '@/services/salarios'
 import { fetchComercioExteriorPaisesAnual } from '@/services/comercio-exterior'
 import { fetchComercioExteriorProvinciasAnual } from '@/services/comercio-exterior-provincias'
 import { fetchActividadProvinciasVab } from '@/services/actividad-provincias'
+import { fetchActividadIpiManufacturero } from '@/services/actividad-ipi'
 import { fetchCanastas } from '@/services/canastas'
 import { fetchConsumoVentas } from '@/services/consumo'
 import { constantIndexSeries, formatSignedPct, ventasYoY } from '@/features/economia/lib/consumo'
@@ -268,6 +269,7 @@ const SERIES_METRIC: Record<
     | 'comercio-exterior-exportaciones'
     | 'exportaciones-provincias'
     | 'pbg-provincias'
+    | 'ipi-manufacturero-yoy'
   >,
   OgMetricId
 > = {
@@ -310,6 +312,9 @@ async function resolveSeriesSelector(
   }
   if (selector === 'pbg-provincias') {
     return resolvePbgProvincias(points)
+  }
+  if (selector === 'ipi-manufacturero-yoy') {
+    return resolveIpiManufactureroYoy(points)
   }
 
   const metric = SERIES_METRIC[selector]
@@ -593,6 +598,37 @@ async function resolveConsumoReales(n: number): Promise<OgCard | null> {
     stroke: '#2563eb',
     periodLabel: periodLabel(points),
     ...minMaxText(points, (v) => formatNumber(v)),
+  }
+}
+
+async function resolveIpiManufactureroYoy(n: number): Promise<OgCard | null> {
+  const rows = await memoFetch(
+    'actividad-ipi-manufacturero',
+    () => fetchActividadIpiManufacturero(),
+    45_000,
+  )
+  if (!rows?.length) return null
+  const withYoy = rows.filter((row) => row.variacionInteranual != null)
+  const points = withYoy.slice(-n).map((row) => ({
+    date: row.fecha.length === 7 ? `${row.fecha}-01` : row.fecha,
+    value: row.variacionInteranual as number,
+  }))
+  if (points.length < 2) return null
+  const last = withYoy[withYoy.length - 1]!
+  const yoy = last.variacionInteranual
+  return {
+    kind: 'series',
+    kpi: {
+      label: `IPI manufacturero · ${last.fecha}`,
+      valueText: yoy == null ? '—' : formatSignedPct(yoy),
+      changeText: yoy == null ? undefined : formatSignedPct(yoy),
+      changeTone: yoy == null ? 'flat' : yoy > 0 ? 'up' : yoy < 0 ? 'down' : 'flat',
+      caption: 'Variación interanual',
+    },
+    points,
+    stroke: '#0f766e',
+    periodLabel: periodLabel(points),
+    ...minMaxText(points, (v) => formatSignedPct(v)),
   }
 }
 

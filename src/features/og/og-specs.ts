@@ -50,6 +50,11 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/economia/riesgo-pais': { kind: 'series', selector: 'riesgo-pais', points: 90 },
   '/economia/reservas': { kind: 'series', selector: 'reservas', points: 90 },
   '/economia/actividad-economica': { kind: 'series', selector: 'emae-yoy', points: 36 },
+  '/economia/industria-mineria': {
+    kind: 'series',
+    selector: 'ipi-manufacturero-yoy',
+    points: 36,
+  },
   '/economia/bonos': { kind: 'ranking', selector: 'bonos-cer-tir', top: 5 },
   '/economia/bonos-usd': { kind: 'ranking', selector: 'bonos-usd', top: 5 },
   '/economia/ons': { kind: 'ranking', selector: 'ons-movers', top: 5 },

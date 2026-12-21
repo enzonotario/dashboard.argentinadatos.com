@@ -121,6 +121,16 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/economia/riesgo-pais': ['embi', 'rp'],
   '/economia/reservas': ['bcra'],
   '/economia/actividad-economica': ['emae', 'sector', 'sectores', 'industria'],
+  '/economia/industria-mineria': [
+    'ipi',
+    'industria',
+    'mineria',
+    'manufacturero',
+    'minero',
+    'indec',
+    'litio',
+    'petroleo',
+  ],
   '/economia/bonos': ['cer'],
   '/economia/bonos-usd': ['al30', 'gd30', 'mep'],
   '/economia/ons': ['obligaciones negociables'],
@@ -756,6 +766,41 @@ function registerBlocks(): SearchEntry[] {
       title: 'Evolución por sector',
       panelKey: 'emae-evolucion-sector',
       keywords: ['emae', 'sector', 'indice'],
+    },
+  ])
+  add('card', '/economia/industria-mineria', 'Industria y minería', [
+    { title: 'IPI manufacturero interanual', panelKey: 'ipi-kpi-man-yoy' },
+    { title: 'IPI manufacturero mensual', panelKey: 'ipi-kpi-man-mm' },
+    { title: 'IPI minero interanual', panelKey: 'ipi-kpi-min-yoy' },
+    { title: 'IPI minero mensual', panelKey: 'ipi-kpi-min-mm' },
+    { title: 'Mayor suba industrial', panelKey: 'ipi-kpi-mayor-suba' },
+    { title: 'Mayor caída industrial', panelKey: 'ipi-kpi-mayor-caida' },
+  ])
+  add('panel', '/economia/industria-mineria', 'Industria y minería', [
+    {
+      title: 'Producción industrial y minera',
+      panelKey: 'ipi-produccion',
+      keywords: ['ipi', 'manufacturero', 'minero'],
+    },
+    {
+      title: 'Industria por división',
+      panelKey: 'ipi-industria-division',
+      keywords: ['ipi', 'division'],
+    },
+    {
+      title: 'Mapa de calor industrial',
+      panelKey: 'ipi-heatmap-industrial',
+      keywords: ['heatmap', 'ipi', 'division'],
+    },
+    {
+      title: 'Minería por producto',
+      panelKey: 'ipi-mineria-producto',
+      keywords: ['mineria', 'litio', 'petroleo'],
+    },
+    {
+      title: 'Evolución por división',
+      panelKey: 'ipi-evolucion-division',
+      keywords: ['ipi', 'division', 'indice'],
     },
   ])
   add('card', '/economia/actividad-economica', 'Actividad', [

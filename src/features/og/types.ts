@@ -147,6 +147,7 @@ export type OgSeriesSelector =
   | 'comercio-exterior-exportaciones'
   | 'exportaciones-provincias'
   | 'pbg-provincias'
+  | 'ipi-manufacturero-yoy'
   | 'dataset'
 
 export type OgRankingSelector =

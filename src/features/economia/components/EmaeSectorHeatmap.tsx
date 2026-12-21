@@ -10,6 +10,8 @@ interface EmaeSectorHeatmapProps {
   cells: EmaeHeatmapCell[]
   meses: string[]
   sectores: { id: string; label: string; nombre: string }[]
+  /** First-column header. Defaults to the EMAE sector label. */
+  rowHeader?: string
 }
 
 function cellColor(value: number | null, maxAbs: number): string {
@@ -21,7 +23,12 @@ function cellColor(value: number | null, maxAbs: number): string {
   return `color-mix(in oklab, var(--negative) ${Math.round(18 + t * 72)}%, var(--panel))`
 }
 
-export function EmaeSectorHeatmap({ cells, meses, sectores }: EmaeSectorHeatmapProps) {
+export function EmaeSectorHeatmap({
+  cells,
+  meses,
+  sectores,
+  rowHeader = 'Sector',
+}: EmaeSectorHeatmapProps) {
   const byKey = new Map(cells.map((cell) => [`${cell.sectorId}|${cell.fecha}`, cell]))
   const maxAbs = cells.reduce((max, cell) => {
     if (cell.value == null || !Number.isFinite(cell.value)) return max
@@ -34,7 +41,7 @@ export function EmaeSectorHeatmap({ cells, meses, sectores }: EmaeSectorHeatmapP
         <thead>
           <tr>
             <th className="text-muted-foreground bg-panel sticky left-0 z-10 px-1.5 py-1 font-mono text-[10px] font-normal uppercase">
-              Sector
+              {rowHeader}
             </th>
             {meses.map((fecha) => (
               <th
