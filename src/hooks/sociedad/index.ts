@@ -5,3 +5,8 @@ export { usePobreza, useLineaPobreza, useLineaIndigencia } from '@/hooks/socieda
 export { usePoblacion } from '@/hooks/sociedad/usePoblacion'
 export { useSalarios, useRipte, useSalarioReal } from '@/hooks/sociedad/useSalarios'
 export { useFeriados, useFeriadosBancarios } from '@/hooks/sociedad/useFeriados'
+export {
+  useEphIngresosMeta,
+  useEphIngresosDeciles,
+  useEphIngresosDesigualdad,
+} from '@/hooks/sociedad/useEphIngresos'

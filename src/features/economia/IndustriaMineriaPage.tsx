@@ -7,6 +7,7 @@ import { MapSelect } from '@/components/map-explorer/MapControls'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { EmaeSectorHeatmap } from '@/features/economia/components/EmaeSectorHeatmap'
+import { IsacSection } from '@/features/economia/components/IsacSection'
 import { MineriaDesgloseTable } from '@/features/economia/components/MineriaDesgloseTable'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
@@ -39,6 +40,7 @@ import {
   yoyOriginalSeries,
   type IpiRange,
 } from '@/features/economia/lib/actividad-ipi'
+import { ISAC_FOOTNOTE } from '@/features/economia/lib/actividad-isac'
 import {
   useActividadIpiManufacturero,
   useActividadIpiManufactureroDivisiones,
@@ -259,11 +261,14 @@ export function IndustriaMineriaPage() {
     <div className="min-w-0 space-y-3">
       <div className="flex flex-col-reverse gap-3">
         <div>
-          <h1 className="text-sm font-semibold tracking-tight">Industria y minería</h1>
+          <h1 className="text-sm font-semibold tracking-tight">
+            Industria, construcción y minería
+          </h1>
           <p className="text-muted-foreground text-xs">
-            Índices de producción industrial manufacturera y minera. El manufacturero usa
-            base {meta?.anioBase.manufacturero ?? 2004}=100 desde 2016; el minero usa base{' '}
-            {meta?.anioBase.minero ?? 2016}=100 desde 2017.
+            Índices de producción industrial manufacturera y minera, e indicador
+            de la construcción. El manufacturero usa base{' '}
+            {meta?.anioBase.manufacturero ?? 2004}=100 desde 2016; el minero usa
+            base {meta?.anioBase.minero ?? 2016}=100 desde 2017.
           </p>
         </div>
         <EconomiaSubNav />
@@ -521,6 +526,8 @@ export function IndustriaMineriaPage() {
         <TimeSeriesChart series={evolutionSeries} height={280} formatValue={formatIndex} />
       </DashboardPanel>
 
+      <IsacSection />
+
       <SourceMetaBlock
         meta={{
           agency: IPI_SOURCE_LABEL,
@@ -530,7 +537,9 @@ export function IndustriaMineriaPage() {
           lastDataDate: lastFecha,
         }}
       />
-      <p className="text-muted-foreground font-mono text-[10px]">{IPI_FOOTNOTE}</p>
+      <p className="text-muted-foreground font-mono text-[10px]">
+        {IPI_FOOTNOTE} {ISAC_FOOTNOTE}
+      </p>
     </div>
   )
 }

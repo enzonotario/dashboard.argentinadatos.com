@@ -140,6 +140,9 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'indec',
     'litio',
     'petroleo',
+    'isac',
+    'construccion',
+    'insumos',
   ],
   '/economia/turismo': [
     'turismo',
@@ -201,6 +204,15 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   ],
   '/sociedad/empleo': ['desempleo', 'desocupacion', 'trabajo'],
   '/sociedad/pobreza': ['indigencia'],
+  '/sociedad/distribucion-ingreso': [
+    'gini',
+    'deciles',
+    'desigualdad',
+    'ingresos',
+    'eph',
+    'brecha',
+    'indec',
+  ],
   '/sociedad/poblacion': ['habitantes'],
   '/sociedad/feriados': ['calendario', 'feriado', 'bancario'],
   '/territorio/provincias': ['mapa', 'poblacion'],
@@ -843,15 +855,17 @@ function registerBlocks(): SearchEntry[] {
       keywords: ['sipm', 'division', 'interanual'],
     },
   ])
-  add('card', '/economia/industria-mineria', 'Industria y minería', [
+  add('card', '/economia/industria-mineria', 'Industria, construcción y minería', [
     { title: 'IPI manufacturero interanual', panelKey: 'ipi-kpi-man-yoy' },
     { title: 'IPI manufacturero mensual', panelKey: 'ipi-kpi-man-mm' },
     { title: 'IPI minero interanual', panelKey: 'ipi-kpi-min-yoy' },
     { title: 'IPI minero mensual', panelKey: 'ipi-kpi-min-mm' },
     { title: 'Mayor suba industrial', panelKey: 'ipi-kpi-mayor-suba' },
     { title: 'Mayor caída industrial', panelKey: 'ipi-kpi-mayor-caida' },
+    { title: 'ISAC interanual', panelKey: 'isac-kpi-yoy' },
+    { title: 'ISAC mensual', panelKey: 'isac-kpi-mm' },
   ])
-  add('panel', '/economia/industria-mineria', 'Industria y minería', [
+  add('panel', '/economia/industria-mineria', 'Industria, construcción y minería', [
     {
       title: 'Producción industrial y minera',
       panelKey: 'ipi-produccion',
@@ -876,6 +890,21 @@ function registerBlocks(): SearchEntry[] {
       title: 'Evolución por división',
       panelKey: 'ipi-evolucion-division',
       keywords: ['ipi', 'division', 'indice'],
+    },
+    {
+      title: 'Nivel del ISAC',
+      panelKey: 'isac-nivel',
+      keywords: ['isac', 'construccion', 'indice'],
+    },
+    {
+      title: 'Insumos de la construcción',
+      panelKey: 'isac-insumos-yoy',
+      keywords: ['isac', 'insumos', 'cemento', 'hierro'],
+    },
+    {
+      title: 'Mapa de calor de insumos',
+      panelKey: 'isac-heatmap-insumos',
+      keywords: ['heatmap', 'isac', 'insumos'],
     },
   ])
   add('card', '/economia/turismo', 'Turismo', [
@@ -1203,6 +1232,29 @@ function registerBlocks(): SearchEntry[] {
   add('panel', '/sociedad/pobreza', 'Pobreza', [
     'Pobreza',
     'Líneas de pobreza e indigencia',
+  ])
+  add('card', '/sociedad/distribucion-ingreso', 'Distribución del ingreso', [
+    { title: 'Gini', panelKey: 'ingresos-kpi-gini' },
+    { title: 'Brecha decil 10/1', panelKey: 'ingresos-kpi-brecha' },
+    { title: 'Ingreso medio', panelKey: 'ingresos-kpi-medio' },
+    { title: 'Ingreso mediano', panelKey: 'ingresos-kpi-mediano' },
+  ])
+  add('panel', '/sociedad/distribucion-ingreso', 'Distribución del ingreso', [
+    {
+      title: 'Coeficiente de Gini',
+      panelKey: 'ingresos-gini',
+      keywords: ['gini', 'desigualdad', 'eph'],
+    },
+    {
+      title: 'Participación por decil',
+      panelKey: 'ingresos-participacion',
+      keywords: ['deciles', 'participacion', 'ingresos'],
+    },
+    {
+      title: 'Ingreso medio por decil',
+      panelKey: 'ingresos-medio-decil',
+      keywords: ['deciles', 'ingreso medio'],
+    },
   ])
   add('panel', '/sociedad/poblacion', 'Población', ['Población'])
   add('panel', '/sociedad/feriados', 'Feriados', [

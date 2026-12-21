@@ -109,6 +109,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   },
   '/sociedad/empleo': { kind: 'series', selector: 'desempleo', points: 36 },
   '/sociedad/pobreza': { kind: 'series', selector: 'pobreza', points: 36 },
+  '/sociedad/distribucion-ingreso': { kind: 'text' },
   '/sociedad/poblacion': { kind: 'series', selector: 'poblacion', points: 36 },
   '/sociedad/feriados': { kind: 'ranking', selector: 'feriados', top: 5 },
 

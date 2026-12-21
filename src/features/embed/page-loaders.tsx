@@ -315,6 +315,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/sociedad/distribucion-ingreso',
+    load: () =>
+      import('@/features/sociedad/DistribucionIngresoPage').then((m) => ({
+        default: m.DistribucionIngresoPage,
+      })),
+  },
+  {
     path: '/sociedad/poblacion',
     load: () =>
       import('@/features/sociedad/PoblacionPage').then((m) => ({

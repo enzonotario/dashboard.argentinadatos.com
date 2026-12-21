@@ -26,6 +26,14 @@ export function createSociedadRoutes(parent: AnyRoute) {
       'PobrezaPage',
     ),
   })
+  const distribucionIngreso = createRoute({
+    getParentRoute: () => parent,
+    path: '/sociedad/distribucion-ingreso',
+    component: lazyRouteComponent(
+      () => import('@/features/sociedad/DistribucionIngresoPage'),
+      'DistribucionIngresoPage',
+    ),
+  })
   const poblacion = createRoute({
     getParentRoute: () => parent,
     path: '/sociedad/poblacion',
@@ -42,5 +50,5 @@ export function createSociedadRoutes(parent: AnyRoute) {
       'FeriadosPage',
     ),
   })
-  return [index, empleo, pobreza, poblacion, feriados]
+  return [index, empleo, pobreza, distribucionIngreso, poblacion, feriados]
 }
