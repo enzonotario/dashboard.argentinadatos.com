@@ -26,9 +26,11 @@ export interface MapLabelPaint {
   color: string
   textBorderColor: string
   textBorderWidth: number
+  /** Solid pill behind the text: a thin halo blurs on 1x screens. */
+  backgroundColor: string
 }
 
-const MAP_LABEL_HALO_WIDTH = 2
+const MAP_LABEL_HALO_WIDTH = 0
 /** Dark fills below this relative luminance take near-white label text. */
 const MAP_LABEL_DARK_FILL_LUMINANCE = 0.4
 
@@ -37,7 +39,10 @@ export function mapLabelTextStyle(_isDark: boolean, compact: boolean) {
     fontSize: compact ? 9 : 10,
     lineHeight: compact ? 11 : 12,
     fontFamily: 'IBM Plex Sans, sans-serif',
+    fontWeight: 500 as const,
     textBorderWidth: MAP_LABEL_HALO_WIDTH,
+    padding: [1, 3] as [number, number],
+    borderRadius: 2,
   }
 }
 
@@ -79,16 +84,18 @@ export function relativeLuminance(color: string): number {
 function paintForDarkSurface(): MapLabelPaint {
   return {
     color: '#fff',
-    textBorderColor: 'rgba(0,0,0,.55)',
+    textBorderColor: 'transparent',
     textBorderWidth: MAP_LABEL_HALO_WIDTH,
+    backgroundColor: 'rgba(15,23,42,.72)',
   }
 }
 
 function paintForLightSurface(): MapLabelPaint {
   return {
     color: '#111',
-    textBorderColor: 'rgba(255,255,255,.7)',
+    textBorderColor: 'transparent',
     textBorderWidth: MAP_LABEL_HALO_WIDTH,
+    backgroundColor: 'rgba(255,255,255,.82)',
   }
 }
 
@@ -254,10 +261,15 @@ function ringCentroid(ring: unknown): { lon: number; lat: number; area: number }
 }
 
 /** Representative point: centroid of the largest outer ring. */
-export function featureCentroid(geometry: {
-  type?: string
-  coordinates?: unknown
-} | null | undefined): [number, number] | null {
+export function featureCentroid(
+  geometry:
+    | {
+        type?: string
+        coordinates?: unknown
+      }
+    | null
+    | undefined,
+): [number, number] | null {
   if (!geometry?.coordinates) return null
   const polygons: unknown[] =
     geometry.type === 'MultiPolygon' && Array.isArray(geometry.coordinates)
