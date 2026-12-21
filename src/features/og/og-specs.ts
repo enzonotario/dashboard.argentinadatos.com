@@ -60,6 +60,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
     selector: 'ipi-manufacturero-yoy',
     points: 36,
   },
+  '/economia/turismo': { kind: 'text' },
   '/economia/bonos': { kind: 'ranking', selector: 'bonos-cer-tir', top: 5 },
   '/economia/bonos-usd': { kind: 'ranking', selector: 'bonos-usd', top: 5 },
   '/economia/ons': { kind: 'ranking', selector: 'ons-movers', top: 5 },

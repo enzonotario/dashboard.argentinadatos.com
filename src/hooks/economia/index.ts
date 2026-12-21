@@ -104,6 +104,12 @@ export {
   useActividadIpiMeta,
 } from '@/hooks/economia/use-actividad-ipi'
 export {
+  useTurismoMeta,
+  useTurismoHoteleriaRegiones,
+  useTurismoHoteleriaDestinos,
+  useTurismoInternacional,
+} from '@/hooks/economia/use-turismo'
+export {
   useCanastas,
   useCanastasMeta,
   useCanastasHogares,

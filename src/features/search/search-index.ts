@@ -141,6 +141,18 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'litio',
     'petroleo',
   ],
+  '/economia/turismo': [
+    'turismo',
+    'hoteleria',
+    'hotel',
+    'eoh',
+    'eti',
+    'viajeros',
+    'indec',
+    'receptivo',
+    'emisivo',
+    'mapa',
+  ],
   '/economia/bonos': ['cer'],
   '/economia/bonos-usd': ['al30', 'gd30', 'mep'],
   '/economia/ons': ['obligaciones negociables'],
@@ -854,6 +866,39 @@ function registerBlocks(): SearchEntry[] {
       title: 'Evolución por división',
       panelKey: 'ipi-evolucion-division',
       keywords: ['ipi', 'division', 'indice'],
+    },
+  ])
+  add('card', '/economia/turismo', 'Turismo', [
+    { title: 'Viajeros hoteleros', panelKey: 'turismo-kpi-viajeros' },
+    { title: 'Ocupación de habitaciones', panelKey: 'turismo-kpi-ocupacion' },
+    { title: 'Turistas receptivos', panelKey: 'turismo-kpi-receptivo' },
+    { title: 'Turistas emisivos', panelKey: 'turismo-kpi-emisivo' },
+  ])
+  add('panel', '/economia/turismo', 'Turismo', [
+    {
+      title: 'Mapa por provincia',
+      panelKey: 'turismo-mapa-provincias',
+      keywords: ['turismo', 'provincia', 'viajeros', 'ocupacion'],
+    },
+    {
+      title: 'Principales destinos',
+      panelKey: 'turismo-ranking-destinos',
+      keywords: ['turismo', 'destino', 'ranking'],
+    },
+    {
+      title: 'Viajeros residentes y no residentes',
+      panelKey: 'turismo-serie-residentes',
+      keywords: ['turismo', 'residentes', 'serie'],
+    },
+    {
+      title: 'Receptivo, emisivo y saldo',
+      panelKey: 'turismo-serie-internacional',
+      keywords: ['turismo', 'internacional', 'saldo'],
+    },
+    {
+      title: 'Turistas por vía de acceso',
+      panelKey: 'turismo-pasos',
+      keywords: ['turismo', 'via', 'aerea', 'terrestre'],
     },
   ])
   add('card', '/economia/actividad-economica', 'Actividad', [

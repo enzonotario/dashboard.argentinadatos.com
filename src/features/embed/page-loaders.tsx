@@ -175,6 +175,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/turismo',
+    load: () =>
+      import('@/features/economia/TurismoPage').then((m) => ({
+        default: m.TurismoPage,
+      })),
+  },
+  {
     path: '/economia/bonos',
     load: () =>
       import('@/features/economia/BonosPage').then((m) => ({
