@@ -124,6 +124,15 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/economia/rem': ['expectativas', 'bcra', 'relevamiento'],
   '/economia/tipo-de-cambio': ['dolar', 'blue', 'mep', 'ccl'],
   '/economia/ahorro': ['plazo fijo', 'tasas', 'billetera', 'cuenta remunerada'],
+  '/economia/depositos-prestamos': [
+    'depositos',
+    'prestamos',
+    'bcra',
+    'plazos fijos',
+    'cajas de ahorro',
+    'credito',
+    'dolarizacion',
+  ],
   '/economia/creditos': ['prestamo', 'personal', 'cft'],
   '/economia/fci': ['fondo', 'cuotaparte', 'patrimonio'],
   '/economia/mercado': ['broker', 'comision', 'cobro', 'fal', 'mcp'],
@@ -665,6 +674,50 @@ function registerBlocks(): SearchEntry[] {
       title: 'Cotizaciones de otras monedas',
       panelKey: 'cotizaciones-otras-monedas',
       keywords: ['euro', 'real', 'peso uruguayo', 'peso chileno', 'eur', 'brl'],
+    },
+    {
+      title: 'Mayorista dentro de la banda',
+      panelKey: 'bandas-cambiarias',
+      keywords: ['banda', 'mayorista', 'bcra', 'flotacion'],
+    },
+  ])
+  add('card', '/economia/tipo-de-cambio', 'Tipo de cambio', [
+    { title: 'Mayorista', panelKey: 'bandas-kpi-mayorista' },
+    { title: 'Techo de la banda', panelKey: 'bandas-kpi-techo' },
+    { title: 'Distancia al techo', panelKey: 'bandas-kpi-distancia' },
+    { title: 'Posición en la banda', panelKey: 'bandas-kpi-posicion' },
+  ])
+  add('card', '/economia/depositos-prestamos', 'Depósitos y préstamos', [
+    { title: 'Depósitos privados · ARS', panelKey: 'dep-prest-kpi-depositos-pesos' },
+    { title: 'Depósitos privados · USD', panelKey: 'dep-prest-kpi-depositos-usd' },
+    { title: 'Préstamos privados · ARS', panelKey: 'dep-prest-kpi-prestamos-pesos' },
+    { title: 'Préstamos privados · USD', panelKey: 'dep-prest-kpi-prestamos-usd' },
+  ])
+  add('panel', '/economia/depositos-prestamos', 'Depósitos y préstamos', [
+    {
+      title: 'Depósitos en pesos por tipo',
+      panelKey: 'dep-prest-depositos-pesos',
+      keywords: ['cuentas corrientes', 'cajas de ahorro', 'plazo fijo'],
+    },
+    {
+      title: 'Depósitos en USD',
+      panelKey: 'dep-prest-depositos-usd',
+      keywords: ['dolarizacion', 'usd'],
+    },
+    {
+      title: 'Préstamos en pesos por línea',
+      panelKey: 'dep-prest-prestamos-pesos',
+      keywords: ['hipotecarios', 'personales', 'tarjetas'],
+    },
+    {
+      title: 'Préstamos privados en USD',
+      panelKey: 'dep-prest-prestamos-usd',
+      keywords: ['usd', 'prestamos'],
+    },
+    {
+      title: 'Préstamos / depósitos (pesos)',
+      panelKey: 'dep-prest-ratio',
+      keywords: ['ratio', 'credito'],
     },
   ])
   add('card', '/economia/ahorro', 'Ahorro y tasas', [

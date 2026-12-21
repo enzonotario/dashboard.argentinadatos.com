@@ -43,6 +43,13 @@ export interface TimeSeriesSeries {
   /** Stack this series with others that share the same stack id. */
   stack?: string
   /**
+   * Area fill opacity when `type` is `area`. Defaults to 0.72 when stacked,
+   * otherwise 0.12. Use 0 for an invisible stacked base (band technique).
+   */
+  areaOpacity?: number
+  /** Omit this series from the legend (still drawn / tooltip-eligible). */
+  hideInLegend?: boolean
+  /**
    * Color each bar by sign around zero (positive green / negative red),
    * matching `HorizontalBarChart` `diverging`. Only applies to `type: 'bar'`.
    */
@@ -475,15 +482,16 @@ function TimeSeriesChartView({
   const [photoSymbols, setPhotoSymbols] = useState<Record<string, string>>({})
   const seriesNames = useMemo(() => series.map((s) => s.name), [series])
   /** Omit a lone diverging bar from the legend — its swatch cannot show both signs. */
-  const legendSeriesNames = useMemo(
-    () =>
+  const legendSeriesNames = useMemo(() => {
+    if (
       series.length === 1 &&
       series[0]?.diverging &&
       (series[0]?.type ?? 'line') === 'bar'
-        ? []
-        : seriesNames,
-    [series, seriesNames],
-  )
+    ) {
+      return []
+    }
+    return series.filter((s) => !s.hideInLegend && s.name).map((s) => s.name)
+  }, [series])
   const seriesNameSet = useMemo(() => new Set(seriesNames), [seriesNames])
   const endImageEntries = useMemo(
     () => Object.entries(seriesEndImages ?? {}).filter(([, url]) => Boolean(url)),
@@ -938,7 +946,8 @@ function TimeSeriesChartView({
             type === 'area'
               ? {
                   color,
-                  opacity: s.stack ? 0.72 : 0.12,
+                  opacity:
+                    s.areaOpacity ?? (s.stack ? 0.72 : 0.12),
                 }
               : undefined,
           ...(s.stack ? { stack: s.stack } : {}),

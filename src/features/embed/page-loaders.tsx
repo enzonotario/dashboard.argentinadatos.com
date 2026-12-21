@@ -196,6 +196,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/depositos-prestamos',
+    load: () =>
+      import('@/features/economia/DepositosPrestamosPage').then((m) => ({
+        default: m.DepositosPrestamosPage,
+      })),
+  },
+  {
     path: '/economia/bonos',
     load: () =>
       import('@/features/economia/BonosPage').then((m) => ({

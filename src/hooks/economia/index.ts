@@ -126,6 +126,10 @@ export {
   useBalanceCambiarioConceptos,
 } from '@/hooks/economia/use-balance-cambiario'
 export {
+  useBcraSerie,
+  useBcraSeriesCatalog,
+} from '@/hooks/economia/use-bcra-series'
+export {
   useCanastas,
   useCanastasMeta,
   useCanastasHogares,

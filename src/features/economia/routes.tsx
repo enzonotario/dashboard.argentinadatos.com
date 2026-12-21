@@ -179,6 +179,14 @@ export function createEconomiaRoutes(parent: AnyRoute) {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/economia/depositos-prestamos',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/DepositosPrestamosPage'),
+        'DepositosPrestamosPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/economia/creditos',
       component: lazyRouteComponent(
         () => import('@/features/economia/CreditosPage'),

@@ -15,6 +15,7 @@ import {
   DolarProveedoresTablePanel,
   useDolarProveedoresState,
 } from '@/features/economia/components/DolarProveedoresPanel'
+import { BandasCambiariasPanel } from '@/features/economia/components/BandasCambiariasPanel'
 import { CotizacionesOtrasMonedasPanel } from '@/features/economia/components/CotizacionesOtrasMonedasPanel'
 import { filterByRange } from '@/features/economia/lib/range'
 import { computeSeriesStats, toDatedValues } from '@/features/economia/lib/stats'
@@ -300,6 +301,7 @@ export function TipoDeCambioPage() {
       }
       extra={
         <div className="space-y-3">
+          <BandasCambiariasPanel />
           <DashboardGrid>
             <DashboardRow>
               <DashboardCell span={12}>

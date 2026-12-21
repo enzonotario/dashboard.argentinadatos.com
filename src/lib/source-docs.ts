@@ -42,6 +42,8 @@ const ARGENTINA_DATOS_ROUTES: Array<{ match: RegExp; operationId: string }> = [
   { match: /^\/v1\/finanzas\/indices\/canastas\/hogares\/?$/, operationId: 'get-finanzas-indices-canastas-hogares' },
   { match: /^\/v1\/finanzas\/indices\/canastas\/?$/, operationId: 'get-finanzas-indices-canastas' },
   { match: /^\/v1\/finanzas\/indices\/canasta-crianza\/?$/, operationId: 'get-finanzas-indices-canasta-crianza' },
+  { match: /^\/v1\/finanzas\/bcra\/series\/[^/]+\/?$/, operationId: 'get-finanzas-bcra-series-slug' },
+  { match: /^\/v1\/finanzas\/bcra\/series\/?$/, operationId: 'get-finanzas-bcra-series' },
   { match: /^\/v1\/finanzas\/indices\/riesgo-pais\/actual\/?$/, operationId: 'get-finanzas-indices-riesgo-pais-actual' },
   { match: /^\/v1\/finanzas\/indices\/riesgo-pais\/ultimo\/?$/, operationId: 'get-finanzas-indices-riesgo-pais-ultimo' },
   { match: /^\/v1\/finanzas\/indices\/riesgo-pais\/?$/, operationId: 'get-finanzas-indices-riesgo-pais' },
