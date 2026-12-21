@@ -84,6 +84,11 @@ export {
   useActividadProvinciaRamas,
 } from '@/hooks/economia/use-actividad-provincias'
 export {
+  useActividadEmae,
+  useActividadEmaeSectores,
+  useActividadEmaeMeta,
+} from '@/hooks/economia/use-actividad-emae'
+export {
   useCanastas,
   useCanastasMeta,
   useCanastasHogares,

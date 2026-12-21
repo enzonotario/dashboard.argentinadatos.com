@@ -25,6 +25,8 @@ interface HorizontalBarChartProps {
   splitNumber?: number
   /** Category label column width (px). */
   labelWidth?: number
+  /** Color positive and negative bars around zero. */
+  diverging?: boolean
 }
 
 export function HorizontalBarChart({
@@ -36,6 +38,7 @@ export function HorizontalBarChart({
   axisFormatter,
   splitNumber,
   labelWidth = 88,
+  diverging = false,
 }: HorizontalBarChartProps) {
   const tokens = useChartThemeTokens()
   const resolvedHeight = height ?? Math.max(180, items.length * 22 + 40)
@@ -45,12 +48,20 @@ export function HorizontalBarChart({
     const axisFmt = axisFormatter ?? fmt
     const base = resolveCssColor(tokens.chart1, '#3b82f6')
     const best = resolveCssColor(tokens.chart2, '#22c55e')
+    const positive = resolveCssColor(tokens.positive, '#2f9e44')
+    const negative = resolveCssColor(tokens.negative, '#e03131')
     const labels = items.map((i) => i.label)
     const values = items.map((i) => i.value)
+    const hasNegative = values.some((value) => value < 0)
 
     return {
       animation: false,
-      grid: { left: labelWidth + 8, right: 56, top: 8, bottom: 22 },
+      grid: {
+        left: labelWidth + (hasNegative ? 44 : 8),
+        right: diverging || hasNegative ? 64 : 56,
+        top: 8,
+        bottom: 22,
+      },
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
@@ -111,8 +122,19 @@ export function HorizontalBarChart({
           data: values.map((v, i) => ({
             value: v,
             itemStyle: {
-              color: items[i]?.highlight ? best : base,
-              borderRadius: [0, 2, 2, 0],
+              color: diverging
+                ? v < 0
+                  ? negative
+                  : positive
+                : items[i]?.highlight
+                  ? best
+                  : base,
+              borderRadius: v < 0 ? [2, 0, 0, 2] : [0, 2, 2, 0],
+            },
+            label: {
+              // Keep the value on the zero side of negative bars so long
+              // declines (e.g. −48 %) stay inside the plot on narrow screens.
+              position: diverging || v >= 0 ? 'right' : 'left',
             },
           })),
           barMaxWidth: 14,
@@ -130,7 +152,16 @@ export function HorizontalBarChart({
         },
       ],
     }
-  }, [axisFormatter, items, labelWidth, splitNumber, tokens, unit, valueFormatter])
+  }, [
+    axisFormatter,
+    diverging,
+    items,
+    labelWidth,
+    splitNumber,
+    tokens,
+    unit,
+    valueFormatter,
+  ])
 
   return (
     <ReactEChartsCore

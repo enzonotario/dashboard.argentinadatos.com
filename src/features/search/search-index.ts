@@ -120,7 +120,7 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/economia/letras': ['lecap', 'boncap'],
   '/economia/riesgo-pais': ['embi', 'rp'],
   '/economia/reservas': ['bcra'],
-  '/economia/actividad-economica': ['emae'],
+  '/economia/actividad-economica': ['emae', 'sector', 'sectores', 'industria'],
   '/economia/bonos': ['cer'],
   '/economia/bonos-usd': ['al30', 'gd30', 'mep'],
   '/economia/ons': ['obligaciones negociables'],
@@ -742,6 +742,38 @@ function registerBlocks(): SearchEntry[] {
   add('panel', '/economia/actividad-economica', 'Actividad', [
     'Actividad económica',
     'EMAE YoY',
+    {
+      title: 'Variación interanual por sector',
+      panelKey: 'emae-variacion-sector',
+      keywords: ['emae', 'sector', 'interanual'],
+    },
+    {
+      title: 'Mapa de calor sectorial',
+      panelKey: 'emae-heatmap-sectorial',
+      keywords: ['heatmap', 'mapa de calor', 'emae', 'sector'],
+    },
+    {
+      title: 'Evolución por sector',
+      panelKey: 'emae-evolucion-sector',
+      keywords: ['emae', 'sector', 'indice'],
+    },
+  ])
+  add('card', '/economia/actividad-economica', 'Actividad', [
+    {
+      title: 'Mayor suba',
+      panelKey: 'emae-kpi-mayor-suba',
+      keywords: ['emae', 'sector'],
+    },
+    {
+      title: 'Mayor caída',
+      panelKey: 'emae-kpi-mayor-caida',
+      keywords: ['emae', 'sector'],
+    },
+    {
+      title: 'Sectores en alza y en baja',
+      panelKey: 'emae-kpi-alza-baja',
+      keywords: ['emae', 'sector'],
+    },
   ])
   add('panel', '/economia/bonos', 'Bonos CER', ['Bonos CER'])
   add('panel', '/economia/bonos-usd', 'Bonos USD', [

@@ -5,6 +5,7 @@ import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { ChangeCell } from '@/components/tables/DashboardTable'
 import { HistorialTable } from '@/components/tables/HistorialTable'
 import { DetailPageShell } from '@/features/economia/components/DetailPageShell'
+import { EmaeSectorSection } from '@/features/economia/components/EmaeSectorSection'
 import { filterByRange } from '@/features/economia/lib/range'
 import { computeSeriesStats, toDatedValues } from '@/features/economia/lib/stats'
 import { useEmae, useEmaeOriginal } from '@/hooks/economia'
@@ -140,20 +141,23 @@ export function ActividadEconomicaPage() {
         />
       }
       extra={
-        <DashboardPanel
-          title="EMAE YoY"
-          description="Variación interanual sobre serie original (no desestacionalizada)"
-          loading={emaeOriginal.isLoading}
-          error={emaeOriginal.isError ? 'No se pudo cargar EMAE original' : null}
-          empty={
-            !emaeOriginal.isLoading && !emaeOriginal.isError && yoyFiltered.length === 0
-          }
-          sourceName={ECONOMIA_SOURCES.emaeOriginal.agency}
-          sourceUrl={ECONOMIA_SOURCES.emaeOriginal.url}
-          updatedAt={lastYoy?.date}
-        >
-          <TimeSeriesChart series={yoySeries} height={220} showLegend={false} />
-        </DashboardPanel>
+        <>
+          <DashboardPanel
+            title="EMAE YoY"
+            description="Variación interanual sobre serie original (no desestacionalizada)"
+            loading={emaeOriginal.isLoading}
+            error={emaeOriginal.isError ? 'No se pudo cargar EMAE original' : null}
+            empty={
+              !emaeOriginal.isLoading && !emaeOriginal.isError && yoyFiltered.length === 0
+            }
+            sourceName={ECONOMIA_SOURCES.emaeOriginal.agency}
+            sourceUrl={ECONOMIA_SOURCES.emaeOriginal.url}
+            updatedAt={lastYoy?.date}
+          >
+            <TimeSeriesChart series={yoySeries} height={220} showLegend={false} />
+          </DashboardPanel>
+          <EmaeSectorSection />
+        </>
       }
     />
   )
