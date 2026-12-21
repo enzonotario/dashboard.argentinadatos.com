@@ -231,6 +231,7 @@ export function PresupuestoNacionalPage() {
       id: 'resultado',
       name: 'Resultado',
       type: 'bar' as const,
+      diverging: true,
       data: resultadoRows
         .map((row) => {
           const recursos = scaleResultado(row, row.recursosPercibidos)

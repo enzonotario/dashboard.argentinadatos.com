@@ -193,6 +193,7 @@ export function TurismoPage() {
         id: 'saldo',
         name: 'Saldo',
         type: 'bar' as const,
+        diverging: true,
         data: intlSaldoSeries(internacional),
       },
     ],

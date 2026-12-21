@@ -154,6 +154,7 @@ export function BonosUsdPage() {
         id: 'spread',
         name: 'Spread GD−AL %',
         type: 'bar' as const,
+        diverging: true,
         data: pairs
           .filter((p) => p.spreadPct != null)
           .map((p) => ({ date: String(p.maturityYear), value: p.spreadPct as number })),

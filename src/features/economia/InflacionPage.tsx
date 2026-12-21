@@ -38,6 +38,7 @@ export function InflacionPage() {
         id: 'mensual',
         name: 'Mensual %',
         type: 'bar' as const,
+        diverging: true,
         data: mensualFiltered.map((p) => ({ date: p.fecha, value: p.valor })),
       },
       {

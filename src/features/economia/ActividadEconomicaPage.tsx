@@ -59,6 +59,7 @@ export function ActividadEconomicaPage() {
         id: 'emae-yoy',
         name: 'EMAE YoY (serie original)',
         type: 'bar' as const,
+        diverging: true,
         data: yoyFiltered,
       },
     ],

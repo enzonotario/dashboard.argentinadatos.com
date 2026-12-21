@@ -42,6 +42,11 @@ export interface TimeSeriesSeries {
   z?: number
   /** Stack this series with others that share the same stack id. */
   stack?: string
+  /**
+   * Color each bar by sign around zero (positive green / negative red),
+   * matching `HorizontalBarChart` `diverging`. Only applies to `type: 'bar'`.
+   */
+  diverging?: boolean
 }
 
 interface TimeSeriesChartProps {
@@ -469,6 +474,16 @@ function TimeSeriesChartView({
   )
   const [photoSymbols, setPhotoSymbols] = useState<Record<string, string>>({})
   const seriesNames = useMemo(() => series.map((s) => s.name), [series])
+  /** Omit a lone diverging bar from the legend — its swatch cannot show both signs. */
+  const legendSeriesNames = useMemo(
+    () =>
+      series.length === 1 &&
+      series[0]?.diverging &&
+      (series[0]?.type ?? 'line') === 'bar'
+        ? []
+        : seriesNames,
+    [series, seriesNames],
+  )
   const seriesNameSet = useMemo(() => new Set(seriesNames), [seriesNames])
   const endImageEntries = useMemo(
     () => Object.entries(seriesEndImages ?? {}).filter(([, url]) => Boolean(url)),
@@ -481,10 +496,15 @@ function TimeSeriesChartView({
     (seriesEndValueLabelsFit || containerWidth >= END_VALUE_LABEL_MIN_CHART_WIDTH)
   const estimatedLegendGridTop = useMemo(() => {
     const bandPad = mandatos.length > 0 ? 8 : 0
-    if (!showLegend) return (hasEndImages ? 16 : 12) + bandPad
+    if (!showLegend || legendSeriesNames.length === 0) {
+      return (hasEndImages ? 16 : 12) + bandPad
+    }
     if (containerWidth <= 0) return LEGEND_SINGLE_ROW_GRID_TOP + bandPad
-    return gridTopForLegendHeight(estimateLegendHeight(seriesNames, containerWidth)) + bandPad
-  }, [showLegend, hasEndImages, seriesNames, containerWidth, mandatos.length])
+    return (
+      gridTopForLegendHeight(estimateLegendHeight(legendSeriesNames, containerWidth)) +
+      bandPad
+    )
+  }, [showLegend, hasEndImages, legendSeriesNames, containerWidth, mandatos.length])
   const gridTop = showLegend
     ? Math.max(estimatedLegendGridTop, measuredLegendGridTop)
     : estimatedLegendGridTop
@@ -496,14 +516,16 @@ function TimeSeriesChartView({
 
   const seriesColors = useMemo(() => {
     const colors: Record<string, string> = {}
+    const muted = resolveCssColor(tokens.muted, '#868e96')
     series.forEach((s, index) => {
-      colors[s.name] = resolveCssColor(
-        s.color ?? palette[index % palette.length]!,
-        palette[0]!,
-      )
+      // Diverging bars paint per-item; legend/tooltip fall back to a neutral swatch.
+      colors[s.name] =
+        s.diverging && (s.type ?? 'line') === 'bar'
+          ? muted
+          : resolveCssColor(s.color ?? palette[index % palette.length]!, palette[0]!)
     })
     return colors
-  }, [series, palette])
+  }, [series, palette, tokens.muted])
 
   const fallbackSymbols = useMemo(() => {
     if (!hasEndImages) return {}
@@ -709,20 +731,21 @@ function TimeSeriesChartView({
         top: gridTop,
         bottom: gridBottom,
       },
-      legend: showLegend
-        ? {
-            top: 0,
-            left: 0,
-            data: seriesNames,
-            itemWidth: 10,
-            itemHeight: 6,
-            textStyle: {
-              color: tokens.muted,
-              fontSize: 10,
-              fontFamily: 'IBM Plex Mono, monospace',
-            },
-          }
-        : undefined,
+      legend:
+        showLegend && legendSeriesNames.length > 0
+          ? {
+              top: 0,
+              left: 0,
+              data: legendSeriesNames,
+              itemWidth: 10,
+              itemHeight: 6,
+              textStyle: {
+                color: tokens.muted,
+                fontSize: 10,
+                fontFamily: 'IBM Plex Mono, monospace',
+              },
+            }
+          : undefined,
       tooltip: {
         trigger: 'axis',
         backgroundColor: tokens.popover,
@@ -816,11 +839,26 @@ function TimeSeriesChartView({
           return point?.value ?? null
         })
         if (type === 'bar') {
+          const positive = resolveCssColor(tokens.positive, '#2f9e44')
+          const negative = resolveCssColor(tokens.negative, '#e03131')
+          const diverging = s.diverging === true
           return {
             id: s.id,
             name: s.name,
             type: 'bar' as const,
-            data: values,
+            data: diverging
+              ? values.map((v) =>
+                  v == null || !Number.isFinite(v)
+                    ? v
+                    : {
+                        value: v,
+                        itemStyle: {
+                          color: v < 0 ? negative : positive,
+                          borderRadius: v < 0 ? [0, 0, 2, 2] : [2, 2, 0, 0],
+                        },
+                      },
+                )
+              : values,
             itemStyle: { color },
             barMaxWidth: 18,
             ...(s.stack ? { stack: s.stack } : {}),
@@ -952,13 +990,14 @@ function TimeSeriesChartView({
     mandatos,
     portraits,
     containerWidth,
-    seriesNames,
+    legendSeriesNames,
   ])
 
   useEffect(() => {
     const sync = () => {
       const chart = echartsRef.current?.getEchartsInstance()
-      if (!chart || chart.isDisposed?.() || !showLegend) return
+      if (!chart || chart.isDisposed?.() || !showLegend || legendSeriesNames.length === 0)
+        return
       const legendBottom = measureRenderedLegendBottom(chart, seriesNameSet)
       if (legendBottom == null) return
       const next = gridTopForLegendHeight(legendBottom)
@@ -975,7 +1014,7 @@ function TimeSeriesChartView({
       cancelled = true
       window.cancelAnimationFrame(raf)
     }
-  }, [option, containerWidth, height, showLegend, seriesNameSet])
+  }, [option, containerWidth, height, showLegend, seriesNameSet, legendSeriesNames.length])
 
   return (
     <div ref={containerRef} className={cn('w-full', className)} style={{ height }}>

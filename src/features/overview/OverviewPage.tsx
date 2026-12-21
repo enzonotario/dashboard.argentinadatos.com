@@ -211,7 +211,13 @@ export function OverviewPage() {
       value: p.valor,
     }))
     return [
-      { id: 'mensual', name: 'Mensual %', type: 'bar' as const, data: mensual },
+      {
+        id: 'mensual',
+        name: 'Mensual %',
+        type: 'bar' as const,
+        diverging: true,
+        data: mensual,
+      },
       { id: 'yoy', name: 'Interanual %', type: 'line' as const, data: yoy },
     ]
   }, [inflacion.data, inflacionYoY.data, inflationRange])
@@ -281,6 +287,7 @@ export function OverviewPage() {
         id: 'primario',
         name: 'Resultado primario',
         type: 'bar' as const,
+        diverging: true,
         data: fiscal.data.primario.points.slice(-24),
       },
       {

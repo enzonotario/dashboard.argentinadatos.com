@@ -224,6 +224,7 @@ export function PreciosMayoristasPage() {
         id: 'icc-general',
         name: 'ICC nivel general',
         type: 'bar' as const,
+        diverging: true,
         data: iccMetricSeries(icc, ICC_GENERAL_ID, iccMetric, iccRange),
       },
       {

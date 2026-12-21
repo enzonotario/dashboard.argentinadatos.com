@@ -62,6 +62,7 @@ export function GobiernoDashboardPage() {
           id: 'primario',
           name: 'Resultado primario',
           type: 'bar' as const,
+          diverging: true,
           data: fiscal.data.primario.points.slice(-36),
         },
         {
