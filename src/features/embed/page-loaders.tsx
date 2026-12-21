@@ -182,6 +182,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/balanza-pagos',
+    load: () =>
+      import('@/features/economia/BalanzaPagosPage').then((m) => ({
+        default: m.BalanzaPagosPage,
+      })),
+  },
+  {
     path: '/economia/bonos',
     load: () =>
       import('@/features/economia/BonosPage').then((m) => ({

@@ -110,6 +110,13 @@ export {
   useTurismoInternacional,
 } from '@/hooks/economia/use-turismo'
 export {
+  useSectorExternoMeta,
+  useBalanzaPagos,
+  useBalanzaServicios,
+  useDeudaExterna,
+  usePosicionInversion,
+} from '@/hooks/economia/use-sector-externo'
+export {
   useCanastas,
   useCanastasMeta,
   useCanastasHogares,

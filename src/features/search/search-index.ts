@@ -153,6 +153,16 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'emisivo',
     'mapa',
   ],
+  '/economia/balanza-pagos': [
+    'balanza',
+    'pagos',
+    'cuenta corriente',
+    'deuda externa',
+    'pii',
+    'posicion de inversion',
+    'indec',
+    'sector externo',
+  ],
   '/economia/bonos': ['cer'],
   '/economia/bonos-usd': ['al30', 'gd30', 'mep'],
   '/economia/ons': ['obligaciones negociables'],
@@ -899,6 +909,40 @@ function registerBlocks(): SearchEntry[] {
       title: 'Turistas por vía de acceso',
       panelKey: 'turismo-pasos',
       keywords: ['turismo', 'via', 'aerea', 'terrestre'],
+    },
+  ])
+  add('card', '/economia/balanza-pagos', 'Balanza de pagos', [
+    { title: 'Cuenta corriente', panelKey: 'balanza-kpi-cuenta-corriente' },
+    { title: 'Bienes', panelKey: 'balanza-kpi-bienes' },
+    { title: 'Variación de reservas', panelKey: 'balanza-kpi-reservas' },
+    { title: 'Deuda externa bruta', panelKey: 'balanza-kpi-deuda' },
+    { title: 'PII neta', panelKey: 'balanza-kpi-pii' },
+  ])
+  add('panel', '/economia/balanza-pagos', 'Balanza de pagos', [
+    {
+      title: 'Cuenta corriente por componente',
+      panelKey: 'balanza-cuenta-corriente',
+      keywords: ['cuenta corriente', 'bienes', 'servicios', 'ingreso'],
+    },
+    {
+      title: 'Saldo de servicios por categoría',
+      panelKey: 'balanza-servicios',
+      keywords: ['servicios', 'viajes', 'transporte'],
+    },
+    {
+      title: 'Deuda externa por sector',
+      panelKey: 'balanza-deuda-sector',
+      keywords: ['deuda', 'sector', 'gobierno'],
+    },
+    {
+      title: 'Participación por sector',
+      panelKey: 'balanza-deuda-share',
+      keywords: ['deuda', 'participacion'],
+    },
+    {
+      title: 'Activos, pasivos y posición neta',
+      panelKey: 'balanza-pii',
+      keywords: ['pii', 'activos', 'pasivos'],
     },
   ])
   add('card', '/economia/actividad-economica', 'Actividad', [
