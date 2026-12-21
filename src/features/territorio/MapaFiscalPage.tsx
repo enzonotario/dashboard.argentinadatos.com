@@ -205,7 +205,8 @@ export function MapaFiscalPage() {
               Mapa fiscal provincial
             </h1>
             <p className="text-muted-foreground text-xs">
-              Ejecución presupuestaria de las provincias · Secretaría de Hacienda
+              Ejecución presupuestaria de las provincias, publicada por la Secretaría
+              de Hacienda.
             </p>
           </div>
           <TerritorioSubNav />
@@ -398,8 +399,8 @@ export function MapaFiscalPage() {
       }
       footer={
         <MapLegendNote>
-          Fuente: ArgentinaDatos · Secretaría de Hacienda – Ejecución presupuestaria
-          provincial (APNF) · INDEC – Población · BCRA – CER.
+          Fuente: ArgentinaDatos, con datos de la Secretaría de Hacienda – Ejecución
+          presupuestaria provincial (APNF), población de INDEC y CER del BCRA.
           {indexQuery.data?.actualizado
             ? ` Actualizado: ${formatDate(indexQuery.data.actualizado)}.`
             : ''}

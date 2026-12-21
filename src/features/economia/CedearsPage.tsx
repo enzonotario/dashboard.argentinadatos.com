@@ -153,7 +153,7 @@ export function CedearsPage() {
             <GlossaryText text="CEDEARs" />
           </h1>
           <p className="text-muted-foreground text-xs">
-            <GlossaryText text="Certificados de depósito · Data912 · indicativo · precios únicamente (sin ratios fundamentales)." />
+            <GlossaryText text="Certificados de depósito con precios indicativos de Data912. Solo se muestran precios, sin ratios fundamentales." />
           </p>
         </div>
         <EconomiaSubNav />

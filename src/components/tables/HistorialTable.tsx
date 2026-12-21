@@ -7,7 +7,7 @@ import {
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowsDownUp } from '@phosphor-icons/react'
 import { useState, type ReactNode } from 'react'
 import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { Button } from '@/components/ui/button'
@@ -89,7 +89,7 @@ export function HistorialTable<T>({
                           ) : sorted === 'desc' ? (
                             <ArrowDown className="size-3" />
                           ) : (
-                            <ArrowUpDown className="size-3 opacity-40" />
+                            <ArrowsDownUp className="size-3 opacity-40" />
                           )}
                         </button>
                       ) : (

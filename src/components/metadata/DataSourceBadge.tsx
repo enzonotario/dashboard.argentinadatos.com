@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react'
+import { ArrowSquareOut } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
 import { toDocsUrl } from '@/lib/source-docs'
 import { cn } from '@/lib/utils'
@@ -22,7 +22,7 @@ export function DataSourceBadge({
     <>
       {name}
       {url ? (
-        <ExternalLink className={sm ? 'size-2' : 'size-2.5'} />
+        <ArrowSquareOut className={sm ? 'size-2' : 'size-2.5'} />
       ) : null}
     </>
   )

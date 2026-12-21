@@ -2,7 +2,7 @@ import { absoluteChangeFromPercent } from '@/lib/change'
 import { useMemo } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
-import { Activity, Banknote, BarChart3, Percent, Shield, TrendingUp } from 'lucide-react'
+import { ChartBar, Money, Percent, Pulse, Shield, TrendUp } from '@phosphor-icons/react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import {
   DashboardCell,
@@ -313,7 +313,7 @@ export function EconomiaDashboardPage() {
         <DashboardSection
           title="Dólar"
           description="Precio de venta de cada tipo de dólar y cuánto se aleja del oficial."
-          icon={Banknote}
+          icon={Money}
           tone="fx"
         >
           <DashboardGrid>
@@ -397,7 +397,7 @@ export function EconomiaDashboardPage() {
         <DashboardSection
           title="Precios y actividad"
           description="Inflación del mes, la del último año y si la producción sube o baja."
-          icon={TrendingUp}
+          icon={TrendUp}
           tone="activity"
         >
           <DashboardGrid>
@@ -559,7 +559,7 @@ export function EconomiaDashboardPage() {
         <DashboardSection
           title="Bonos"
           description="Deuda en dólares y bonos que ajustan por inflación."
-          icon={BarChart3}
+          icon={ChartBar}
           tone="markets"
         >
           <DashboardGrid>
@@ -756,7 +756,7 @@ export function EconomiaDashboardPage() {
         <DashboardSection
           title="Mercado"
           description="Acciones del Merval que más subieron y más cayeron."
-          icon={Activity}
+          icon={Pulse}
           tone="public"
         >
           <DashboardGrid>

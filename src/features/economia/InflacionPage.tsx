@@ -109,8 +109,7 @@ export function InflacionPage() {
             >
               Ver detalle
             </Link>
-            {' · '}
-            aperturas, divisiones y regiones del IPC.
+            : aperturas, divisiones y regiones del IPC.
           </p>
           <InflacionAcumuladaPresidentesPanel />
         </>

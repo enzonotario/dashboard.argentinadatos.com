@@ -107,7 +107,7 @@ export function ProvinciasPage() {
         <div>
           <h1 className="text-sm font-semibold tracking-tight">Provincias</h1>
           <p className="text-muted-foreground text-xs">
-            Tabla de jurisdicción · población estimada y centroides
+            Tabla de jurisdicciones con población estimada y centroides.
           </p>
         </div>
         <TerritorioSubNav />

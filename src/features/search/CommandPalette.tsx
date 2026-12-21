@@ -1,6 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { ChartColumn, Database, Gauge, LayoutGrid, Search } from 'lucide-react'
+import {
+  ChartBar,
+  Database,
+  Gauge,
+  MagnifyingGlass,
+  SquaresFour,
+  type Icon,
+} from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import {
   hrefFor,
@@ -10,9 +17,9 @@ import {
 import { searchEntries } from '@/features/search/match'
 import { cn } from '@/lib/utils'
 
-const GROUPS: Record<SearchKind, { label: string; icon: typeof Search }> = {
-  page: { label: 'Páginas', icon: LayoutGrid },
-  panel: { label: 'Paneles / gráficos', icon: ChartColumn },
+const GROUPS: Record<SearchKind, { label: string; icon: Icon }> = {
+  page: { label: 'Páginas', icon: SquaresFour },
+  panel: { label: 'Paneles / gráficos', icon: ChartBar },
   card: { label: 'Indicadores', icon: Gauge },
   dataset: { label: 'Datasets', icon: Database },
 }
@@ -102,7 +109,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       >
         <DialogTitle className="sr-only">Buscar</DialogTitle>
         <div className="flex items-center gap-2 border-b px-3">
-          <Search className="text-muted-foreground size-3.5 shrink-0" />
+          <MagnifyingGlass className="text-muted-foreground size-3.5 shrink-0" />
           <input
             ref={inputRef}
             value={query}

@@ -240,8 +240,8 @@ export function MapaGastoNacionalPage() {
               Mapa del gasto nacional
             </h1>
             <p className="text-muted-foreground text-xs">
-              Gasto de la administración nacional clasificado por provincia · Presupuesto
-              Abierto
+              Gasto de la administración nacional clasificado por provincia, según
+              Presupuesto Abierto.
             </p>
           </div>
           <TerritorioSubNav />
@@ -463,8 +463,8 @@ export function MapaGastoNacionalPage() {
       }
       footer={
         <MapLegendNote>
-          Fuente: ArgentinaDatos · Ministerio de Economía – Presupuesto Abierto (DGSIAF) ·
-          INDEC – Población · BCRA – CER.
+          Fuente: ArgentinaDatos, con datos del Ministerio de Economía – Presupuesto
+          Abierto (DGSIAF), población de INDEC y CER del BCRA.
           {!percentMeasure && effectiveUnidad !== 'perCapita'
             ? ` ${PRESUPUESTO_MILLONES_NOTE}`
             : ''}

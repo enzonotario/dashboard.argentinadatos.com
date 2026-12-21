@@ -467,8 +467,8 @@ export function DelitosPage() {
       }
       footer={
         <MapLegendNote>
-          Fuente: ArgentinaDatos · datos subyacentes del Ministerio de Seguridad (SNIC) y
-          de población del INDEC.
+          Fuente: ArgentinaDatos, con datos subyacentes del Ministerio de Seguridad
+          (SNIC) y de población del INDEC.
           {year?.actualizado ? ` Actualizado: ${formatDate(year.actualizado)}.` : ''}
           {tasaUnavailable
             ? ' Las tasas cada 100.000 habitantes no están disponibles antes de 2010.'

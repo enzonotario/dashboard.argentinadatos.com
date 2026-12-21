@@ -977,7 +977,7 @@ export function PresupuestoProyectoPage() {
       }
       extra={
         <p className="text-muted-foreground font-mono text-[10px]">
-          Fuente: ArgentinaDatos · {SOURCE_FOOTER}.
+          Fuente: ArgentinaDatos, {SOURCE_FOOTER}.
           {proyecto.data?.actualizado
             ? ` Actualizado: ${formatDate(proyecto.data.actualizado)}.`
             : ''}

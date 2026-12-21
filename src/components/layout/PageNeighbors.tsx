@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import {
   formatPageCrumb,
   neighborsForPath,
@@ -24,9 +24,9 @@ function NeighborCard({
       )}
     >
       <span className="text-muted-foreground flex items-center gap-1 font-mono text-[10px] tracking-wider uppercase">
-        {isPrev ? <ChevronLeft className="size-3.5" /> : null}
+        {isPrev ? <CaretLeft className="size-3.5" /> : null}
         {isPrev ? 'Anterior' : 'Siguiente'}
-        {isPrev ? null : <ChevronRight className="size-3.5" />}
+        {isPrev ? null : <CaretRight className="size-3.5" />}
       </span>
       <span className="text-foreground text-sm font-medium wrap-break-word">
         {formatPageCrumb(page)}

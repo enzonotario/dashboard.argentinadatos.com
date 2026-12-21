@@ -57,7 +57,7 @@ export function ReservasPage() {
   return (
     <DetailPageShell
       title="Reservas internacionales"
-      description="BCRA Estadísticas v4 · Monetarias variable 1"
+      description="Estadísticas v4 del BCRA, variable monetaria 1."
       range={range}
       onRangeChange={setRange}
       stats={stats}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
-import { Map, Users } from 'lucide-react'
+import { MapTrifold, Users } from '@phosphor-icons/react'
 import { ChoroplethMap } from '@/components/charts/ChoroplethMap'
 import {
   DashboardCell,
@@ -108,7 +108,7 @@ export function TerritorioDashboardPage() {
         <div>
           <h1 className="text-sm font-semibold tracking-tight">Territorio</h1>
           <p className="text-muted-foreground text-xs">
-            Provincias · mapa coroplético por población estimada (~2022)
+            Provincias con un mapa coroplético de la población estimada (~2022).
           </p>
         </div>
         <TerritorioSubNav />
@@ -203,7 +203,7 @@ export function TerritorioDashboardPage() {
         <DashboardSection
           title="Mapa y ranking"
           description="Dónde vive la gente. Elegí una provincia en el mapa o en la tabla."
-          icon={Map}
+          icon={MapTrifold}
           tone="activity"
         >
           <DashboardGrid>

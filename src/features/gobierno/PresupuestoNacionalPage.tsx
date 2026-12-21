@@ -784,8 +784,8 @@ export function PresupuestoNacionalPage() {
       }
       extra={
         <p className="text-muted-foreground font-mono text-[10px]">
-          Fuente: ArgentinaDatos · Ministerio de Economía – Presupuesto Abierto (DGSIAF) ·
-          INDEC – Población · BCRA – CER.
+          Fuente: ArgentinaDatos, con datos del Ministerio de Economía – Presupuesto
+          Abierto (DGSIAF), población de INDEC y CER del BCRA.
           {ejecucion.data?.actualizado
             ? ` Actualizado: ${formatDate(ejecucion.data.actualizado)}.`
             : ''}

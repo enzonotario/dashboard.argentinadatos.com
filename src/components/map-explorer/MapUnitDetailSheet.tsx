@@ -1,5 +1,5 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
-import { XIcon } from 'lucide-react'
+import { X } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { useMapIsMobile } from '@/components/map-explorer/use-map-is-mobile'
@@ -59,7 +59,7 @@ export function MapUnitDetailSheet({
                 />
               }
             >
-              <XIcon />
+              <X />
               <span className="sr-only">Cerrar</span>
             </DialogPrimitive.Close>
           </div>

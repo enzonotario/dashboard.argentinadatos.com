@@ -1,4 +1,4 @@
-import { AlertCircle, Inbox } from 'lucide-react'
+import { Tray, WarningCircle } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -41,7 +41,7 @@ export function DashboardPanelContent({
         )}
         role="alert"
       >
-        <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+        <WarningCircle className="mt-0.5 size-3.5 shrink-0" />
         <span>{error}</span>
       </div>
     )
@@ -55,7 +55,7 @@ export function DashboardPanelContent({
           className,
         )}
       >
-        <Inbox className="size-3.5 shrink-0" />
+        <Tray className="size-3.5 shrink-0" />
         <span>{emptyMessage}</span>
       </div>
     )

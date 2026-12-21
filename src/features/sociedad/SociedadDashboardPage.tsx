@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
-import { Briefcase, House, Users } from 'lucide-react'
+import { Briefcase, House, Users } from '@phosphor-icons/react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import {
   DashboardCell,

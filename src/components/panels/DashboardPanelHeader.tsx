@@ -1,4 +1,4 @@
-import { Copy, Maximize2 } from 'lucide-react'
+import { ArrowsOut, Copy } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { Button } from '@/components/ui/button'
@@ -101,7 +101,7 @@ export function DashboardPanelHeader({
         ) : null}
         {onExpand ? (
           <Button variant="ghost" size="icon-xs" onClick={onExpand} aria-label="Expandir">
-            <Maximize2 />
+            <ArrowsOut />
           </Button>
         ) : null}
       </div>

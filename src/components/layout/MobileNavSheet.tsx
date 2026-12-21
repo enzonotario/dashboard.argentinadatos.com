@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { Menu } from 'lucide-react'
+import { List } from '@phosphor-icons/react'
 import { SITE_SECTIONS, isNavLinkActive } from '@/components/layout/site-pages'
 import { Button } from '@/components/ui/button'
 import {
@@ -41,7 +41,7 @@ export function MobileNavSheet() {
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        <Menu />
+        <List />
       </Button>
       <SheetContent side="right" className="w-[min(20rem,calc(100%-2.5rem))] gap-0 p-0">
         <SheetHeader className="border-b pr-12">

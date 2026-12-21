@@ -159,7 +159,7 @@ export function OnsPage() {
             Obligaciones negociables
           </h1>
           <p className="text-muted-foreground text-xs">
-            <GlossaryText text="ONs corporativas · Data912 · indicativo · solo precio · sin TIR — sin flujos de fondos. Por defecto serie D (USD MEP, precio > 0)." />
+            <GlossaryText text="Obligaciones negociables corporativas con precios indicativos de Data912. Solo se muestran precios, sin TIR, porque no hay flujos de fondos. Por defecto se usa la serie D (USD MEP, precio mayor a 0)." />
           </p>
         </div>
         <EconomiaSubNav />

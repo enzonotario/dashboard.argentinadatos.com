@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Info, Plus, X } from 'lucide-react'
+import { Info, Plus, X } from '@phosphor-icons/react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import {
   MapCopyLinkButton,
@@ -599,7 +599,7 @@ export function CanastasPage() {
         >
           Metodología INDEC n.º 22
         </a>
-        {' · '}
+        {' y '}
         <a
           href={CANASTAS_SERIE_XLS_URL}
           target="_blank"

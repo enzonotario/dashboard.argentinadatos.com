@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Landmark, Scale, Vote } from 'lucide-react'
+import { Bank, CheckSquare, Scales } from '@phosphor-icons/react'
 import {
   DashboardCell,
   DashboardGrid,
@@ -95,7 +95,7 @@ export function GobiernoDashboardPage() {
         <DashboardSection
           title="Congreso"
           description="Cómo se reparten las bancas y qué se votó este año."
-          icon={Landmark}
+          icon={Bank}
           tone="public"
         >
           <DashboardGrid>
@@ -242,7 +242,7 @@ export function GobiernoDashboardPage() {
         <DashboardSection
           title="Presidencia"
           description="Elecciones y asunciones del Poder Ejecutivo."
-          icon={Vote}
+          icon={CheckSquare}
           tone="markets"
         >
           <DashboardGrid>
@@ -257,7 +257,7 @@ export function GobiernoDashboardPage() {
         <DashboardSection
           title="Cuentas públicas"
           description="Si el Estado gastó más de lo que recaudó en el último mes."
-          icon={Scale}
+          icon={Scales}
           tone="risk"
         >
           <DashboardGrid>

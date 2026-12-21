@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Layers, Percent } from 'lucide-react'
+import { Percent, Stack } from '@phosphor-icons/react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import {
   DashboardCell,
@@ -166,7 +166,7 @@ export function MonetarioPage() {
         <div>
           <h1 className="text-sm font-semibold tracking-tight">Monetario y tasas</h1>
           <p className="text-muted-foreground text-xs">
-            <GlossaryText text="BCRA Estadísticas Monetarias v4 · base, tasas, CER/UVA, depósitos y préstamos." />
+            <GlossaryText text="Estadísticas monetarias v4 del BCRA: base, tasas, CER/UVA, depósitos y préstamos." />
           </p>
         </div>
         <EconomiaSubNav />
@@ -260,7 +260,7 @@ export function MonetarioPage() {
         <DashboardSection
           title="Agregados / stocks"
           description="Base monetaria, depósitos y préstamos del BCRA, en millones de pesos."
-          icon={Layers}
+          icon={Stack}
           tone="activity"
         >
           <DashboardGrid>

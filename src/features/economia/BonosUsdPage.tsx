@@ -201,8 +201,9 @@ export function BonosUsdPage() {
         <div>
           <h1 className="text-sm font-semibold tracking-tight">Bonos USD</h1>
           <p className="text-muted-foreground text-xs">
-            Soberanos hard-currency (serie D = USD MEP). Precios únicamente — sin TIR
-            (no hay cronograma de cash-flows). Data912 · indicativo · solo precio.
+            Soberanos hard-currency (serie D = USD MEP). Solo se muestran precios, sin
+            TIR, porque no hay cronograma de cash-flows. Los datos de Data912 son
+            indicativos.
           </p>
         </div>
         <EconomiaSubNav />

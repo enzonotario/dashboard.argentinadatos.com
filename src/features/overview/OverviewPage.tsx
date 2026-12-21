@@ -2,15 +2,15 @@ import { absoluteChangeFromPercent } from '@/lib/change'
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
-  Banknote,
-  BarChart3,
-  Landmark,
-  Map,
+  Bank,
+  ChartBar,
+  MapTrifold,
+  Money,
   PiggyBank,
   Shield,
-  TrendingUp,
+  TrendUp,
   Users,
-} from 'lucide-react'
+} from '@phosphor-icons/react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import {
   DashboardCell,
@@ -472,7 +472,7 @@ export function OverviewPage() {
         <DashboardSection
           title="Dólar"
           description="Precio de venta de cada tipo de dólar y cuánto se aleja del oficial."
-          icon={Banknote}
+          icon={Money}
           tone="fx"
         >
           <DashboardGrid>
@@ -597,7 +597,7 @@ export function OverviewPage() {
         <DashboardSection
           title="Precios y actividad"
           description="Inflación del mes, la del último año y si la producción sube o baja."
-          icon={TrendingUp}
+          icon={TrendUp}
           tone="activity"
         >
           <DashboardGrid>
@@ -899,7 +899,7 @@ export function OverviewPage() {
         <DashboardSection
           title="Bonos"
           description="Precios de la deuda en dólares y la letra de corto plazo con mayor tasa."
-          icon={BarChart3}
+          icon={ChartBar}
           tone="markets"
         >
           <DashboardGrid>
@@ -1008,7 +1008,7 @@ export function OverviewPage() {
         <DashboardSection
           title="Gobierno"
           description="Cómo está repartido el Congreso, qué se votó y cómo cierran las cuentas públicas."
-          icon={Landmark}
+          icon={Bank}
           tone="public"
         >
           <DashboardGrid>
@@ -1213,7 +1213,7 @@ export function OverviewPage() {
         <DashboardSection
           title="Territorio"
           description="Las provincias con más población."
-          icon={Map}
+          icon={MapTrifold}
           tone="territory"
         >
           <DashboardGrid>

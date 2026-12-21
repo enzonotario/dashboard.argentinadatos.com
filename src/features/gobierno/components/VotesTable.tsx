@@ -7,7 +7,7 @@ import {
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowsDownUp } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -173,7 +173,7 @@ export function VotesTable({
                           ) : sorted === 'desc' ? (
                             <ArrowDown className="size-3" />
                           ) : (
-                            <ArrowUpDown className="size-3 opacity-40" />
+                            <ArrowsDownUp className="size-3 opacity-40" />
                           )}
                         </button>
                       ) : (

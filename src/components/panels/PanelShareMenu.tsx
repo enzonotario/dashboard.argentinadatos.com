@@ -1,4 +1,4 @@
-import { Code2, Copy, Download, Link2, MoreHorizontal } from 'lucide-react'
+import { Code, Copy, DotsThree, Download, Link } from '@phosphor-icons/react'
 import type { ComponentProps, ReactNode, RefObject } from 'react'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
@@ -112,11 +112,11 @@ function ShareMenuItems({
         <>
           <Separator />
           <Item onClick={onEmbed}>
-            <Code2 className="size-3.5" />
+            <Code className="size-3.5" />
             Insertar widget…
           </Item>
           <Item onClick={onCopyLink}>
-            <Link2 className="size-3.5" />
+            <Link className="size-3.5" />
             Copiar enlace
           </Item>
         </>
@@ -169,7 +169,7 @@ export function PanelMoreButton({ handlers }: { handlers: PanelShareHandlers }) 
           />
         }
       >
-        <MoreHorizontal />
+        <DotsThree />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
         <ShareMenuItems

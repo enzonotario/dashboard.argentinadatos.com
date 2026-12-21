@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { ExternalLink, Info } from 'lucide-react'
+import { ArrowSquareOut, Info } from '@phosphor-icons/react'
 import { TimeSeriesChart, type TimeSeriesSeries } from '@/components/charts/TimeSeriesChart'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import {
@@ -141,7 +141,7 @@ export function EleccionesPage() {
             className="hover:text-foreground inline-flex min-w-56 items-start gap-1 underline decoration-dotted underline-offset-2 hover:decoration-solid"
           >
             <span>{row.original.title}</span>
-            <ExternalLink className="text-muted-foreground mt-0.5 size-2.5 shrink-0" />
+            <ArrowSquareOut className="text-muted-foreground mt-0.5 size-2.5 shrink-0" />
           </a>
         ),
       },

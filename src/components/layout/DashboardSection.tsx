@@ -1,22 +1,11 @@
 import { useId, type ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import type { Icon } from '@phosphor-icons/react'
 import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { cn } from '@/lib/utils'
 
 /** Muted, theme-aware accent. Same token in light and dark. */
 export type DashboardSectionTone =
   'fx' | 'activity' | 'risk' | 'savings' | 'markets' | 'public' | 'social' | 'territory'
-
-const TONE_BORDER: Record<DashboardSectionTone, string> = {
-  fx: 'border-l-chart-1',
-  activity: 'border-l-chart-3',
-  risk: 'border-l-chart-4',
-  savings: 'border-l-chart-2',
-  markets: 'border-l-chart-5',
-  public: 'border-l-primary',
-  social: 'border-l-accent-foreground',
-  territory: 'border-l-muted-foreground',
-}
 
 const TONE_ICON: Record<DashboardSectionTone, string> = {
   fx: 'text-chart-1',
@@ -43,7 +32,7 @@ const TONE_DOT: Record<DashboardSectionTone, string> = {
 interface DashboardSectionProps {
   title: string
   description?: string
-  icon: LucideIcon
+  icon: Icon
   tone?: DashboardSectionTone
   children: ReactNode
   className?: string
@@ -51,7 +40,7 @@ interface DashboardSectionProps {
 
 /**
  * Thematic group of dashboard rows. Heading is a real `h2`; the icon is decorative.
- * Accent is a hairline, a tinted icon and a dot — no filled backgrounds.
+ * Accent is a tinted icon and a dot — no filled backgrounds.
  */
 export function DashboardSection({
   title,
@@ -64,16 +53,13 @@ export function DashboardSection({
   const headingId = useId()
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className={cn('min-w-0 border-l-2 pl-3', TONE_BORDER[tone], className)}
-    >
+    <section aria-labelledby={headingId} className={cn('min-w-0', className)}>
       <header className="mb-2 flex items-start gap-2">
-        <Icon aria-hidden className={cn('mt-0.5 size-3.5 shrink-0', TONE_ICON[tone])} />
+        <Icon aria-hidden className={cn('mt-1 size-4 shrink-0', TONE_ICON[tone])} />
         <div className="min-w-0">
           <h2
             id={headingId}
-            className="flex items-center gap-1.5 text-xs font-semibold tracking-tight"
+            className="flex items-center gap-1.5 text-lg leading-tight font-semibold tracking-tight"
           >
             <span
               aria-hidden

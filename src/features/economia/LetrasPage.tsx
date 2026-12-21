@@ -136,7 +136,7 @@ export function LetrasPage() {
             <GlossaryText text="LECAPs y BONCAPs" />
           </h1>
           <p className="text-muted-foreground text-xs">
-            <GlossaryText text="Letras del Tesoro capitalizables · BONCAP si el ticker empieza con T · curva por días al vencimiento." />
+            <GlossaryText text="Letras del Tesoro capitalizables. Si el ticker empieza con T, se trata de un BONCAP. La curva se arma por días al vencimiento." />
           </p>
         </div>
         <EconomiaSubNav />
