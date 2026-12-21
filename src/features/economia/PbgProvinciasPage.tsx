@@ -15,6 +15,7 @@ import {
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
+import { PbgShareCartogram } from '@/features/economia/components/PbgShareCartogram'
 import { ProvinceSectorStackedChart } from '@/features/economia/components/ProvinceSectorStackedChart'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
@@ -38,6 +39,7 @@ import {
   nationalIndexSeries,
   nationalVab,
   provinceIndexSeries,
+  provinceVabRows,
   provinciaDisplayName,
   provinciaChartLabel,
   rankingProvincias,
@@ -50,6 +52,7 @@ import {
   yearEstado,
   type PbgProvinciasMetric,
 } from '@/features/economia/lib/pbg-provincias'
+import { VAB_CARTOGRAM_FOOTNOTE } from '@/features/economia/lib/pbg-vab-cartogram'
 import {
   useActividadProvinciaRamas,
   useActividadProvinciasCatalogo,
@@ -114,6 +117,21 @@ export function PbgProvinciasPage() {
     if (anio == null) return {}
     return mapValuesByProvincia({ rows: vab, anio, metric })
   }, [anio, metric, vab])
+
+  const cartogramProvinces = useMemo(() => {
+    if (anio == null) return []
+    return provinceVabRows(vab, anio).flatMap((row) => {
+      if (!row.provinciaId || !Number.isFinite(row.participacion)) return []
+      return [
+        {
+          id: row.provinciaId,
+          nombre: provinciaDisplayName(row.provinciaId, catalogo, row.provincia),
+          share: row.participacion,
+          valor: row.valor,
+        },
+      ]
+    })
+  }, [anio, catalogo, vab])
 
   const residual = anio != null ? residualVab(vab, anio) : undefined
   const seriesIds = useMemo(
@@ -358,6 +376,44 @@ export function PbgProvinciasPage() {
             ? ` No distribuido: ${formatSharePct(residual.participacion)} del total.`
             : ''}
         </MapLegendNote>
+      </DashboardPanel>
+
+      <DashboardPanel
+        title="Peso de cada provincia en el valor agregado"
+        description={`Participación en el total · ${yearLabel}`}
+        panelKey="pbg-cartograma-vab"
+        loading={loading}
+        error={error ? 'No se pudo cargar el valor agregado provincial' : null}
+        empty={!loading && !error && cartogramProvinces.length === 0}
+        sources={SOURCE_VAB}
+        updatedAt={lastFecha ?? undefined}
+        contentClassName="min-w-0"
+      >
+        <div className="grid min-w-0 gap-3 lg:grid-cols-[13rem_minmax(0,1fr)]">
+          <MapControls className="min-w-0 max-w-full">
+            <MapYearSlider
+              value={anio}
+              min={minYear}
+              max={maxYear}
+              disabled={years.length === 0}
+              onChange={onYearChange}
+              hint={
+                anio != null && yearEstado(vab, anio)
+                  ? `Dato ${yearEstado(vab, anio)}`
+                  : undefined
+              }
+            />
+          </MapControls>
+          <PbgShareCartogram
+            provinces={cartogramProvinces}
+            selectedId={selectedId}
+            onSelect={onSelectProvincia}
+            formatValor={(value) =>
+              `${Math.round(value).toLocaleString('es-AR')} millones`
+            }
+          />
+        </div>
+        <MapLegendNote>{VAB_CARTOGRAM_FOOTNOTE}</MapLegendNote>
       </DashboardPanel>
 
       <div className="grid min-w-0 gap-3 lg:grid-cols-2 [&>*]:min-w-0">

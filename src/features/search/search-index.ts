@@ -622,6 +622,11 @@ function registerBlocks(): SearchEntry[] {
       panelKey: 'pbg-mapa-provincias',
       keywords: ['mapa', 'provincias', 'vab'],
     },
+    {
+      title: 'Peso de cada provincia en el valor agregado',
+      panelKey: 'pbg-cartograma-vab',
+      keywords: ['cartograma', 'participacion', 'vab'],
+    },
     { title: 'Ranking de provincias', panelKey: 'pbg-ranking-provincias' },
     { title: 'Composición por sector', panelKey: 'pbg-composicion-sectores' },
     { title: 'Índice de valor agregado', panelKey: 'pbg-serie-provincia' },
