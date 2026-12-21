@@ -14,11 +14,14 @@ import {
 } from '@/lib/choropleth'
 import { escapeHtml } from '@/lib/format'
 import {
+  choroplethFillColor,
   denseLabelRank,
   featureCentroid,
   formatMapUnitLabel,
   isLabelableMapValue,
   isNameOnlyMapWidth,
+  mapLabelPaintForBackground,
+  mapLabelPaintForFill,
   mapLabelStateStyle,
   mapLabelTextStyle,
   type DenseLabelCandidate,
@@ -133,19 +136,40 @@ export function WorldChoroplethMap({
       scaledMax = robust.max
     }
 
+    const fillMax = scaledMax === scaledMin ? scaledMin + 1 : scaledMax
+    const highlightPaint = mapLabelPaintForFill(tokens.chart3)
     const data = geoQuery.data.features.map((feature) => {
       const iso3 = feature.properties.iso3
       const raw = values[iso3]
       const hasValue = raw != null && Number.isFinite(raw)
       const painted = robust ? (robust.transform(raw) ?? undefined) : hasValue ? raw : undefined
+      const selected = selectedIso3 === iso3
+      const fill = selected
+        ? tokens.chart3
+        : choroplethFillColor({
+            painted,
+            hasValue,
+            emptyColor,
+            ramp,
+            piecewise: false,
+            min: scaledMin,
+            max: fillMax,
+          })
+      const paint = mapLabelPaintForFill(fill)
       return {
         name: iso3,
         id: iso3,
         value: painted,
         raw: hasValue ? raw : null,
-        selected: selectedIso3 === iso3,
-        itemStyle: hasValue ? undefined : { areaColor: emptyColor },
-        label: { show: false },
+        selected,
+        itemStyle: selected
+          ? { areaColor: tokens.chart3 }
+          : hasValue
+            ? undefined
+            : { areaColor: emptyColor },
+        label: { show: false, ...paint },
+        emphasis: { label: { ...highlightPaint } },
+        select: { label: { ...highlightPaint } },
       }
     })
 
@@ -221,16 +245,27 @@ export function WorldChoroplethMap({
             areaColor: emptyColor,
           },
           emphasis: {
-            label: mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
-            itemStyle: { areaColor: undefined, borderWidth: 1 },
+            label: {
+              ...mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
+              ...highlightPaint,
+            },
+            itemStyle: { areaColor: tokens.chart3, borderWidth: 1 },
           },
           select: {
-            label: mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
-            itemStyle: { borderColor: tokens.foreground, borderWidth: 1.2 },
+            label: {
+              ...mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
+              ...highlightPaint,
+            },
+            itemStyle: {
+              areaColor: tokens.chart3,
+              borderColor: tokens.foreground,
+              borderWidth: 1.2,
+            },
           },
           label: {
             show: labelsVisible,
             ...mapLabelTextStyle(isDark, nameOnlyLabels),
+            ...mapLabelPaintForBackground(isDark),
             formatter: (params: unknown) => {
               const p = params as {
                 data?: { id?: string; raw?: number | null }

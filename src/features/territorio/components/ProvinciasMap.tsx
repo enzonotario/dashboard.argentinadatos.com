@@ -4,8 +4,10 @@ import { MapChromeControls } from '@/components/charts/MapChromeControls'
 import echarts, { type EChartsMapOption } from '@/lib/echarts-map'
 import { useChartThemeTokens } from '@/lib/chart-theme'
 import {
+  choroplethFillColor,
   formatMapUnitLabel,
   isNameOnlyMapWidth,
+  mapLabelPaintForFill,
   mapLabelStateStyle,
   mapLabelTextStyle,
   provinceMapShortName,
@@ -85,20 +87,39 @@ export function ProvinciasMap({
   )
 
   const option = useMemo<EChartsMapOption>(() => {
+    const finite = rows
+      .map((r) => r.poblacion)
+      .filter((value): value is number => value != null && Number.isFinite(value))
+    const fillMin = finite.length ? Math.min(...finite) : 0
+    const fillMax = finite.length ? Math.max(...finite) : 1
+    const ramp = ['#e8eefc', tokens.chart1]
+    const highlightPaint = mapLabelPaintForFill(tokens.chart3)
     const data = rows.map((r) => {
       const hasValue = r.poblacion != null && Number.isFinite(r.poblacion)
+      const selected = selectedId === r.id
+      const fill = selected
+        ? tokens.chart3
+        : choroplethFillColor({
+            painted: hasValue ? (r.poblacion as number) : undefined,
+            hasValue,
+            emptyColor: tokens.border,
+            ramp,
+            piecewise: false,
+            min: fillMin,
+            max: fillMax === fillMin ? fillMin + 1 : fillMax,
+          })
+      const paint = mapLabelPaintForFill(fill)
       return {
         name: r.nombre,
         value: hasValue ? (r.poblacion as number) : undefined,
         id: r.id,
         raw: hasValue ? r.poblacion : null,
-        selected: selectedId === r.id,
-        label: { show: labelsVisible && hasValue },
+        selected,
+        label: { show: labelsVisible && hasValue, ...paint },
+        emphasis: { label: { ...highlightPaint } },
+        select: { label: { ...highlightPaint } },
       }
     })
-    const finite = data
-      .map((d) => d.raw)
-      .filter((value): value is number => value != null && Number.isFinite(value))
 
     return {
       animation: false,

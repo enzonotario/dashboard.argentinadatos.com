@@ -22,23 +22,144 @@ export function isNameOnlyMapWidth(mapWidth: number): boolean {
   )
 }
 
-export function mapLabelTextStyle(isDark: boolean, compact: boolean) {
+export interface MapLabelPaint {
+  color: string
+  textBorderColor: string
+  textBorderWidth: number
+}
+
+const MAP_LABEL_HALO_WIDTH = 2
+/** Dark fills below this relative luminance take near-white label text. */
+const MAP_LABEL_DARK_FILL_LUMINANCE = 0.4
+
+export function mapLabelTextStyle(_isDark: boolean, compact: boolean) {
   return {
     fontSize: compact ? 9 : 10,
     lineHeight: compact ? 11 : 12,
     fontFamily: 'IBM Plex Sans, sans-serif',
-    color: isDark ? '#f8fafc' : '#111827',
-    textBorderColor: isDark ? '#0f172a' : '#ffffff',
-    textBorderWidth: 2,
+    textBorderWidth: MAP_LABEL_HALO_WIDTH,
   }
 }
 
-/** Emphasis/select must reuse the normal label paint so selected units stay readable. */
+/** Emphasis/select keep the per-item label paint; only type metrics live here. */
 export function mapLabelStateStyle(isDark: boolean, compact: boolean, show: boolean) {
   return {
     show,
     ...mapLabelTextStyle(isDark, compact),
   }
+}
+
+function parseMapLabelRgb(color: string): [number, number, number] | null {
+  const hex = color.trim().match(/^#([0-9a-f]{6})$/i)
+  if (hex) {
+    const n = Number.parseInt(hex[1]!, 16)
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+  }
+  const rgb = color.trim().match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i)
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])]
+  return null
+}
+
+function srgbChannel(channel: number): number {
+  const s = channel / 255
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+}
+
+/** WCAG relative luminance of a CSS hex/rgb color. Unknown colors count as dark. */
+export function relativeLuminance(color: string): number {
+  const rgb = parseMapLabelRgb(color)
+  if (!rgb) return 0
+  return (
+    0.2126 * srgbChannel(rgb[0]) +
+    0.7152 * srgbChannel(rgb[1]) +
+    0.0722 * srgbChannel(rgb[2])
+  )
+}
+
+function paintForDarkSurface(): MapLabelPaint {
+  return {
+    color: '#fff',
+    textBorderColor: 'rgba(0,0,0,.55)',
+    textBorderWidth: MAP_LABEL_HALO_WIDTH,
+  }
+}
+
+function paintForLightSurface(): MapLabelPaint {
+  return {
+    color: '#111',
+    textBorderColor: 'rgba(255,255,255,.7)',
+    textBorderWidth: MAP_LABEL_HALO_WIDTH,
+  }
+}
+
+/** Label paint from the unit fill: dark fill → light text, light fill → dark text. */
+export function mapLabelPaintForFill(fill: string): MapLabelPaint {
+  return relativeLuminance(fill) < MAP_LABEL_DARK_FILL_LUMINANCE
+    ? paintForDarkSurface()
+    : paintForLightSurface()
+}
+
+/** Labels sitting on the page background follow the theme, not the unit fill. */
+export function mapLabelPaintForBackground(isDark: boolean): MapLabelPaint {
+  return isDark ? paintForDarkSurface() : paintForLightSurface()
+}
+
+export function colorAtRamp(ramp: string[], t: number): string {
+  if (ramp.length === 0) return '#888888'
+  if (ramp.length === 1) return ramp[0]!
+  const x = Math.max(0, Math.min(1, t)) * (ramp.length - 1)
+  const i = Math.min(ramp.length - 2, Math.floor(x))
+  const frac = x - i
+  const a = parseMapLabelRgb(ramp[i]!)
+  const b = parseMapLabelRgb(ramp[i + 1]!)
+  if (!a || !b) return ramp[Math.round(x)] ?? ramp[0]!
+  const mix = (channel: 0 | 1 | 2) =>
+    Math.round(a[channel] + (b[channel] - a[channel]) * frac)
+  return `rgb(${mix(0)}, ${mix(1)}, ${mix(2)})`
+}
+
+/** Resolve the visualMap / quantile fill ECharts paints for a data value. */
+export function choroplethFillColor(args: {
+  painted: number | undefined
+  hasValue: boolean
+  emptyColor: string
+  ramp: string[]
+  piecewise: boolean
+  pieces?: Array<{ min: number; max: number }>
+  min: number
+  max: number
+}): string {
+  if (!args.hasValue || args.painted == null || !Number.isFinite(args.painted)) {
+    return args.emptyColor
+  }
+  if (args.piecewise && args.pieces && args.pieces.length > 0) {
+    const last = args.pieces.length - 1
+    let index = args.pieces.findIndex(
+      (piece, i) =>
+        args.painted! >= piece.min &&
+        (i === last ? args.painted! <= piece.max : args.painted! < piece.max),
+    )
+    if (index < 0) {
+      index = args.painted >= args.pieces[last]!.max ? last : 0
+    }
+    const t = last <= 0 ? 0 : index / last
+    return colorAtRamp(args.ramp, t)
+  }
+  const span = args.max - args.min
+  const t = span === 0 ? 0 : (args.painted - args.min) / span
+  return colorAtRamp(args.ramp, t)
+}
+
+/**
+ * Province labels nudged well outside the polygon sit on the page background.
+ * Tierra del Fuego is excluded: its offset lands on Isla Grande, not the canvas.
+ */
+export function provinceLabelOverBackground(
+  id: string,
+  offset: [number, number] | undefined,
+): boolean {
+  if (!offset || id === '94') return false
+  return Math.hypot(offset[0], offset[1]) >= 22
 }
 
 /** Two-line label: short name, then the tooltip-formatted value. Empty if no data. */

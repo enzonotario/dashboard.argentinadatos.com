@@ -5,15 +5,21 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import echarts, { type EChartsMapOption } from '@/lib/echarts-map'
 import { useChartThemeTokens } from '@/lib/chart-theme'
 import {
+  choroplethFillColor,
+  colorAtRamp,
   denseLabelRank,
   featureCentroid,
   formatMapUnitLabel,
   isLabelableMapValue,
   isNameOnlyMapWidth,
+  mapLabelPaintForBackground,
+  mapLabelPaintForFill,
   mapLabelStateStyle,
   mapLabelTextStyle,
+  provinceLabelOverBackground,
   provinceMapShortName,
   type DenseLabelCandidate,
+  type MapLabelPaint,
 } from '@/lib/map-labels'
 import {
   boundingCoordsFromFeatures,
@@ -164,31 +170,6 @@ function defaultFormatter(value: number): string {
 
 /** Below this map width the visualMap sits under the chart so it cannot cover Patagonia. */
 const COMPACT_LEGEND_MAX_WIDTH = 640
-
-function parseCssRgb(color: string): [number, number, number] | null {
-  const hex = color.trim().match(/^#([0-9a-f]{6})$/i)
-  if (hex) {
-    const n = Number.parseInt(hex[1]!, 16)
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-  }
-  const rgb = color.trim().match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i)
-  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])]
-  return null
-}
-
-function colorAtRamp(ramp: string[], t: number): string {
-  if (ramp.length === 0) return '#888888'
-  if (ramp.length === 1) return ramp[0]!
-  const x = Math.max(0, Math.min(1, t)) * (ramp.length - 1)
-  const i = Math.min(ramp.length - 2, Math.floor(x))
-  const frac = x - i
-  const a = parseCssRgb(ramp[i]!)
-  const b = parseCssRgb(ramp[i + 1]!)
-  if (!a || !b) return ramp[Math.round(x)] ?? ramp[0]!
-  const mix = (channel: 0 | 1 | 2) =>
-    Math.round(a[channel] + (b[channel] - a[channel]) * frac)
-  return `rgb(${mix(0)}, ${mix(1)}, ${mix(2)})`
-}
 
 type CompactLegendModel =
   | {
@@ -455,6 +436,19 @@ export function ChoroplethMap({
           : pointSymbolSize(point.value, maxPointValue),
     }))
 
+    const usePiecewise =
+      !robust && !diverging && (legend === 'piecewise' || scale === 'quantile')
+    const pieces = usePiecewise
+      ? piecesFromBreaks(
+          scale === 'quantile'
+            ? quantileBreaks(scaledFinite, 6)
+            : quantileBreaks(scaledFinite.length ? scaledFinite : [0, 1], 5),
+        )
+      : undefined
+    const continuousMaxForFill = scaledMax === scaledMin ? scaledMin + 1 : scaledMax
+    const backgroundPaint = mapLabelPaintForBackground(isDark)
+    const highlightPaint = mapLabelPaintForFill(tokens.chart3)
+
     const data = features.map((feature) => {
       const id = feature.properties.id
       const raw = values[id]
@@ -474,29 +468,42 @@ export function ChoroplethMap({
           ? scaledLabelOffset(PROVINCE_LABEL_OFFSET[id], mapWidth)
           : undefined
       const showItemLabel = labelsVisible && hasValue && !denseLabels
+      const selected = selectedSet.has(id)
+      const fill = selected
+        ? tokens.chart3
+        : choroplethFillColor({
+            painted,
+            hasValue,
+            emptyColor,
+            ramp,
+            piecewise: usePiecewise,
+            pieces,
+            min: scaledMin,
+            max: continuousMaxForFill,
+          })
+      const overBackground = provinceLabelOverBackground(id, labelOffset)
+      const paint: MapLabelPaint = overBackground
+        ? backgroundPaint
+        : mapLabelPaintForFill(fill)
+      const statePaint: MapLabelPaint = overBackground
+        ? backgroundPaint
+        : highlightPaint
       return {
         name: id,
         id,
         value: painted,
         raw: hasValue ? raw : null,
-        selected: selectedSet.has(id),
+        selected,
         itemStyle: hasValue ? undefined : { areaColor: emptyColor },
         label: {
           show: showItemLabel,
+          ...paint,
           ...(labelOffset ? { offset: labelOffset } : {}),
         },
+        emphasis: { label: { ...statePaint } },
+        select: { label: { ...statePaint } },
       }
     })
-
-    const usePiecewise =
-      !robust && !diverging && (legend === 'piecewise' || scale === 'quantile')
-    const pieces = usePiecewise
-      ? piecesFromBreaks(
-          scale === 'quantile'
-            ? quantileBreaks(scaledFinite, 6)
-            : quantileBreaks(scaledFinite.length ? scaledFinite : [0, 1], 5),
-        )
-      : undefined
     const legendText =
       legendEnds ??
       (diverging
