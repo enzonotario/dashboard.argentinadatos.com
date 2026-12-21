@@ -1,7 +1,15 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { MapChromeControls } from '@/components/charts/MapChromeControls'
 import echarts, { type EChartsMapOption } from '@/lib/echarts-map'
 import { useChartThemeTokens } from '@/lib/chart-theme'
+import {
+  formatMapUnitLabel,
+  isNameOnlyMapWidth,
+  mapLabelStateStyle,
+  mapLabelTextStyle,
+  provinceMapShortName,
+} from '@/lib/map-labels'
 import type { ProvinciaRankingRow } from '@/types/territorio'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +24,8 @@ interface ProvinciasMapProps {
   onSelect?: (id: string) => void
   className?: string
   height?: number
+  /** Initial visibility of on-map labels. Default true. */
+  showLabels?: boolean
 }
 
 export function ProvinciasMap({
@@ -24,10 +34,18 @@ export function ProvinciasMap({
   onSelect,
   className,
   height = 420,
+  showLabels = true,
 }: ProvinciasMapProps) {
   const [ready, setReady] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [mapWidth, setMapWidth] = useState(0)
+  const [labelsVisible, setLabelsVisible] = useState(showLabels)
   const tokens = useChartThemeTokens()
+  const chartRef = useRef<ReactEChartsCore>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const isDark =
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  const nameOnlyLabels = isNameOnlyMapWidth(mapWidth)
 
   useEffect(() => {
     let cancelled = false
@@ -49,30 +67,55 @@ export function ProvinciasMap({
     }
   }, [])
 
+  useEffect(() => {
+    const wrap = wrapRef.current
+    if (!wrap) return
+    const observer = new ResizeObserver(() => {
+      setMapWidth(wrap.clientWidth)
+      chartRef.current?.getEchartsInstance()?.resize()
+    })
+    observer.observe(wrap)
+    setMapWidth(wrap.clientWidth)
+    return () => observer.disconnect()
+  }, [ready])
+
+  const formatPoblacion = useCallback(
+    (value: number) => Math.round(value).toLocaleString('es-AR'),
+    [],
+  )
+
   const option = useMemo<EChartsMapOption>(() => {
-    const data = rows
-      .filter((r) => r.poblacion != null)
-      .map((r) => ({
+    const data = rows.map((r) => {
+      const hasValue = r.poblacion != null && Number.isFinite(r.poblacion)
+      return {
         name: r.nombre,
-        value: r.poblacion as number,
+        value: hasValue ? (r.poblacion as number) : undefined,
         id: r.id,
-      }))
+        raw: hasValue ? r.poblacion : null,
+        selected: selectedId === r.id,
+        label: { show: labelsVisible && hasValue },
+      }
+    })
+    const finite = data
+      .map((d) => d.raw)
+      .filter((value): value is number => value != null && Number.isFinite(value))
 
     return {
       animation: false,
       tooltip: {
         trigger: 'item',
         formatter: (params: unknown) => {
-          const p = params as { name?: string; value?: number }
-          if (p.value == null || !Number.isFinite(p.value)) {
+          const p = params as { name?: string; data?: { raw?: number | null } }
+          const raw = p.data?.raw
+          if (raw == null || !Number.isFinite(raw)) {
             return `${p.name ?? ''}: sin dato`
           }
-          return `${p.name}<br/>Población: ${Math.round(p.value).toLocaleString('es-AR')}`
+          return `${p.name}<br/>Población: ${formatPoblacion(raw)}`
         },
       },
       visualMap: {
-        min: data.length ? Math.min(...data.map((d) => d.value)) : 0,
-        max: data.length ? Math.max(...data.map((d) => d.value)) : 1,
+        min: finite.length ? Math.min(...finite) : 0,
+        max: finite.length ? Math.max(...finite) : 1,
         left: 8,
         bottom: 8,
         text: ['Mayor', 'Menor'],
@@ -103,17 +146,50 @@ export function ProvinciasMap({
             borderColor: tokens.border,
             borderWidth: 0.6,
           },
+          label: {
+            show: labelsVisible,
+            ...mapLabelTextStyle(isDark, nameOnlyLabels),
+            formatter: (params: unknown) => {
+              const p = params as {
+                name?: string
+                data?: { id?: string; raw?: number | null }
+              }
+              const short = provinceMapShortName(p.data?.id ?? '', p.name)
+              return formatMapUnitLabel(
+                short,
+                p.data?.raw,
+                formatPoblacion,
+                nameOnlyLabels,
+              )
+            },
+          },
+          labelLayout: labelsVisible ? { hideOverlap: false } : undefined,
           emphasis: {
-            label: { show: true, fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
+            label: mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
             itemStyle: { areaColor: tokens.chart3 },
           },
           select: {
             itemStyle: { areaColor: tokens.chart3 },
+            label: mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
           },
         },
       ],
     }
-  }, [rows, tokens])
+  }, [
+    rows,
+    tokens,
+    labelsVisible,
+    selectedId,
+    isDark,
+    nameOnlyLabels,
+    formatPoblacion,
+  ])
+
+  const resetRoam = useCallback(() => {
+    chartRef.current?.getEchartsInstance()?.setOption({
+      series: [{ id: 'provincias', zoom: 1, center: null }],
+    })
+  }, [])
 
   const onEvents = useMemo(
     () => ({
@@ -149,14 +225,20 @@ export function ProvinciasMap({
   }
 
   return (
-    <div className={cn('w-full', className)} style={{ height }}>
+    <div ref={wrapRef} className={cn('relative w-full', className)} style={{ height }}>
       <ReactEChartsCore
+        ref={chartRef}
         echarts={echarts}
         option={option}
         style={{ height: '100%', width: '100%' }}
         notMerge
         onEvents={onEvents}
         opts={{ renderer: 'canvas' }}
+      />
+      <MapChromeControls
+        onResetZoom={resetRoam}
+        labelsVisible={labelsVisible}
+        onLabelsVisibleChange={setLabelsVisible}
       />
       {selectedId ? (
         <span className="sr-only">Provincia seleccionada: {selectedId}</span>

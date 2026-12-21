@@ -1,6 +1,8 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { MapChromeControls } from '@/components/charts/MapChromeControls'
+import { useDenseMapLabelCull } from '@/components/charts/useDenseMapLabelCull'
 import { useMapIsMobile } from '@/components/map-explorer/use-map-is-mobile'
 import echarts, { type EChartsMapOption } from '@/lib/echarts-map'
 import { useChartThemeTokens } from '@/lib/chart-theme'
@@ -11,8 +13,17 @@ import {
   type ChoroplethPalette,
 } from '@/lib/choropleth'
 import { escapeHtml } from '@/lib/format'
+import {
+  denseLabelRank,
+  featureCentroid,
+  formatMapUnitLabel,
+  isLabelableMapValue,
+  isNameOnlyMapWidth,
+  mapLabelStateStyle,
+  mapLabelTextStyle,
+  type DenseLabelCandidate,
+} from '@/lib/map-labels'
 import { cn } from '@/lib/utils'
-import { CAPTURE_EXCLUDE_ATTR } from '@/lib/panel-capture'
 
 const MAP_KEY = 'ad-geo-world-110m'
 const GEO_URL = '/geo/world-countries-110m.geojson'
@@ -55,6 +66,7 @@ export function WorldChoroplethMap({
   diverging = false,
   className,
   height = 'fill',
+  showLabels = true,
 }: {
   values: Record<string, number | null>
   names?: Record<string, string>
@@ -65,6 +77,8 @@ export function WorldChoroplethMap({
   diverging?: boolean
   className?: string
   height?: number | 'fill'
+  /** Initial visibility of on-map labels. Default true. */
+  showLabels?: boolean
 }) {
   const geoQuery = useQuery({
     queryKey: ['geo', 'world', '110m'],
@@ -75,7 +89,9 @@ export function WorldChoroplethMap({
   const chartRef = useRef<ReactEChartsCore>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const [mapWidth, setMapWidth] = useState(0)
+  const [labelsVisible, setLabelsVisible] = useState(showLabels)
   const mobile = useMapIsMobile()
+  const nameOnlyLabels = isNameOnlyMapWidth(mapWidth)
   const isDark =
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   const ramp = useMemo(
@@ -129,6 +145,7 @@ export function WorldChoroplethMap({
         raw: hasValue ? raw : null,
         selected: selectedIso3 === iso3,
         itemStyle: hasValue ? undefined : { areaColor: emptyColor },
+        label: { show: false },
       }
     })
 
@@ -204,14 +221,32 @@ export function WorldChoroplethMap({
             areaColor: emptyColor,
           },
           emphasis: {
-            label: { show: false },
+            label: mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
             itemStyle: { areaColor: undefined, borderWidth: 1 },
           },
           select: {
-            label: { show: false },
+            label: mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
             itemStyle: { borderColor: tokens.foreground, borderWidth: 1.2 },
           },
-          label: { show: false },
+          label: {
+            show: labelsVisible,
+            ...mapLabelTextStyle(isDark, nameOnlyLabels),
+            formatter: (params: unknown) => {
+              const p = params as {
+                data?: { id?: string; raw?: number | null }
+                name?: string
+              }
+              const iso3 = p.data?.id ?? p.name ?? ''
+              const nombre = names?.[iso3] ?? iso3
+              return formatMapUnitLabel(
+                nombre,
+                p.data?.raw,
+                valueFormatter,
+                nameOnlyLabels,
+              )
+            },
+          },
+          labelLayout: undefined,
         },
       ],
     } as EChartsMapOption
@@ -226,7 +261,44 @@ export function WorldChoroplethMap({
     tokens,
     valueFormatter,
     values,
+    labelsVisible,
+    nameOnlyLabels,
   ])
+
+  const denseCandidates = useMemo<DenseLabelCandidate[]>(() => {
+    if (!geoQuery.data) return []
+    const out: DenseLabelCandidate[] = []
+    for (const feature of geoQuery.data.features) {
+      const iso3 = feature.properties.iso3
+      const raw = values[iso3]
+      if (!isLabelableMapValue(raw)) continue
+      const centroid = featureCentroid(feature.geometry)
+      if (!centroid) continue
+      const nombre = names?.[iso3] ?? feature.properties.nombre ?? iso3
+      out.push({
+        id: iso3,
+        lon: centroid[0],
+        lat: centroid[1],
+        text: formatMapUnitLabel(nombre, raw, valueFormatter, nameOnlyLabels),
+        rank: denseLabelRank(raw),
+      })
+    }
+    return out
+  }, [geoQuery.data, names, nameOnlyLabels, valueFormatter, values])
+
+  const denseFinder = useMemo(() => ({ seriesIndex: 0 }), [])
+
+  useDenseMapLabelCull({
+    chartRef,
+    enabled: Boolean(option),
+    labelsVisible,
+    candidates: denseCandidates,
+    seriesId: 'world-choropleth',
+    finder: denseFinder,
+    isDark,
+    compact: nameOnlyLabels,
+    revision: option,
+  })
 
   const resetRoam = useCallback(() => {
     chartRef.current?.getEchartsInstance()?.setOption({
@@ -270,14 +342,11 @@ export function WorldChoroplethMap({
           onEvents={onEvents}
           opts={{ renderer: 'canvas' }}
         />
-        <button
-          type="button"
-          onClick={resetRoam}
-          {...{ [CAPTURE_EXCLUDE_ATTR]: '' }}
-          className="border-border bg-background/90 text-muted-foreground hover:text-foreground absolute top-2 right-2 z-10 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] uppercase"
-        >
-          Restablecer zoom
-        </button>
+        <MapChromeControls
+          onResetZoom={resetRoam}
+          labelsVisible={labelsVisible}
+          onLabelsVisibleChange={setLabelsVisible}
+        />
       </>
     )
   }

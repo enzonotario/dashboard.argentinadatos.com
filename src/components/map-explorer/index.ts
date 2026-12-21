@@ -12,7 +12,7 @@
  *    - `summary`: one or more `<MapKpi>` cards
  *    - `aside`: `<DashboardPanel>` + `<MapRanking>` (top N + "Ver todos")
  *    - `map`: `<DashboardPanel panelKey="…">` wrapping `<ChoroplethMap>`
- *      (`level`, `palette`/`scale`, `showLabels`, `height="fill"`)
+ *      (`level`, `palette`/`scale`, `height="fill"`; labels on by default)
  *      Overlay opcional de puntos (sin cambio visual si no se usa):
  *      `points?: { id, name, lon, lat, value?, meta? }[]`,
  *      `pointsLabel` (nombre de serie/leyenda), `pointColor`,

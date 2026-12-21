@@ -469,7 +469,6 @@ export function PobrezaPage() {
               selectedIds={selectedDeptos}
               onSelect={selectDepartamento}
               height="fill"
-              showLabels={false}
               points={points}
               pointsLabel="Aglomerados EPH"
               pointSize={8}

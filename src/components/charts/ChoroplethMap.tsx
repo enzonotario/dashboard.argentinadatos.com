@@ -1,8 +1,20 @@
-import { CAPTURE_EXCLUDE_ATTR } from '@/lib/panel-capture'
+import { MapChromeControls } from '@/components/charts/MapChromeControls'
+import { useDenseMapLabelCull } from '@/components/charts/useDenseMapLabelCull'
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import echarts, { type EChartsMapOption } from '@/lib/echarts-map'
 import { useChartThemeTokens } from '@/lib/chart-theme'
+import {
+  denseLabelRank,
+  featureCentroid,
+  formatMapUnitLabel,
+  isLabelableMapValue,
+  isNameOnlyMapWidth,
+  mapLabelStateStyle,
+  mapLabelTextStyle,
+  provinceMapShortName,
+  type DenseLabelCandidate,
+} from '@/lib/map-labels'
 import {
   boundingCoordsFromFeatures,
   colorDomain,
@@ -71,7 +83,10 @@ export interface ChoroplethMapProps {
    * Defaults to the feature extent, ignoring latitudes south of -60.
    */
   boundingCoords?: [[number, number], [number, number]]
-  /** Draw province/department labels on the map. Default false. */
+  /**
+   * Initial visibility of on-map labels. Default true.
+   * The shared chrome checkbox "Ocultar etiquetas" toggles this per instance.
+   */
   showLabels?: boolean
   /** Short names keyed by feature id. Falls back to GeoJSON `nombre`. */
   labelNames?: Record<string, string>
@@ -105,22 +120,26 @@ export interface ChoroplethMapProps {
   invertScale?: boolean
 }
 
-/** Nudge labels off small province polygons so they do not cover neighbors. */
+/** Nudge two-line labels off small province polygons so they do not cover neighbors. */
 const PROVINCE_LABEL_OFFSET: Record<string, [number, number]> = {
-  '02': [42, -2], // CABA → Río de la Plata
-  '10': [-12, 22], // Catamarca, south on its own polygon
-  '18': [10, 8], // Corrientes
-  '22': [44, 18], // Chaco, onto the eastern body
-  '34': [18, -10], // Formosa
-  '38': [-6, -20], // Jujuy, north
-  '46': [8, 2], // La Rioja, stay on the province
-  '50': [-8, 22], // Mendoza, south of San Luis
-  '54': [30, 2], // Misiones, east
-  '66': [-34, 6], // Salta, west
-  '70': [-30, 6], // San Juan, west
-  '74': [18, 8], // San Luis, east
-  '86': [10, 10], // Santiago del Estero, away from Chaco
-  '90': [8, -4], // Tucumán, slight east toward its polygon
+  '02': [48, 6], // CABA → Río de la Plata
+  '06': [2, 18], // Buenos Aires, south of CABA
+  '10': [-38, -6], // Catamarca, west
+  '14': [8, 4], // Córdoba
+  '18': [34, 8], // Corrientes, east
+  '22': [30, -10], // Chaco, north-east
+  '30': [40, 8], // Entre Ríos, east
+  '34': [20, -12], // Formosa
+  '38': [-4, -18], // Jujuy, north
+  '46': [-18, -8], // La Rioja, north-west
+  '50': [-12, 16], // Mendoza, south
+  '54': [32, 2], // Misiones, east
+  '66': [-34, 0], // Salta, west
+  '70': [-44, 14], // San Juan, west-south
+  '74': [22, 10], // San Luis, east
+  '82': [28, 10], // Santa Fe, east of Córdoba
+  '86': [18, -4], // Santiago del Estero
+  '90': [8, -20], // Tucumán, north
   '94': [-100, 38], // Tierra del Fuego, onto Isla Grande (centroid includes Malvinas)
 }
 
@@ -129,7 +148,7 @@ function scaledLabelOffset(
   mapWidth: number,
 ): [number, number] | undefined {
   if (!offset) return undefined
-  const scale = mapWidth > 0 ? Math.max(0.45, Math.min(1, mapWidth / 720)) : 1
+  const scale = mapWidth > 0 ? Math.max(0.85, Math.min(1, mapWidth / 720)) : 1
   return [Math.round(offset[0] * scale), Math.round(offset[1] * scale)]
 }
 
@@ -297,7 +316,7 @@ export function ChoroplethMap({
   palette = 'blues',
   colors,
   boundingCoords,
-  showLabels = false,
+  showLabels = true,
   labelNames,
   legendEnds,
   centerZero = false,
@@ -316,7 +335,10 @@ export function ChoroplethMap({
   const wrapRef = useRef<HTMLDivElement>(null)
   const chartBoxRef = useRef<HTMLDivElement>(null)
   const [mapWidth, setMapWidth] = useState(0)
+  const [labelsVisible, setLabelsVisible] = useState(showLabels)
   const compactLegend = isCompactLegendWidth(mapWidth)
+  const nameOnlyLabels = isNameOnlyMapWidth(mapWidth)
+  const denseLabels = level === 'departamentos'
 
   const isDark =
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
@@ -403,7 +425,7 @@ export function ChoroplethMap({
 
     const bounds = boundingCoords ?? boundingCoordsFromFeatures(features)
     const layoutCenter: [string, string] = ['50%', '52%']
-    const layoutSize = showLabels && level === 'provincias' ? '84%' : '92%'
+    const layoutSize = labelsVisible && level === 'provincias' ? '96%' : '92%'
     const aspectScale = 0.85
     const scaleLimit = { min: 0.6, max: 12 }
     const overlayColor = pointColor ?? tokens.chart5
@@ -448,9 +470,10 @@ export function ChoroplethMap({
             : scaled
       }
       const labelOffset =
-        showLabels && level === 'provincias'
+        labelsVisible && level === 'provincias'
           ? scaledLabelOffset(PROVINCE_LABEL_OFFSET[id], mapWidth)
           : undefined
+      const showItemLabel = labelsVisible && hasValue && !denseLabels
       return {
         name: id,
         id,
@@ -458,7 +481,10 @@ export function ChoroplethMap({
         raw: hasValue ? raw : null,
         selected: selectedSet.has(id),
         itemStyle: hasValue ? undefined : { areaColor: emptyColor },
-        label: labelOffset ? { offset: labelOffset } : undefined,
+        label: {
+          show: showItemLabel,
+          ...(labelOffset ? { offset: labelOffset } : {}),
+        },
       }
     })
 
@@ -673,31 +699,32 @@ export function ChoroplethMap({
               borderWidth: level === 'departamentos' ? 0.45 : 0.8,
             },
             label: {
-              show: showLabels,
-              fontSize: mapWidth > 0 && mapWidth < 480 ? 7 : 10,
-              lineHeight: mapWidth > 0 && mapWidth < 480 ? 9 : 12,
-              fontFamily: 'IBM Plex Sans, sans-serif',
-              color: isDark ? '#f8fafc' : '#111827',
-              backgroundColor: isDark
-                ? 'rgba(15, 23, 42, 0.82)'
-                : 'rgba(255, 255, 255, 0.88)',
-              borderRadius: 2,
-              padding: [1, 3],
+              show: labelsVisible,
+              ...mapLabelTextStyle(isDark, nameOnlyLabels),
               formatter: (params: unknown) => {
                 const p = params as {
                   name?: string
                   data?: { id?: string; raw?: number | null }
                 }
                 const id = p.data?.id ?? p.name ?? ''
-                const short = labelNames?.[id] ?? propertiesById.get(id)?.nombre ?? id
-                const raw = p.data?.raw
-                if (raw == null || !Number.isFinite(raw)) return short
-                return `${short}\n${valueFormatter(raw)}`
+                const nombre = propertiesById.get(id)?.nombre ?? id
+                const short =
+                  level === 'provincias'
+                    ? provinceMapShortName(id, labelNames?.[id] ?? nombre)
+                    : (labelNames?.[id] ?? nombre)
+                return formatMapUnitLabel(
+                  short,
+                  p.data?.raw,
+                  valueFormatter,
+                  nameOnlyLabels,
+                )
               },
             },
-            labelLayout: showLabels ? { hideOverlap: false } : undefined,
+            labelLayout: labelsVisible && !denseLabels
+              ? { hideOverlap: false, moveOverlap: 'shiftY' }
+              : undefined,
             emphasis: {
-              label: { show: showLabels },
+              label: mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
               itemStyle: {
                 areaColor: tokens.chart3,
                 borderColor: tokens.foreground,
@@ -710,7 +737,7 @@ export function ChoroplethMap({
                 borderColor: tokens.foreground,
                 borderWidth: 1.2,
               },
-              label: { show: showLabels },
+              label: mapLabelStateStyle(isDark, nameOnlyLabels, labelsVisible),
             },
           },
           ...(hasPoints
@@ -757,8 +784,10 @@ export function ChoroplethMap({
     palette,
     colors,
     boundingCoords,
-    showLabels,
+    labelsVisible,
     labelNames,
+    nameOnlyLabels,
+    denseLabels,
     legendEnds,
     centerZero,
     robustScale,
@@ -796,6 +825,51 @@ export function ChoroplethMap({
     [onSelect, onPointClick],
   )
 
+  const denseCandidates = useMemo<DenseLabelCandidate[]>(() => {
+    if (!denseLabels || !geoQuery.data) return []
+    const out: DenseLabelCandidate[] = []
+    for (const feature of withoutPolarFeatures(geoQuery.data.features)) {
+      const id = feature.properties.id
+      const raw = values[id]
+      if (!isLabelableMapValue(raw)) continue
+      const centroid = featureCentroid(feature.geometry)
+      if (!centroid) continue
+      const nombre = labelNames?.[id] ?? feature.properties.nombre ?? id
+      out.push({
+        id,
+        lon: centroid[0],
+        lat: centroid[1],
+        text: formatMapUnitLabel(nombre, raw, valueFormatter, nameOnlyLabels),
+        rank: denseLabelRank(raw),
+      })
+    }
+    return out
+  }, [
+    denseLabels,
+    geoQuery.data,
+    values,
+    labelNames,
+    valueFormatter,
+    nameOnlyLabels,
+  ])
+
+  const denseFinder = useMemo(
+    () => (hasPoints ? { geoIndex: 0 } : { seriesIndex: 0 }),
+    [hasPoints],
+  )
+
+  useDenseMapLabelCull({
+    chartRef,
+    enabled: denseLabels && Boolean(chartModel),
+    labelsVisible,
+    candidates: denseCandidates,
+    seriesId: 'choropleth',
+    finder: denseFinder,
+    isDark,
+    compact: nameOnlyLabels,
+    revision: chartModel,
+  })
+
   const option = chartModel?.option ?? null
 
   let body: ReactNode
@@ -823,14 +897,11 @@ export function ChoroplethMap({
           onEvents={onEvents}
           opts={{ renderer: 'canvas' }}
         />
-        <button
-          type="button"
-          onClick={resetRoam}
-          {...{ [CAPTURE_EXCLUDE_ATTR]: '' }}
-          className="border-border bg-background/90 text-muted-foreground hover:text-foreground absolute top-2 right-2 z-10 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] uppercase"
-        >
-          Restablecer zoom
-        </button>
+        <MapChromeControls
+          onResetZoom={resetRoam}
+          labelsVisible={labelsVisible}
+          onLabelsVisibleChange={setLabelsVisible}
+        />
       </>
     )
   }

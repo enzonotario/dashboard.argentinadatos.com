@@ -376,7 +376,6 @@ export function NivelEducativoPage() {
               selectedId={selectedId}
               onSelect={select}
               height="fill"
-              showLabels={nivel === 'provincias'}
               tooltipExtra={(ctx) => {
                 const unidad = unidades.find((row) => row.id === ctx.id)
                 if (!unidad || !categoryId) return [`ID ${ctx.id}`]

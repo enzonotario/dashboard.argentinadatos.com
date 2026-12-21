@@ -478,7 +478,6 @@ export function ServiciosPage() {
               selectedId={selectedId}
               onSelect={select}
               height="fill"
-              showLabels={nivel === 'provincias'}
               points={overlayPoints}
               pointsLabel="Barrios populares"
               onPointClick={onPointClick}
