@@ -166,6 +166,17 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'indec',
     'sector externo',
   ],
+  '/economia/balance-cambiario': [
+    'balance cambiario',
+    'bcra',
+    'cuenta corriente',
+    'dolarizacion',
+    'billetes',
+    'fmi',
+    'reservas',
+    'mercado de cambios',
+    'sector externo',
+  ],
   '/economia/bonos': ['cer'],
   '/economia/bonos-usd': ['al30', 'gd30', 'mep'],
   '/economia/ons': ['obligaciones negociables'],
@@ -977,6 +988,39 @@ function registerBlocks(): SearchEntry[] {
       title: 'Activos, pasivos y posición neta',
       panelKey: 'balanza-pii',
       keywords: ['pii', 'activos', 'pasivos'],
+    },
+  ])
+  add('card', '/economia/balance-cambiario', 'Balance cambiario', [
+    { title: 'Cuenta corriente', panelKey: 'bc-kpi-cuenta-corriente' },
+    { title: 'Billetes sector privado', panelKey: 'bc-kpi-billetes' },
+    { title: 'Operaciones con el FMI', panelKey: 'bc-kpi-fmi' },
+    { title: 'Variación de reservas', panelKey: 'bc-kpi-reservas' },
+  ])
+  add('panel', '/economia/balance-cambiario', 'Balance cambiario', [
+    {
+      title: 'Cuenta corriente por componente',
+      panelKey: 'bc-cuenta-corriente',
+      keywords: ['cuenta corriente', 'bienes', 'servicios', 'cambiario'],
+    },
+    {
+      title: 'Compra-venta de billetes',
+      panelKey: 'bc-billetes',
+      keywords: ['dolarizacion', 'billetes', 'privado'],
+    },
+    {
+      title: 'Cuenta financiera',
+      panelKey: 'bc-cuenta-financiera',
+      keywords: ['financiera', 'fmi', 'inversion'],
+    },
+    {
+      title: 'Variación de reservas por transacciones',
+      panelKey: 'bc-variacion-reservas',
+      keywords: ['reservas', 'bcra'],
+    },
+    {
+      title: 'Detalle mensual',
+      panelKey: 'bc-detalle',
+      keywords: ['detalle', 'conceptos', 'mes'],
     },
   ])
   add('card', '/economia/actividad-economica', 'Actividad', [

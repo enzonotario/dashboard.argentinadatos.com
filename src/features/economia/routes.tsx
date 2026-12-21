@@ -259,6 +259,14 @@ export function createEconomiaRoutes(parent: AnyRoute) {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/economia/balance-cambiario',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/BalanceCambiarioPage'),
+        'BalanceCambiarioPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/economia/bonos',
       component: lazyRouteComponent(
         () => import('@/features/economia/BonosPage'),

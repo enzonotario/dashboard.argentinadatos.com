@@ -121,6 +121,11 @@ export {
   usePosicionInversion,
 } from '@/hooks/economia/use-sector-externo'
 export {
+  useBalanceCambiario,
+  useBalanceCambiarioMeta,
+  useBalanceCambiarioConceptos,
+} from '@/hooks/economia/use-balance-cambiario'
+export {
   useCanastas,
   useCanastasMeta,
   useCanastasHogares,

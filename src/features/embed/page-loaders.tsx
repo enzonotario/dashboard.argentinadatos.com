@@ -189,6 +189,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/balance-cambiario',
+    load: () =>
+      import('@/features/economia/BalanceCambiarioPage').then((m) => ({
+        default: m.BalanceCambiarioPage,
+      })),
+  },
+  {
     path: '/economia/bonos',
     load: () =>
       import('@/features/economia/BonosPage').then((m) => ({

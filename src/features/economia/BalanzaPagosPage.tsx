@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { ChartLine, GlobeHemisphereWest, Stack } from '@phosphor-icons/react'
 import { HorizontalBarChart } from '@/components/charts/HorizontalBarChart'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
@@ -208,7 +209,14 @@ export function BalanzaPagosPage() {
             publicado es {formatQuarter(latestBopFecha)}
             {latestBopProvisional ? ', con dato provisorio' : ''}. La posición
             de inversión internacional trae saldos anuales a fin de año entre
-            2006 y 2015.
+            2006 y 2015.{' '}
+            <Link
+              to="/economia/balance-cambiario"
+              className="underline-offset-2 hover:underline"
+            >
+              Ver balance cambiario del BCRA
+            </Link>
+            .
           </p>
         </div>
         <EconomiaSubNav />
