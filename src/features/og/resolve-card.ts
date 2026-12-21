@@ -87,6 +87,7 @@ import { fetchIpcSeries } from '@/services/ipc'
 import { fetchSalarios } from '@/services/salarios'
 import { fetchComercioExteriorPaisesAnual } from '@/services/comercio-exterior'
 import { fetchComercioExteriorProvinciasAnual } from '@/services/comercio-exterior-provincias'
+import { fetchActividadProvinciasVab } from '@/services/actividad-provincias'
 import { fetchCanastas } from '@/services/canastas'
 import { fetchConsumoVentas } from '@/services/consumo'
 import { constantIndexSeries, formatSignedPct, ventasYoY } from '@/features/economia/lib/consumo'
@@ -95,6 +96,12 @@ import {
   anioFecha as provinciaAnioFecha,
   nationalAnnualSeries,
 } from '@/features/economia/lib/exportaciones-provincias'
+import {
+  anioFecha as pbgAnioFecha,
+  formatYearLabel as formatPbgYearLabel,
+  nationalIndexSeries,
+  nationalVab,
+} from '@/features/economia/lib/pbg-provincias'
 import { periodoToFecha } from '@/features/economia/lib/ipc'
 import {
   ipcNacionalPorPeriodo,
@@ -260,6 +267,7 @@ const SERIES_METRIC: Record<
     | 'consumo-reales'
     | 'comercio-exterior-exportaciones'
     | 'exportaciones-provincias'
+    | 'pbg-provincias'
   >,
   OgMetricId
 > = {
@@ -299,6 +307,9 @@ async function resolveSeriesSelector(
   }
   if (selector === 'exportaciones-provincias') {
     return resolveExportacionesProvincias(points)
+  }
+  if (selector === 'pbg-provincias') {
+    return resolvePbgProvincias(points)
   }
 
   const metric = SERIES_METRIC[selector]
@@ -582,6 +593,41 @@ async function resolveConsumoReales(n: number): Promise<OgCard | null> {
     stroke: '#2563eb',
     periodLabel: periodLabel(points),
     ...minMaxText(points, (v) => formatNumber(v)),
+  }
+}
+
+async function resolvePbgProvincias(n: number): Promise<OgCard | null> {
+  const rows = await memoFetch(
+    'actividad-provincias-vab',
+    () => fetchActividadProvinciasVab(),
+    45_000,
+  )
+  if (!rows?.length) return null
+  const series = nationalIndexSeries(rows)
+  const points = series.slice(-n).map((row) => ({
+    date: pbgAnioFecha(row.anio),
+    value: row.value,
+  }))
+  if (points.length < 2) return null
+  const last = series[series.length - 1]!
+  const national = nationalVab(rows, last.anio)
+  const yoy = national?.variacion
+  const change = yoy == null ? null : yoy / 100
+  return {
+    kind: 'series',
+    kpi: {
+      label: `Valor agregado · ${formatPbgYearLabel(last.anio, last.estado)}`,
+      valueText: `${last.value.toLocaleString('es-AR', { maximumFractionDigits: 1 })} (2004=100)`,
+      changeText: change == null ? undefined : formatChange(change, { asPercent: true }),
+      changeTone:
+        change == null ? 'flat' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat',
+    },
+    points,
+    stroke: '#0f766e',
+    periodLabel: periodLabel(points),
+    ...minMaxText(points, (v) =>
+      v.toLocaleString('es-AR', { maximumFractionDigits: 1 }),
+    ),
   }
 }
 

@@ -54,6 +54,11 @@ export const EXPORTACIONES_PROVINCIAS_METRICAS = [
   'moi',
   'combustibles',
 ] as const
+export const PBG_PROVINCIAS_METRICAS = [
+  'participacion',
+  'yoy',
+  'acumulado',
+] as const
 export const CONSUMO_MAP_METRICAS = ['porBoca', 'porM2', 'yoy'] as const
 export const CONSUMO_PERIODO_RE = /^\d{4}-\d{2}$/
 export const CANASTAS_MIEMBROS_RE =
@@ -237,6 +242,12 @@ export type ExportacionesProvinciasSearch = {
   sel: string | undefined
 }
 
+export type PbgProvinciasSearch = {
+  anio: number | undefined
+  ind: (typeof PBG_PROVINCIAS_METRICAS)[number] | undefined
+  sel: string | undefined
+}
+
 export type CanastasSearch = {
   miembros: string | undefined
   ingreso: number | undefined
@@ -339,6 +350,19 @@ export const exportacionesProvinciasSearchSchema = z.object({
 })
 
 export const exportacionesProvinciasSearchDefaults: ExportacionesProvinciasSearch = {
+  anio: undefined,
+  ind: undefined,
+  sel: undefined,
+}
+
+export const pbgProvinciasSearchSchema = z.object({
+  panel: optionalPanel,
+  anio: optionalYear,
+  ind: optionalEnum(PBG_PROVINCIAS_METRICAS),
+  sel: optionalId,
+})
+
+export const pbgProvinciasSearchDefaults: PbgProvinciasSearch = {
   anio: undefined,
   ind: undefined,
   sel: undefined,

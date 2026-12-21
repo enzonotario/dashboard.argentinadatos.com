@@ -102,6 +102,15 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'fob',
     'mapa',
   ],
+  '/economia/pbg-provincias': [
+    'pbg',
+    'vab',
+    'valor agregado',
+    'provincias',
+    'cepal',
+    'producto bruto geografico',
+    'mapa',
+  ],
   '/economia/rem': ['expectativas', 'bcra', 'relevamiento'],
   '/economia/tipo-de-cambio': ['dolar', 'blue', 'mep', 'ccl'],
   '/economia/ahorro': ['plazo fijo', 'tasas', 'billetera', 'cuenta remunerada'],
@@ -546,6 +555,24 @@ function registerBlocks(): SearchEntry[] {
     { title: 'Serie anual provincial', panelKey: 'opex-serie-provincia' },
     { title: 'Principales productos', panelKey: 'opex-productos-provincia' },
     { title: 'Principales destinos', panelKey: 'opex-destinos-provincia' },
+  ])
+  add('card', '/economia/pbg-provincias', 'Valor agregado por provincia', [
+    { title: 'Crecimiento real nacional', panelKey: 'pbg-kpi-nacional' },
+    { title: 'Crecimiento real nacional previo', panelKey: 'pbg-kpi-nacional-previo' },
+    { title: 'Mayor participación', panelKey: 'pbg-kpi-principal' },
+    { title: 'Mayor crecimiento', panelKey: 'pbg-kpi-crecimiento' },
+  ])
+  add('panel', '/economia/pbg-provincias', 'Valor agregado por provincia', [
+    {
+      title: 'Mapa por provincia',
+      panelKey: 'pbg-mapa-provincias',
+      keywords: ['mapa', 'provincias', 'vab'],
+    },
+    { title: 'Ranking de provincias', panelKey: 'pbg-ranking-provincias' },
+    { title: 'Composición por sector', panelKey: 'pbg-composicion-sectores' },
+    { title: 'Índice de valor agregado', panelKey: 'pbg-serie-provincia' },
+    { title: 'Principales ramas', panelKey: 'pbg-ramas-provincia' },
+    { title: 'Crecimiento por sector', panelKey: 'pbg-crecimiento-sectores' },
   ])
   add('panel', '/economia/rem', 'REM', [
     {

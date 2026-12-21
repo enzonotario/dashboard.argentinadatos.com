@@ -146,6 +146,7 @@ export type OgSeriesSelector =
   | 'consumo-reales'
   | 'comercio-exterior-exportaciones'
   | 'exportaciones-provincias'
+  | 'pbg-provincias'
   | 'dataset'
 
 export type OgRankingSelector =

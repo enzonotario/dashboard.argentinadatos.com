@@ -31,6 +31,11 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
     selector: 'exportaciones-provincias',
     points: 36,
   },
+  '/economia/pbg-provincias': {
+    kind: 'series',
+    selector: 'pbg-provincias',
+    points: 36,
+  },
   '/economia/rem': { kind: 'series', selector: 'rem-ipc', points: 18 },
   '/economia/tipo-de-cambio': {
     kind: 'multiSeries',

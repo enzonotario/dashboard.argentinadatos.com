@@ -78,6 +78,12 @@ export {
   useComercioExteriorProvinciaProductos,
 } from '@/hooks/economia/use-comercio-exterior-provincias'
 export {
+  useActividadProvinciasCatalogo,
+  useActividadProvinciasVab,
+  useActividadProvinciasSectores,
+  useActividadProvinciaRamas,
+} from '@/hooks/economia/use-actividad-provincias'
+export {
   useCanastas,
   useCanastasMeta,
   useCanastasHogares,

@@ -84,6 +84,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/pbg-provincias',
+    load: () =>
+      import('@/features/economia/PbgProvinciasPage').then((m) => ({
+        default: m.PbgProvinciasPage,
+      })),
+  },
+  {
     path: '/economia/rem',
     load: () =>
       import('@/features/economia/RemPage').then((m) => ({
