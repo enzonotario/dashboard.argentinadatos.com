@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Buildings, CurrencyDollar, Percent, Stack } from '@phosphor-icons/react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
@@ -244,7 +245,14 @@ export function DepositosPrestamosPage() {
           </h1>
           <p className="text-muted-foreground text-xs">
             Stocks diarios del BCRA para el sector privado no financiero, en
-            millones de pesos y dólares.
+            millones de pesos y dólares.{' '}
+            <Link
+              to="/economia/tasas-activas"
+              className="underline-offset-2 hover:underline"
+            >
+              Ver tasas activas
+            </Link>
+            .
           </p>
         </div>
         <EconomiaSubNav />

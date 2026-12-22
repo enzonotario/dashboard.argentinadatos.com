@@ -16,6 +16,7 @@ export const ECONOMIA_NAV = [
   { to: '/economia/tipo-de-cambio', label: 'Tipo de cambio' },
   { to: '/economia/ahorro', label: 'Ahorro y tasas' },
   { to: '/economia/depositos-prestamos', label: 'Depósitos y préstamos' },
+  { to: '/economia/tasas-activas', label: 'Tasas activas' },
   { to: '/economia/creditos', label: 'Créditos' },
   { to: '/economia/fci', label: 'FCI' },
   { to: '/economia/mercado', label: 'Mercado' },

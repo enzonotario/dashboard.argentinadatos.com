@@ -52,6 +52,16 @@ export const BCRA_SERIE_SLUGS = [
   'prestamos-tarjetas-pesos',
   'prestamos-otros-pesos',
   'prestamos-efectivo-pesos',
+  'tasa-adelantos-empresas',
+  'tasa-personales',
+  'tasa-baibar',
+  'tasa-adelantos',
+  'tasa-documentos',
+  'tasa-hipotecarios',
+  'tasa-hipotecarios-uva',
+  'tasa-prendarios',
+  'tasa-personales-fija',
+  'tasa-tarjetas',
 ] as const
 
 export type BcraSerieSlug = (typeof BCRA_SERIE_SLUGS)[number]

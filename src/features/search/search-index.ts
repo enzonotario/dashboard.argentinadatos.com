@@ -133,6 +133,17 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'credito',
     'dolarizacion',
   ],
+  '/economia/tasas-activas': [
+    'tna',
+    'bcra',
+    'prestamos',
+    'hipotecarios',
+    'tarjetas',
+    'personales',
+    'adelantos',
+    'baibar',
+    'uva',
+  ],
   '/economia/creditos': ['prestamo', 'personal', 'cft'],
   '/economia/fci': ['fondo', 'cuotaparte', 'patrimonio'],
   '/economia/mercado': ['broker', 'comision', 'cobro', 'fal', 'mcp'],
@@ -718,6 +729,40 @@ function registerBlocks(): SearchEntry[] {
       title: 'Préstamos / depósitos (pesos)',
       panelKey: 'dep-prest-ratio',
       keywords: ['ratio', 'credito'],
+    },
+  ])
+  add('card', '/economia/tasas-activas', 'Tasas activas', [
+    { title: 'Personales', panelKey: 'tasas-activas-kpi-personales' },
+    { title: 'Tarjetas', panelKey: 'tasas-activas-kpi-tarjetas' },
+    {
+      title: 'Hipotecarios UVA',
+      panelKey: 'tasas-activas-kpi-hipotecarios-uva',
+    },
+    {
+      title: 'Adelantos empresas',
+      panelKey: 'tasas-activas-kpi-adelantos-empresas',
+    },
+  ])
+  add('panel', '/economia/tasas-activas', 'Tasas activas', [
+    {
+      title: 'Tasa por línea',
+      panelKey: 'tasas-activas-por-linea',
+      keywords: ['ranking', 'mensual'],
+    },
+    {
+      title: 'Evolución',
+      panelKey: 'tasas-activas-evolucion',
+      keywords: ['mensual', 'tna'],
+    },
+    {
+      title: 'Tasas diarias',
+      panelKey: 'tasas-activas-diarias',
+      keywords: ['baibar', 'adelantos'],
+    },
+    {
+      title: 'Tasa real',
+      panelKey: 'tasas-activas-real',
+      keywords: ['inflacion', 'interanual'],
     },
   ])
   add('card', '/economia/ahorro', 'Ahorro y tasas', [

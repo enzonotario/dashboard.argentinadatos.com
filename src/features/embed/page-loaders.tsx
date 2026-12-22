@@ -203,6 +203,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/tasas-activas',
+    load: () =>
+      import('@/features/economia/TasasActivasPage').then((m) => ({
+        default: m.TasasActivasPage,
+      })),
+  },
+  {
     path: '/economia/bonos',
     load: () =>
       import('@/features/economia/BonosPage').then((m) => ({

@@ -187,6 +187,14 @@ export function createEconomiaRoutes(parent: AnyRoute) {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/economia/tasas-activas',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/TasasActivasPage'),
+        'TasasActivasPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/economia/creditos',
       component: lazyRouteComponent(
         () => import('@/features/economia/CreditosPage'),
