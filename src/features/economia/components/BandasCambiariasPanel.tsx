@@ -27,6 +27,9 @@ function sinceBandas<T extends { fecha: string }>(rows: T[] | undefined): T[] {
   return (rows ?? []).filter((p) => p.fecha >= BANDAS_SINCE)
 }
 
+/** Bands exist since 2025-04, so multi-year ranges add nothing. */
+const BANDAS_RANGES = CHART_RANGES.filter((r) => r.id !== '5A' && r.id !== '10A')
+
 export function BandasCambiariasPanel() {
   const [range, setRange] = useState<ChartRange>('MAX')
   const [showMinorista, setShowMinorista] = useState(true)
@@ -159,7 +162,7 @@ export function BandasCambiariasPanel() {
               aria-label="Minorista"
             />
             <SegmentedTabs
-              tabs={[...CHART_RANGES]}
+              tabs={BANDAS_RANGES}
               value={range}
               onChange={(id) => setRange(id as ChartRange)}
               aria-label="Rango bandas"
@@ -172,6 +175,7 @@ export function BandasCambiariasPanel() {
           height={300}
           formatValue={formatArsPrice}
           unionDates
+          xAxisMonthLabels
         />
         <MapLegendNote>
           El área sombreada es el corredor entre banda inferior y superior. La

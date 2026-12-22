@@ -86,6 +86,8 @@ interface TimeSeriesChartProps {
    * chart width. Default false: labels stay as the raw date strings.
    */
   xAxisYearLabels?: boolean
+  /** Daily categories: label the first day of each month as "mmm yyyy", thinned to fit. */
+  xAxisMonthLabels?: boolean
   /**
    * Optional portrait URL per series name. When set, a circular marker is
    * drawn at the last non-null point of that line.
@@ -235,6 +237,28 @@ function categoryCenterX(
 const YEAR_LABEL_STEPS = [1, 2, 5, 10, 20] as const
 
 /** First category index of each year to label, spaced so ticks stay readable. */
+/** First index of each month, thinned to a 1/2/3/6/12-month step that fits the plot width. */
+function monthAxisShownIndexes(categories: string[], plotWidth: number): Set<number> {
+  const firsts: number[] = []
+  let prev = ''
+  for (let i = 0; i < categories.length; i++) {
+    const ym = categories[i]!.slice(0, 7)
+    if (ym !== prev) {
+      firsts.push(i)
+      prev = ym
+    }
+  }
+  const minGapPx = plotWidth < 360 ? 56 : 72
+  const maxLabels = Math.max(2, Math.floor(Math.max(plotWidth, 1) / minGapPx))
+  const step = [1, 2, 3, 6, 12].find((s) => Math.ceil(firsts.length / s) <= maxLabels) ?? 12
+  const shown = new Set<number>()
+  for (const i of firsts) {
+    const month = Number(categories[i]!.slice(5, 7)) - 1
+    if (month % step === 0) shown.add(i)
+  }
+  return shown
+}
+
 function yearAxisShownIndexes(categories: string[], plotWidth: number): Set<number> {
   const firstIndexByYear = new Map<number, number>()
   for (let i = 0; i < categories.length; i++) {
@@ -463,6 +487,7 @@ function TimeSeriesChartView({
   yAxisName,
   yAxisFormatter,
   xAxisYearLabels = false,
+  xAxisMonthLabels = false,
   seriesEndImages,
   seriesEndValueLabels,
   seriesEndValueLabelsFit = false,
@@ -720,6 +745,10 @@ function TimeSeriesChartView({
     const yearLabelIndexes = xAxisYearLabels
       ? yearAxisShownIndexes(categories, plotWidth)
       : null
+    const monthLabelIndexes =
+      !yearLabelIndexes && xAxisMonthLabels
+        ? monthAxisShownIndexes(categories, plotWidth)
+        : null
     const bandMarkArea =
       mandatos.length > 0
         ? presidentialBandsMarkArea(mandatos, categories, {
@@ -806,9 +835,15 @@ function TimeSeriesChartView({
                 interval: (index: number) => yearLabelIndexes.has(index),
                 formatter: (value: string) => String(value).slice(0, 4),
               }
-            : monthlyCategories
-              ? { formatter: formatMonthCategory }
-              : {}),
+            : monthLabelIndexes
+              ? {
+                  hideOverlap: false,
+                  interval: (index: number) => monthLabelIndexes.has(index),
+                  formatter: formatMonthCategory,
+                }
+              : monthlyCategories
+                ? { formatter: formatMonthCategory }
+                : {}),
         },
         axisLine: { lineStyle: { color: tokens.border } },
         axisTick: { show: false },
@@ -985,6 +1020,7 @@ function TimeSeriesChartView({
     yAxisName,
     yAxisFormatter,
     xAxisYearLabels,
+    xAxisMonthLabels,
     tooltipFormatter,
     height,
     hasEndImages,
