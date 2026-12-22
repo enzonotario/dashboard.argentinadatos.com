@@ -47,7 +47,7 @@ export function seguridadSocialShare(
 }
 
 const TRAMITE_2027_FALLBACK =
-  'En trámite: el Senado lo aprobó con cambios el 17/12/2026 y vuelve a Diputados para su sanción definitiva.'
+  'Sancionada por el Congreso el 22/12/2026, pendiente de promulgación. Los montos son los del proyecto: no incluyen los cambios del Senado, como el financiamiento universitario de $9,3 billones.'
 
 export function tramiteTexto(
   row:
@@ -58,7 +58,7 @@ export function tramiteTexto(
   if (!row) return null
   const fromApi = row.tramite?.trim()
   if (fromApi) return fromApi
-  if (row.leyAprobada == null && row.anio === 2027) return TRAMITE_2027_FALLBACK
+  if (row.leyAprobada !== false && row.anio === 2027) return TRAMITE_2027_FALLBACK
   return null
 }
 
@@ -66,7 +66,7 @@ export function leyAprobadaLabel(
   value: boolean | null,
   tramite?: string | null,
 ): string {
-  if (value === true) return 'Ley aprobada'
+  if (value === true) return tramite?.trim() ? 'Ley sancionada' : 'Ley aprobada'
   if (value === false) return 'Sin ley · presupuesto prorrogado'
   if (tramite?.trim()) return 'En trámite'
   return 'Sin aprobación registrada'

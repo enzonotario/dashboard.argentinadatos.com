@@ -1333,14 +1333,15 @@ function registerBlocks(): SearchEntry[] {
       keywords: ['resultado', 'recursos'],
     },
   ])
-  add('card', '/gobierno/presupuesto-proyecto', 'Proyecto 2027', [
+  add('card', '/gobierno/presupuesto-proyecto', 'Presupuesto 2027', [
     { title: 'Gasto total', panelKey: 'proyecto-gasto-total' },
     { title: 'Recursos', panelKey: 'proyecto-recursos' },
     { title: 'Resultado', panelKey: 'proyecto-resultado' },
     { title: 'Seguridad social', panelKey: 'proyecto-seguridad-social' },
     { title: 'Niñez ponderado', panelKey: 'proyecto-ninez-pct', keywords: ['ninez'] },
   ])
-  add('panel', '/gobierno/presupuesto-proyecto', 'Proyecto 2027', [
+  add('panel', '/gobierno/presupuesto-proyecto', 'Presupuesto 2027', [
+    'Presupuesto 2027',
     'Proyecto de presupuesto 2027',
     {
       title: 'Composición por finalidad',

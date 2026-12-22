@@ -504,8 +504,8 @@ export function PresupuestoProyectoPage() {
 
   return (
     <DetailPageShell
-      title="Proyecto de presupuesto 2027"
-      description="Proyecto de ley de presupuesto de la administración nacional. Los montos son del proyecto, no de la ejecución."
+      title="Presupuesto 2027"
+      description="Presupuesto de la administración nacional 2027, sancionado el 22/12/2026. Los montos son los del proyecto de ley, no de la ejecución."
       meta={{
         agency: 'ArgentinaDatos',
         url: PRESUPUESTO_SOURCES.proyecto.url,
