@@ -236,6 +236,7 @@ export function IndustriaMineriaPage() {
   const loadingMin = metaQuery.isLoading || desgloseQuery.isLoading
   const errorMin = metaQuery.isError || desgloseQuery.isError
   const lastFecha = latestMes ? fechaToChartDate(latestMes) : null
+  const fechaDates = yoyMeses.map((mes) => fechaToChartDate(mes))
   const selectedFecha = selectedMes ? fechaToChartDate(selectedMes) : lastFecha
 
   const mesSelector = (
@@ -362,6 +363,7 @@ export function IndustriaMineriaPage() {
         }
         sources={SOURCE_MANUFACTURERO}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedTabs
@@ -398,6 +400,7 @@ export function IndustriaMineriaPage() {
         empty={!loadingDiv && !errorDiv && ranking.length === 0}
         sources={SOURCE_DIVISIONES}
         updatedAt={selectedFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={mesSelector}
       >
         <HorizontalBarChart
@@ -424,6 +427,7 @@ export function IndustriaMineriaPage() {
         empty={!loadingDiv && !errorDiv && heatCells.every((cell) => cell.value == null)}
         sources={SOURCE_DIVISIONES}
         updatedAt={selectedFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <EmaeSectorHeatmap
           cells={heatCells}
@@ -442,6 +446,7 @@ export function IndustriaMineriaPage() {
         empty={!loadingMin && !errorMin && miningTree.length === 0}
         sources={SOURCE_DESGLOSE}
         updatedAt={selectedFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <div className="space-y-3">
           <HorizontalBarChart
@@ -485,6 +490,7 @@ export function IndustriaMineriaPage() {
         }
         sources={SOURCE_DIVISIONES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <SegmentedTabs
             tabs={[...IPI_RANGES]}

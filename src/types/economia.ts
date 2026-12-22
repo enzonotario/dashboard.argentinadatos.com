@@ -161,6 +161,8 @@ export interface SeriesStats {
   delta1A: number | null
   min: number | null
   max: number | null
+  /** Observation dates of the series, used to format monthly/quarterly labels. */
+  dates?: string[]
 }
 
 export interface DataSourceMeta {

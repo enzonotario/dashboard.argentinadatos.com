@@ -301,6 +301,7 @@ export function TurismoPage() {
             }
             sources={SOURCE_HOTEL_DESTINOS}
             updatedAt={selectedMes ? `${selectedMes}-01` : undefined}
+            updatedAtDates={hotelMeses.map((mes) => `${mes}-01`)}
             contentClassName="min-w-0"
           >
             <div className="grid min-w-0 gap-3 lg:grid-cols-[13rem_minmax(0,1fr)]">
@@ -481,6 +482,7 @@ export function TurismoPage() {
             }
             sources={SOURCE_INTL}
             updatedAt={latestIntlMes ? `${latestIntlMes}-01` : undefined}
+            updatedAtDates={intlMeses.map((mes) => `${mes}-01`)}
           >
             <TimeSeriesChart
               series={intlSeriesChart}

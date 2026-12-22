@@ -106,6 +106,7 @@ export function ConsumoPage() {
   )
   const lastSuper = lastVentas(ventas)
   const lastFecha = lastSuper?.fecha ?? meta?.ultimo.fecha ?? null
+  const fechaDates = ventas.map((row) => row.fecha)
   const lastPeriodo = lastFecha ? fechaToPeriodo(lastFecha) : null
   const periodLabel = formatConsumoPeriodo(lastFecha)
   const jurisdicciones = useMemo(
@@ -387,6 +388,7 @@ export function ConsumoPage() {
         }
         sources={SOURCE_INDEX}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <TimeSeriesChart
           series={indexChart}
@@ -406,6 +408,7 @@ export function ConsumoPage() {
           empty={!ventasQuery.isLoading && !ventasQuery.isError && rubroShares.length === 0}
           sources={SOURCE_VENTAS}
           updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         >
           <HorizontalBarChart
             items={rubroShares.map((row) => ({
@@ -429,6 +432,7 @@ export function ConsumoPage() {
           empty={!ventasQuery.isLoading && rubroYoy.length === 0}
           sources={SOURCE_VENTAS}
           updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         >
           <HorizontalBarChart
             items={rubroYoy.map((row) => ({
@@ -463,6 +467,7 @@ export function ConsumoPage() {
           }
           sources={SOURCE_VENTAS}
           updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         >
           <TimeSeriesChart
             series={medioSeries}
@@ -485,6 +490,7 @@ export function ConsumoPage() {
           }
           sources={SOURCE_VENTAS}
           updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         >
           <TimeSeriesChart
             series={onlineChart}
@@ -504,6 +510,7 @@ export function ConsumoPage() {
         }
         sources={SOURCE_PROVINCIAS}
         updatedAt={mapFecha ?? lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         contentClassName="min-w-0"
         actions={<MapCopyLinkButton />}
       >

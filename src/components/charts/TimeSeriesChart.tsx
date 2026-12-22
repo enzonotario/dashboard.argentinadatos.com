@@ -3,7 +3,13 @@ import type { EChartsType } from 'echarts/core'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
 import { useChartThemeTokens, resolveCssColor } from '@/lib/chart-theme'
-import { formatAxisCompact, formatNumber } from '@/lib/format'
+import {
+  detectDateGranularity,
+  formatCategoryDate,
+  formatMonthYear,
+  type DateGranularity,
+} from '@/lib/date-granularity'
+import { escapeHtml, formatAxisCompact, formatNumber } from '@/lib/format'
 import { personaInitials } from '@/lib/personas'
 import {
   initialsMarkerDataUrl,
@@ -88,6 +94,11 @@ interface TimeSeriesChartProps {
   xAxisYearLabels?: boolean
   /** Daily categories: label the first day of each month as "mmm yyyy", thinned to fit. */
   xAxisMonthLabels?: boolean
+  /**
+   * Date label granularity. Default `auto`: monthly/quarterly/annual series
+   * (month-start or month-end dates, ~monthly spacing) show month + year.
+   */
+  dateGranularity?: 'auto' | DateGranularity
   /**
    * Optional portrait URL per series name. When set, a circular marker is
    * drawn at the last non-null point of that line.
@@ -460,13 +471,16 @@ function TimeSeriesChartWithPresidentialBands(props: TimeSeriesChartProps) {
   return <TimeSeriesChartView {...props} mandatos={mandatos} portraits={portraits} />
 }
 
-const MONTHLY_CATEGORY_RE = /^\d{4}-\d{2}-01$/
-const MONTH_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
-
 function formatMonthCategory(value: string): string {
-  const [year, month] = String(value).split('-')
-  const label = MONTH_SHORT[Number(month) - 1]
-  return label ? `${label} ${year}` : String(value)
+  return formatMonthYear(String(value))
+}
+
+function resolveDateGranularity(
+  categories: string[],
+  override: 'auto' | DateGranularity,
+): DateGranularity {
+  if (override !== 'auto') return override
+  return detectDateGranularity(categories)
 }
 
 export function TimeSeriesChart(props: TimeSeriesChartProps) {
@@ -492,6 +506,7 @@ function TimeSeriesChartView({
   yAxisFormatter,
   xAxisYearLabels = false,
   xAxisMonthLabels = false,
+  dateGranularity = 'auto',
   seriesEndImages,
   seriesEndValueLabels,
   seriesEndValueLabelsFit = false,
@@ -743,14 +758,20 @@ function TimeSeriesChartView({
       }
     }
 
-    // Monthly series (every category is the 1st of a month) read better as "ene 2024".
-    const monthlyCategories =
-      categories.length > 0 && categories.every((c) => MONTHLY_CATEGORY_RE.test(String(c)))
-    const yearLabelIndexes = xAxisYearLabels
-      ? yearAxisShownIndexes(categories, plotWidth)
-      : null
+    const resolvedGranularity = resolveDateGranularity(categories, dateGranularity)
+    const coarseDateLabels = resolvedGranularity !== 'day'
+    // Monthly series (day 01 or month-end, ~30-day spacing) read better as "ene 2024".
+    const monthlyCategories = resolvedGranularity === 'month'
+    const yearLabelIndexes =
+      xAxisYearLabels || resolvedGranularity === 'year'
+        ? yearAxisShownIndexes(categories, plotWidth)
+        : null
     const monthLabelIndexes =
-      !yearLabelIndexes && xAxisMonthLabels
+      !yearLabelIndexes && (xAxisMonthLabels || monthlyCategories)
+        ? monthAxisShownIndexes(categories, plotWidth)
+        : null
+    const coarseLabelIndexes =
+      !yearLabelIndexes && !monthLabelIndexes && coarseDateLabels
         ? monthAxisShownIndexes(categories, plotWidth)
         : null
     const bandMarkArea =
@@ -818,13 +839,40 @@ function TimeSeriesChartView({
                 return tooltipFormatter(date, items)
               },
             }
-          : {
-              valueFormatter: (value: unknown) => {
-                const n = typeof value === 'number' ? value : Number(value)
-                if (!Number.isFinite(n)) return '—'
-                return fmt(n)
-              },
-            }),
+          : coarseDateLabels
+            ? {
+                formatter: (raw: unknown) => {
+                  const params = Array.isArray(raw) ? raw : [raw]
+                  const first = params[0] as
+                    | { axisValue?: unknown; axisValueLabel?: unknown }
+                    | undefined
+                  const date = String(first?.axisValueLabel ?? first?.axisValue ?? '')
+                  const header = formatCategoryDate(date, resolvedGranularity)
+                  const rows: string[] = []
+                  for (const entry of params) {
+                    const row = entry as {
+                      seriesName?: unknown
+                      value?: unknown
+                      marker?: unknown
+                    }
+                    const n = typeof row.value === 'number' ? row.value : Number(row.value)
+                    if (!Number.isFinite(n) || typeof row.seriesName !== 'string') continue
+                    if (!row.seriesName) continue
+                    const marker = typeof row.marker === 'string' ? row.marker : ''
+                    rows.push(
+                      `${marker}${escapeHtml(row.seriesName)}: ${escapeHtml(fmt(n))}`,
+                    )
+                  }
+                  return `<div>${escapeHtml(header)}</div>${rows.join('<br/>')}`
+                },
+              }
+            : {
+                valueFormatter: (value: unknown) => {
+                  const n = typeof value === 'number' ? value : Number(value)
+                  if (!Number.isFinite(n)) return '—'
+                  return fmt(n)
+                },
+              }),
       },
       xAxis: {
         type: 'category',
@@ -845,9 +893,16 @@ function TimeSeriesChartView({
                   interval: (index: number) => monthLabelIndexes.has(index),
                   formatter: formatMonthCategory,
                 }
-              : monthlyCategories
-                ? { formatter: formatMonthCategory }
-                : {}),
+              : coarseLabelIndexes
+                ? {
+                    hideOverlap: false,
+                    interval: (index: number) => coarseLabelIndexes.has(index),
+                    formatter: (value: string) =>
+                      formatCategoryDate(String(value), resolvedGranularity),
+                  }
+                : monthlyCategories
+                  ? { formatter: formatMonthCategory }
+                  : {}),
         },
         axisLine: { lineStyle: { color: tokens.border } },
         axisTick: { show: false },
@@ -1025,6 +1080,7 @@ function TimeSeriesChartView({
     yAxisFormatter,
     xAxisYearLabels,
     xAxisMonthLabels,
+    dateGranularity,
     tooltipFormatter,
     height,
     hasEndImages,

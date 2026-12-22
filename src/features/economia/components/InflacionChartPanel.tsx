@@ -64,6 +64,7 @@ export function InflacionChartPanel({
       sourceName={ECONOMIA_SOURCES.inflacion.agency}
       sourceUrl={ECONOMIA_SOURCES.inflacion.url}
       updatedAt={lastInf?.fecha}
+      updatedAtDates={(inflacion.data ?? []).map((p) => p.fecha)}
       actions={
         showDetailLink ? (
           <Link

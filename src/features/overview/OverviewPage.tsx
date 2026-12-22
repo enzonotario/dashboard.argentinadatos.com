@@ -65,6 +65,7 @@ import {
 } from '@/hooks/gobierno'
 import { useDesempleo, usePoblacion, usePobreza, useSalarioReal } from '@/hooks/sociedad'
 import { useProvinciasRanking } from '@/hooks/territorio'
+import { formatSeriesDate } from '@/lib/date-granularity'
 import { formatCompact, formatDate, formatMillionScale, formatNumber } from '@/lib/format'
 import {
   AHORRO_SOURCES,
@@ -629,7 +630,14 @@ export function OverviewPage() {
                   change={lastChange(infVals, 'delta')}
                   changeAsPercent={false}
                   sparkline={spark(infSpark)}
-                  footer={lastInf ? formatDate(lastInf.fecha) : '—'}
+                  footer={
+                    lastInf
+                      ? formatSeriesDate(
+                          lastInf.fecha,
+                          (inflacion.data ?? []).map((p) => p.fecha),
+                        )
+                      : '—'
+                  }
                   sources={[
                     {
                       name: ECONOMIA_SOURCES.inflacion.agency,
@@ -648,7 +656,14 @@ export function OverviewPage() {
                   change={lastChange(yoyVals, 'delta')}
                   changeAsPercent={false}
                   sparkline={spark(yoySpark)}
-                  footer={lastYoY ? formatDate(lastYoY.fecha) : '—'}
+                  footer={
+                    lastYoY
+                      ? formatSeriesDate(
+                          lastYoY.fecha,
+                          (inflacionYoY.data ?? []).map((p) => p.fecha),
+                        )
+                      : '—'
+                  }
                   sources={[
                     {
                       name: ECONOMIA_SOURCES.inflacionInteranual.agency,
@@ -667,7 +682,14 @@ export function OverviewPage() {
                   change={lastChange(emaeYoyVals, 'delta')}
                   changeAsPercent={false}
                   sparkline={spark(emaeYoySpark)}
-                  footer={lastEmaeYoy ? formatDate(lastEmaeYoy.date) : '—'}
+                  footer={
+                    lastEmaeYoy
+                      ? formatSeriesDate(
+                          lastEmaeYoy.date,
+                          emaeYoy.map((p) => p.date),
+                        )
+                      : '—'
+                  }
                   sources={[
                     {
                       name: ACTIVIDAD_EMAE_SOURCES.serie.name,
@@ -701,6 +723,7 @@ export function OverviewPage() {
                   sourceName="ArgentinaDatos"
                   sourceUrl={ECONOMIA_ENDPOINTS.inflacion}
                   updatedAt={lastInf?.fecha}
+                  updatedAtDates={(inflacion.data ?? []).map((p) => p.fecha)}
                   actions={<DetailLink to="/economia/inflacion" />}
                 >
                   <TimeSeriesChart series={inflationSeries} height={240} />
@@ -718,6 +741,7 @@ export function OverviewPage() {
                   sourceName={ACTIVIDAD_EMAE_SOURCES.serie.name}
                   sourceUrl={ACTIVIDAD_EMAE_SOURCES.serie.url}
                   updatedAt={lastEmaeIdx?.date}
+                  updatedAtDates={emaeNivel.map((p) => p.date)}
                   actions={<DetailLink to="/economia/actividad-economica" />}
                 >
                   <TimeSeriesChart series={emaeSeries} height={180} showLegend={false} />

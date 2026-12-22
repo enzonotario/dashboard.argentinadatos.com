@@ -276,6 +276,7 @@ export function PreciosMayoristasPage() {
     sipmMetaQuery.isLoading || aperturaQueries.some((query) => query.isLoading)
   const errorEvo = sipmMetaQuery.isError || aperturaQueries.some((query) => query.isError)
   const lastFecha = latestMes ? fechaToChartDate(latestMes) : null
+  const fechaDates = sipmMeses.map((mes) => fechaToChartDate(mes))
   const selectedFecha = selectedMes ? fechaToChartDate(selectedMes) : lastFecha
   const selectedCapFecha = selectedCapituloMes
     ? fechaToChartDate(selectedCapituloMes)
@@ -419,6 +420,7 @@ export function PreciosMayoristasPage() {
         }
         sources={SOURCE_SIPM}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <SegmentedTabs
             tabs={[...PRECIOS_RANGES]}
@@ -440,6 +442,7 @@ export function PreciosMayoristasPage() {
         empty={!loadingRubro && !errorRubro && rubroRows.length === 0}
         sources={SOURCE_RECIENTES}
         updatedAt={selectedFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedTabs
@@ -492,6 +495,7 @@ export function PreciosMayoristasPage() {
         }
         sources={SOURCE_RECIENTES}
         updatedAt={selectedFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <SegmentedTabs
             tabs={[...SIPM_INDEX_TABS]}
@@ -526,6 +530,7 @@ export function PreciosMayoristasPage() {
         }
         sources={SOURCE_ICC}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedTabs
@@ -555,6 +560,7 @@ export function PreciosMayoristasPage() {
         empty={!loadingCap && !errorCap && capituloRows.length === 0}
         sources={SOURCE_ICC}
         updatedAt={selectedCapFecha ?? undefined}
+        updatedAtDates={iccMeses.map((mes) => fechaToChartDate(mes))}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedTabs
@@ -608,6 +614,7 @@ export function PreciosMayoristasPage() {
         }
         sources={SOURCE_APERTURA}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedTabs

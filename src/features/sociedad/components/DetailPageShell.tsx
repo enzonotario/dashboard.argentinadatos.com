@@ -109,6 +109,7 @@ export function DetailPageShell({
         sourceName={meta.agency}
         sourceUrl={meta.url}
         updatedAt={meta.lastDataDate ?? undefined}
+        updatedAtDates={stats?.dates}
         contentClassName="p-2"
         actions={
           historial ? (
@@ -119,6 +120,7 @@ export function DetailPageShell({
               sourceName={meta.agency}
               sourceUrl={meta.url}
               updatedAt={meta.lastDataDate ?? undefined}
+              updatedAtDates={stats?.dates}
             >
               {historial}
             </HistorialDialog>
@@ -134,12 +136,13 @@ export function DetailPageShell({
           sourceName={meta.agency}
           sourceUrl={meta.url}
           updatedAt={meta.lastDataDate ?? undefined}
+          updatedAtDates={stats?.dates}
         >
           {table}
         </DashboardPanel>
       ) : null}
 
-      <SourceMetaBlock meta={meta} />
+      <SourceMetaBlock meta={meta} dates={stats?.dates} />
       {extra}
     </div>
   )

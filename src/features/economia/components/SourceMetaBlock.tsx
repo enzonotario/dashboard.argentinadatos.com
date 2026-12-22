@@ -1,11 +1,12 @@
 import type { DataSourceMeta } from '@/types/economia'
-import { formatDate } from '@/lib/format'
+import { formatFrequencyDate } from '@/lib/date-granularity'
 
 interface SourceMetaBlockProps {
   meta: DataSourceMeta
+  dates?: readonly string[]
 }
 
-export function SourceMetaBlock({ meta }: SourceMetaBlockProps) {
+export function SourceMetaBlock({ meta, dates }: SourceMetaBlockProps) {
   return (
     <dl className="text-muted-foreground grid gap-1 font-mono text-[10px] sm:grid-cols-2 lg:grid-cols-4">
       <div>
@@ -19,7 +20,9 @@ export function SourceMetaBlock({ meta }: SourceMetaBlockProps) {
       <div>
         <dt className="uppercase tracking-wider">Último dato</dt>
         <dd className="text-foreground text-xs">
-          {meta.lastDataDate ? formatDate(meta.lastDataDate) : '—'}
+          {meta.lastDataDate
+            ? formatFrequencyDate(meta.lastDataDate, meta.frequency, dates)
+            : '—'}
         </dd>
       </div>
       <div className="min-w-0">

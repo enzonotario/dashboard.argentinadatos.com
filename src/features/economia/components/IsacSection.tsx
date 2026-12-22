@@ -109,6 +109,7 @@ export function IsacSection() {
   const loadingInsumos = metaQuery.isLoading || insumosQuery.isLoading
   const errorInsumos = metaQuery.isError || insumosQuery.isError
   const lastFecha = latestMes ? fechaToChartDate(latestMes) : null
+  const fechaDates = serie.map((row) => fechaToChartDate(row.fecha))
   const selectedFecha = selectedMes ? fechaToChartDate(selectedMes) : lastFecha
 
   const mesSelector = (
@@ -178,6 +179,7 @@ export function IsacSection() {
           }
           sources={SOURCE_SERIE}
           updatedAt={lastFecha ?? undefined}
+          updatedAtDates={fechaDates}
         >
           <TimeSeriesChart
             series={indexSeries}
@@ -201,6 +203,7 @@ export function IsacSection() {
           empty={!loadingInsumos && !errorInsumos && ranking.length === 0}
           sources={SOURCE_INSUMOS}
           updatedAt={selectedFecha ?? undefined}
+          updatedAtDates={fechaDates}
           actions={mesSelector}
         >
           <HorizontalBarChart
@@ -231,6 +234,7 @@ export function IsacSection() {
           }
           sources={SOURCE_INSUMOS}
           updatedAt={selectedFecha ?? undefined}
+          updatedAtDates={fechaDates}
         >
           <EmaeSectorHeatmap
             cells={heatCells}

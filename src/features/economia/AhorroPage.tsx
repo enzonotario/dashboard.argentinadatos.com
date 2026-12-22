@@ -32,6 +32,7 @@ import {
   usePlazoFijo,
   useRendimientos,
 } from '@/hooks/economia'
+import { formatSeriesDate } from '@/lib/date-granularity'
 import { formatCompact, formatDate, formatNumber } from '@/lib/format'
 import {
   AHORRO_ENDPOINTS,
@@ -555,7 +556,14 @@ export function AhorroPage() {
               error={inflacionQ.isError}
               value={lastCpi?.valor}
               unit="%"
-              footer={lastCpi ? formatDate(lastCpi.fecha) : '—'}
+              footer={
+                lastCpi
+                  ? formatSeriesDate(
+                      lastCpi.fecha,
+                      (inflacionQ.data ?? []).map((p) => p.fecha),
+                    )
+                  : '—'
+              }
               sources={[
                 {
                   name: ECONOMIA_SOURCES.inflacion.agency,
@@ -845,7 +853,7 @@ export function AhorroPage() {
                 <br />
                 Mejor PF TNA {bestPfTna == null ? '—' : `${formatNumber(bestPfTna)}%`}{' '}
                 · CPI mensual{' '}
-                {lastCpi ? `${formatNumber(lastCpi.valor)}% (${formatDate(lastCpi.fecha)})` : '—'}{' '}
+                {lastCpi ? `${formatNumber(lastCpi.valor)}% (${formatSeriesDate(lastCpi.fecha, (inflacionQ.data ?? []).map((p) => p.fecha))})` : '—'}{' '}
                 · r_m{' '}
                 {realRate == null ? '—' : `${formatNumber(realRate)}%`}
               </p>

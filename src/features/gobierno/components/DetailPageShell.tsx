@@ -6,7 +6,7 @@ import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import { Button } from '@/components/ui/button'
 import { downloadCsv } from '@/features/gobierno/lib/csv'
 import type { DataSourceMeta } from '@/types/economia'
-import { formatDate } from '@/lib/format'
+import { formatFrequencyDate } from '@/lib/date-granularity'
 
 interface DetailPageShellProps {
   title: string
@@ -130,7 +130,9 @@ export function DetailPageShell({
         <div>
           <dt className="tracking-wider uppercase">Último dato</dt>
           <dd className="text-foreground text-xs">
-            {meta.lastDataDate ? formatDate(meta.lastDataDate) : '—'}
+            {meta.lastDataDate
+              ? formatFrequencyDate(meta.lastDataDate, meta.frequency)
+              : '—'}
           </dd>
         </div>
         <div className="min-w-0">

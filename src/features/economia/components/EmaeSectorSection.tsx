@@ -125,6 +125,7 @@ export function EmaeSectorSection() {
   const error = metaQuery.isError || sectoresQuery.isError
   const mesLabel = formatEmaeMes(selectedMes)
   const lastFecha = selectedMes ? fechaToChartDate(selectedMes) : null
+  const fechaDates = uniqueMeses(rows).map((mes) => fechaToChartDate(mes))
 
   return (
     <section className="min-w-0 space-y-3" aria-labelledby="actividad-por-sector">
@@ -214,6 +215,7 @@ export function EmaeSectorSection() {
         empty={!loading && !error && ranking.length === 0}
         sources={SOURCE_SECTORES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <HorizontalBarChart
           items={ranking.map((row) => ({
@@ -239,6 +241,7 @@ export function EmaeSectorSection() {
         empty={!loading && !error && heatCells.every((cell) => cell.value == null)}
         sources={SOURCE_SECTORES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <EmaeSectorHeatmap
           cells={heatCells}
@@ -264,6 +267,7 @@ export function EmaeSectorSection() {
         }
         sources={SOURCE_SECTORES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedTabs

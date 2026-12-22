@@ -70,6 +70,7 @@ export function SalarioRealPage() {
   }))
   const lastPeriodo = lastBySector.find((s) => s.last)?.last?.periodo ?? null
   const lastFecha = lastPeriodo ? periodoToFecha(lastPeriodo) : null
+  const fechaDates = (seriesBySector.total ?? []).map((p) => periodoToFecha(p.periodo))
 
   const chartSeries = useMemo(
     () =>
@@ -236,6 +237,7 @@ export function SalarioRealPage() {
         empty={!loading && !error && chartSeries.every((s) => s.data.length === 0)}
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <TimeSeriesChart series={chartSeries} height={320} />
       </DashboardPanel>
@@ -249,6 +251,7 @@ export function SalarioRealPage() {
         empty={!loading && !error && tableRows.length === 0}
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <select
             value={sector}

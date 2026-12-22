@@ -13,6 +13,7 @@ export interface DetailStats {
   delta1A: number | null
   min: number | null
   max: number | null
+  dates?: string[]
 }
 
 function findNear(points: DatedValue[], target: Date): DatedValue | null {
@@ -28,7 +29,15 @@ function findNear(points: DatedValue[], target: Date): DatedValue | null {
 
 export function computeDetailStats(points: DatedValue[], now = new Date()): DetailStats {
   if (points.length === 0) {
-    return { last: null, lastDate: null, delta1M: null, delta1A: null, min: null, max: null }
+    return {
+      last: null,
+      lastDate: null,
+      delta1M: null,
+      delta1A: null,
+      min: null,
+      max: null,
+      dates: [],
+    }
   }
   const last = points[points.length - 1]!
   const values = points.map((p) => p.value)
@@ -41,6 +50,7 @@ export function computeDetailStats(points: DatedValue[], now = new Date()): Deta
     delta1A: ref1A ? last.value - ref1A.value : null,
     min: Math.min(...values),
     max: Math.max(...values),
+    dates: points.map((p) => p.date),
   }
 }
 

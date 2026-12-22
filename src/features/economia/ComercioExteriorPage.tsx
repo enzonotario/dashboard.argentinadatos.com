@@ -370,6 +370,7 @@ export function ComercioExteriorPage() {
         error={error ? 'No se pudo cargar el comercio exterior' : null}
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={countryMonthly.map((p) => periodoFecha(p.periodo))}
         contentClassName="min-w-0"
         actions={<MapCopyLinkButton />}
       >
@@ -524,6 +525,7 @@ export function ComercioExteriorPage() {
         empty={!anualQuery.isLoading && !anualQuery.isError && annualChart[0]!.data.length === 0}
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={countryMonthly.map((p) => periodoFecha(p.periodo))}
       >
         <TimeSeriesChart
           series={annualChart}

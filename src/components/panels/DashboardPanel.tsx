@@ -49,6 +49,8 @@ interface DashboardPanelProps {
   updatedAtLabel?: string
   updatedAtShowTime?: boolean
   updatedAtPattern?: string
+  /** Observation dates of the series behind `updatedAt` (monthly → "nov 2026"). */
+  updatedAtDates?: readonly string[]
   footer?: ReactNode
   /**
    * Stable embed key. Defaults to a slug of `title`; set explicitly when two
@@ -82,6 +84,7 @@ export function DashboardPanel({
   updatedAtLabel,
   updatedAtShowTime,
   updatedAtPattern,
+  updatedAtDates,
   footer,
   panelKey: panelKeyProp,
   disableShare = false,
@@ -196,6 +199,7 @@ export function DashboardPanel({
                   label={updatedAtLabel}
                   showTime={updatedAtShowTime}
                   pattern={updatedAtPattern}
+                  dates={updatedAtDates}
                 />
               ) : null}
             </>

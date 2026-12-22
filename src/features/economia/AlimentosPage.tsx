@@ -113,6 +113,7 @@ export function AlimentosPage() {
   const loading = metaQuery.isLoading || seriesQuery.isLoading
   const error = metaQuery.isError || seriesQuery.isError
   const lastFecha = periodo ? periodoToFecha(periodo) : null
+  const fechaDates = index.periodos.map((p) => periodoToFecha(p))
   const clasesDisponibles = periodo
     ? regionHasClases(index, regionId, periodo)
     : false
@@ -394,6 +395,7 @@ export function AlimentosPage() {
           emptyMessage={claseEmptyMessage}
           sources={SOURCE_SERIES}
           updatedAt={lastFecha ?? undefined}
+          updatedAtDates={fechaDates}
           actions={
             <SegmentedTabs
               tabs={[
@@ -428,6 +430,7 @@ export function AlimentosPage() {
           emptyMessage={claseEmptyMessage}
           sources={SOURCE_SERIES}
           updatedAt={lastFecha ?? undefined}
+          updatedAtDates={fechaDates}
         >
           {incidenciaBars.length ? (
             <HorizontalBarChart
@@ -460,6 +463,7 @@ export function AlimentosPage() {
         empty={!loading && !error && heatCells.every((cell) => cell.value == null)}
         sources={SOURCE_SERIES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         contentClassName="min-w-0"
         actions={
           <SegmentedTabs
@@ -500,6 +504,7 @@ export function AlimentosPage() {
         }
         sources={SOURCE_SERIES}
         updatedAt={lastPeriodo ? periodoToFecha(lastPeriodo) : undefined}
+        updatedAtDates={fechaDates}
         actions={
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <select

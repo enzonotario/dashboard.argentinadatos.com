@@ -132,6 +132,7 @@ export function CanastasPage() {
   const last = lastCanasta(series)
   const lastHogar2 = latestHogar(hogares, CANASTAS_HOGAR_TIPO_2_ID)
   const lastFecha = last?.fecha ?? meta?.ultimo.fecha ?? null
+  const fechaDates = series.map((row) => row.fecha)
   const lastPeriodo = lastFecha ? lastFecha.slice(0, 7) : null
   const hogarLabel = hogarTipo2Label(meta)
 
@@ -310,6 +311,7 @@ export function CanastasPage() {
         empty={!loadingCalc && !errorCalc && (!last || !meta)}
         sources={SOURCE_META}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={<MapCopyLinkButton />}
       >
         <div className="min-w-0 space-y-3">
@@ -513,6 +515,7 @@ export function CanastasPage() {
         empty={!seriesQuery.isLoading && !seriesQuery.isError && adultChart.every((s) => s.data.length === 0)}
         sources={SOURCE_SERIES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <TimeSeriesChart series={adultChart} height={300} formatValue={chartFormat} />
       </DashboardPanel>
@@ -534,6 +537,7 @@ export function CanastasPage() {
         }
         sources={SOURCE_IPC}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <TimeSeriesChart
           series={vsIpcChart}
@@ -556,6 +560,7 @@ export function CanastasPage() {
           empty={!crianzaQuery.isLoading && !crianzaQuery.isError && latestCrianza.length === 0}
           sources={SOURCE_CRIANZA}
           updatedAt={latestCrianza[0]?.fecha ?? lastFecha ?? undefined}
+          updatedAtDates={fechaDates}
         >
           <CanastaCrianzaStackedChart rows={latestCrianza} />
         </DashboardPanel>
@@ -568,6 +573,7 @@ export function CanastasPage() {
           empty={!crianzaQuery.isLoading && crianzaLines.every((s) => s.data.length === 0)}
           sources={SOURCE_CRIANZA}
           updatedAt={latestCrianza[0]?.fecha ?? lastFecha ?? undefined}
+          updatedAtDates={fechaDates}
         >
           <TimeSeriesChart
             series={crianzaLines}

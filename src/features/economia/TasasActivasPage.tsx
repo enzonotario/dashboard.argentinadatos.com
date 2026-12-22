@@ -27,6 +27,7 @@ import {
 } from '@/features/economia/lib/tasas-activas'
 import { useBcraSerie } from '@/hooks/economia/use-bcra-series'
 import { useInflacionInteranual } from '@/hooks/economia/use-inflacion'
+import { formatSeriesDate } from '@/lib/date-granularity'
 import { formatDate, formatNumber } from '@/lib/format'
 import { BCRA_SERIES_SOURCES } from '@/services/bcra-series'
 import type { ChartRange } from '@/types/economia'
@@ -230,6 +231,10 @@ export function TasasActivasPage() {
     adelantosEmpStats.lastDate ??
     tarjetasStats.lastDate ??
     hipUvaStats.lastDate
+  const monthlyDates = useMemo(
+    () => (tarjetasQ.data ?? []).map((p) => p.fecha),
+    [tarjetasQ.data],
+  )
 
   return (
     <div className="min-w-0 space-y-3">
@@ -282,7 +287,9 @@ export function TasasActivasPage() {
           }
           footer={tasaKpiFooter(
             tarjetasStats,
-            tarjetasStats.lastDate ? formatDate(tarjetasStats.lastDate) : '—',
+            tarjetasStats.lastDate
+              ? formatSeriesDate(tarjetasStats.lastDate, monthlyDates)
+              : '—',
           )}
           sources={SOURCE_CATALOG}
           panelKey="tasas-activas-kpi-tarjetas"
@@ -295,7 +302,9 @@ export function TasasActivasPage() {
           }
           footer={tasaKpiFooter(
             hipUvaStats,
-            hipUvaStats.lastDate ? formatDate(hipUvaStats.lastDate) : '—',
+            hipUvaStats.lastDate
+              ? formatSeriesDate(hipUvaStats.lastDate, monthlyDates)
+              : '—',
           )}
           sources={SOURCE_CATALOG}
           panelKey="tasas-activas-kpi-hipotecarios-uva"
@@ -334,6 +343,7 @@ export function TasasActivasPage() {
           empty={!monthlyLoading && !monthlyError && barItems.length === 0}
           sources={SOURCE_CATALOG}
           updatedAt={tarjetasStats.lastDate ?? undefined}
+          updatedAtDates={monthlyDates}
         >
           <HorizontalBarChart
             items={barItems}
@@ -370,6 +380,7 @@ export function TasasActivasPage() {
           }
           sources={SOURCE_CATALOG}
           updatedAt={tarjetasStats.lastDate ?? undefined}
+          updatedAtDates={monthlyDates}
           actions={
             <SegmentedTabs
               tabs={[...CHART_RANGES]}
@@ -454,6 +465,7 @@ export function TasasActivasPage() {
           }
           sources={SOURCE_CATALOG}
           updatedAt={tarjetasStats.lastDate ?? undefined}
+          updatedAtDates={monthlyDates}
           actions={
             <SegmentedTabs
               tabs={[...CHART_RANGES]}

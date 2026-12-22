@@ -23,7 +23,15 @@ function findNear(
 
 export function computeSeriesStats(points: DatedValue[], now = new Date()): SeriesStats {
   if (points.length === 0) {
-    return { last: null, lastDate: null, delta1M: null, delta1A: null, min: null, max: null }
+    return {
+      last: null,
+      lastDate: null,
+      delta1M: null,
+      delta1A: null,
+      min: null,
+      max: null,
+      dates: [],
+    }
   }
 
   const last = points[points.length - 1]!
@@ -44,6 +52,7 @@ export function computeSeriesStats(points: DatedValue[], now = new Date()): Seri
     delta1A: ref1A ? last.value - ref1A.value : null,
     min,
     max,
+    dates: points.map((p) => p.date),
   }
 }
 

@@ -43,6 +43,7 @@ interface HistorialDialogProps {
   updatedAtLabel?: string
   updatedAtShowTime?: boolean
   updatedAtPattern?: string
+  updatedAtDates?: readonly string[]
 }
 
 export function HistorialDialog({
@@ -58,6 +59,7 @@ export function HistorialDialog({
   updatedAtLabel,
   updatedAtShowTime,
   updatedAtPattern,
+  updatedAtDates,
 }: HistorialDialogProps) {
   const [open, setOpen] = useState(false)
   const mobile = useIsMobile()
@@ -129,6 +131,7 @@ export function HistorialDialog({
               label={updatedAtLabel}
               showTime={updatedAtShowTime}
               pattern={updatedAtPattern}
+              dates={updatedAtDates}
             />
           ) : null}
         </footer>

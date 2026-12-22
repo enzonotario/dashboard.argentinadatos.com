@@ -40,6 +40,7 @@ import {
   useRiesgoPais,
   useRiesgoPaisActual,
 } from '@/hooks/economia'
+import { formatSeriesDate } from '@/lib/date-granularity'
 import { formatDate, formatMillionScale, formatNumber } from '@/lib/format'
 import { ACTIVIDAD_EMAE_SOURCES } from '@/services/actividad-emae'
 import {
@@ -413,7 +414,14 @@ export function EconomiaDashboardPage() {
                       value: p.valor,
                     })),
                   )}
-                  footer={lastInf ? formatDate(lastInf.fecha) : '—'}
+                  footer={
+                    lastInf
+                      ? formatSeriesDate(
+                          lastInf.fecha,
+                          (inflacion.data ?? []).map((p) => p.fecha),
+                        )
+                      : '—'
+                  }
                   sources={[
                     {
                       name: ECONOMIA_SOURCES.inflacion.agency,
@@ -435,7 +443,14 @@ export function EconomiaDashboardPage() {
                       value: p.valor,
                     })),
                   )}
-                  footer={lastYoY ? formatDate(lastYoY.fecha) : '—'}
+                  footer={
+                    lastYoY
+                      ? formatSeriesDate(
+                          lastYoY.fecha,
+                          (inflacionYoY.data ?? []).map((p) => p.fecha),
+                        )
+                      : '—'
+                  }
                   sources={[
                     {
                       name: ECONOMIA_SOURCES.inflacionInteranual.agency,
@@ -454,7 +469,7 @@ export function EconomiaDashboardPage() {
                   sparkline={spark(
                     emaeYoy.map((p) => ({ date: p.date, value: p.value })),
                   )}
-                  footer={`${lastEmaeYoy ? formatDate(lastEmaeYoy.date) : '—'}${lastEmae ? ` · niv. desest. ${formatNumber(lastEmae.value)}` : ''}`}
+                  footer={`${lastEmaeYoy ? formatSeriesDate(lastEmaeYoy.date, emaeYoy.map((p) => p.date)) : '—'}${lastEmae ? ` · niv. desest. ${formatNumber(lastEmae.value)}` : ''}`}
                   sources={[
                     {
                       name: ACTIVIDAD_EMAE_SOURCES.serie.name,

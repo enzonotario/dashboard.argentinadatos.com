@@ -291,6 +291,7 @@ export function BalanceCambiarioPage() {
           }
           sources={SOURCE_SERIE}
           updatedAt={latestFecha ?? undefined}
+          updatedAtDates={meses}
           actions={
             <SegmentedTabs
               tabs={[...BALANCE_CC_RANGES]}
@@ -332,6 +333,7 @@ export function BalanceCambiarioPage() {
             empty={!loading && !error && billetesPoints.length === 0}
             sources={SOURCE_SERIE}
             updatedAt={latestFecha ?? undefined}
+            updatedAtDates={meses}
             actions={
               <MapSegmentedToggle
                 label="Vista"
@@ -406,6 +408,7 @@ export function BalanceCambiarioPage() {
           }
           sources={SOURCE_SERIE}
           updatedAt={latestFecha ?? undefined}
+          updatedAtDates={meses}
           actions={
             <SegmentedTabs
               tabs={[...BALANCE_CC_RANGES]}
@@ -442,6 +445,7 @@ export function BalanceCambiarioPage() {
           empty={!loading && !error && detailRows.length === 0}
           sources={showConceptos ? SOURCE_CONCEPTOS : SOURCE_SERIE}
           updatedAt={selectedMes ?? undefined}
+          updatedAtDates={meses}
           actions={
             <div className="flex flex-wrap items-center gap-2">
               {mesSelector}

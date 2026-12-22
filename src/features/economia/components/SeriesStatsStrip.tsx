@@ -1,5 +1,6 @@
 import type { SeriesStats } from '@/types/economia'
-import { formatNumber, formatDate } from '@/lib/format'
+import { formatSeriesDate } from '@/lib/date-granularity'
+import { formatNumber } from '@/lib/format'
 
 interface SeriesStatsStripProps {
   stats: SeriesStats
@@ -37,7 +38,7 @@ export function SeriesStatsStrip({
       <Stat label="Último" value={fmt(stats.last)} />
       <Stat
         label="Fecha"
-        value={stats.lastDate ? formatDate(stats.lastDate) : '—'}
+        value={stats.lastDate ? formatSeriesDate(stats.lastDate, stats.dates) : '—'}
       />
       <Stat label="Δ 1M" value={fmtDelta(stats.delta1M)} />
       <Stat label="Δ 1A" value={fmtDelta(stats.delta1A)} />

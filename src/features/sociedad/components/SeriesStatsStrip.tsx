@@ -1,5 +1,6 @@
 import type { DetailStats } from '@/features/sociedad/lib/stats'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatSeriesDate } from '@/lib/date-granularity'
+import { formatNumber } from '@/lib/format'
 
 interface SeriesStatsStripProps {
   stats: DetailStats
@@ -29,7 +30,10 @@ export function SeriesStatsStrip({ stats, unit }: SeriesStatsStripProps) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
       <Stat label="Último" value={fmt(stats.last)} />
-      <Stat label="Fecha" value={stats.lastDate ? formatDate(stats.lastDate) : '—'} />
+      <Stat
+        label="Fecha"
+        value={stats.lastDate ? formatSeriesDate(stats.lastDate, stats.dates) : '—'}
+      />
       <Stat label="Δ prev." value={fmtDelta(stats.delta1M)} />
       <Stat label="Δ 1A" value={fmtDelta(stats.delta1A)} />
       <Stat label="Mín" value={fmt(stats.min)} />

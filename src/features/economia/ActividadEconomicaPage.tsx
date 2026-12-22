@@ -15,7 +15,8 @@ import {
 import { filterByRange } from '@/features/economia/lib/range'
 import { computeSeriesStats, toDatedValues } from '@/features/economia/lib/stats'
 import { useActividadEmae } from '@/hooks/economia'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatSeriesDate } from '@/lib/date-granularity'
+import { formatNumber } from '@/lib/format'
 import { ACTIVIDAD_EMAE_SOURCES } from '@/services/actividad-emae'
 import { emaeYoySeries } from '@/services/economia'
 import type { ChartRange } from '@/types/economia'
@@ -76,12 +77,14 @@ export function ActividadEconomicaPage() {
     [points, yoyByDate],
   )
 
+  const fechaDates = useMemo(() => points.map((p) => p.date), [points])
+
   const columns = useMemo<ColumnDef<EmaeRow>[]>(
     () => [
       {
         accessorKey: 'date',
         header: 'Fecha',
-        cell: ({ getValue }) => formatDate(getValue<string>()),
+        cell: ({ getValue }) => formatSeriesDate(getValue<string>(), fechaDates),
       },
       {
         accessorKey: 'value',
@@ -99,7 +102,7 @@ export function ActividadEconomicaPage() {
         },
       },
     ],
-    [],
+    [fechaDates],
   )
 
   const last = points[points.length - 1]
@@ -152,6 +155,7 @@ export function ActividadEconomicaPage() {
             sourceName={ACTIVIDAD_EMAE_SOURCES.serie.name}
             sourceUrl={ACTIVIDAD_EMAE_SOURCES.serie.url}
             updatedAt={lastYoy?.date}
+            updatedAtDates={fechaDates}
           >
             <TimeSeriesChart series={yoySeries} height={220} showLegend={false} />
           </DashboardPanel>

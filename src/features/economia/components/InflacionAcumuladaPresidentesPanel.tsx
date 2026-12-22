@@ -200,6 +200,7 @@ export function InflacionAcumuladaPresidentesPanel() {
       sourceName={ECONOMIA_SOURCES.inflacion.agency}
       sourceUrl={ECONOMIA_SOURCES.inflacion.url}
       updatedAt={lastFecha}
+      updatedAtDates={(inflacion.data ?? []).map((p) => p.fecha)}
       contentClassName="p-2"
     >
       {visible.length > 0 ? (

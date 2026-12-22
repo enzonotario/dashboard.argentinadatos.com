@@ -46,6 +46,7 @@ export function EmaeChartPanel({
       sourceName={ACTIVIDAD_EMAE_SOURCES.serie.name}
       sourceUrl={ACTIVIDAD_EMAE_SOURCES.serie.url}
       updatedAt={lastEmae?.date}
+      updatedAtDates={points.map((p) => p.date)}
       actions={
         showDetailLink ? (
           <Link

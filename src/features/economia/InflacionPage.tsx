@@ -8,7 +8,8 @@ import { InflacionAcumuladaPresidentesPanel } from '@/features/economia/componen
 import { filterByRange } from '@/features/economia/lib/range'
 import { computeSeriesStats, toDatedValues } from '@/features/economia/lib/stats'
 import { useInflacionInteranual, useInflacionMensual } from '@/hooks/economia'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatSeriesDate } from '@/lib/date-granularity'
+import { formatNumber } from '@/lib/format'
 import { ECONOMIA_SOURCES } from '@/services/economia'
 import type { ChartRange, FechaValor } from '@/types/economia'
 import { INFLATION_RANGES } from '@/types/economia'
@@ -60,6 +61,11 @@ export function InflacionPage() {
     }))
   }, [mensual.data, yoy.data])
 
+  const fechaDates = useMemo(
+    () => (mensual.data ?? []).map((p) => p.fecha),
+    [mensual.data],
+  )
+
   const columns = useMemo<
     ColumnDef<{ fecha: string; mensual: number; interanual: number | null }>[]
   >(
@@ -67,7 +73,7 @@ export function InflacionPage() {
       {
         accessorKey: 'fecha',
         header: 'Fecha',
-        cell: ({ getValue }) => formatDate(getValue<string>()),
+        cell: ({ getValue }) => formatSeriesDate(getValue<string>(), fechaDates),
       },
       {
         accessorKey: 'mensual',
@@ -85,7 +91,7 @@ export function InflacionPage() {
         },
       },
     ],
-    [],
+    [fechaDates],
   )
 
   const csvRows = tableRows.map((r) => ({

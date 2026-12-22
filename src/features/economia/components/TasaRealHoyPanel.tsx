@@ -9,7 +9,8 @@ import {
   useInflacionMensual,
   usePlazoFijo,
 } from '@/hooks/economia'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatSeriesDate } from '@/lib/date-granularity'
+import { formatNumber } from '@/lib/format'
 import {
   AHORRO_ENDPOINTS,
   annualizeMonthlyPercent,
@@ -106,7 +107,7 @@ export function TasaRealHoyPanel({ actions }: TasaRealHoyPanelProps) {
     }
     if (tea != null) {
       const monthLabel = monthly
-        ? `Último mes ${formatNumber(monthly.valor, { maximumFractionDigits: 1 })}% (${formatDate(monthly.fecha)}) llevado a TEA`
+        ? `Último mes ${formatNumber(monthly.valor, { maximumFractionDigits: 1 })}% (${formatSeriesDate(monthly.fecha, (inflacionQ.data ?? []).map((p) => p.fecha))}) llevado a TEA`
         : 'Último mes llevado a TEA'
       items.push({
         label: 'Inflación TEA',

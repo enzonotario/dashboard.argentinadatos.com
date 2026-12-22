@@ -1,3 +1,4 @@
+import { formatSeriesDate } from '@/lib/date-granularity'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -8,6 +9,8 @@ interface LastUpdatedProps {
   /** Overrides date/datetime formatting (date-fns pattern). */
   pattern?: string
   label?: string
+  /** Series observation dates; monthly series render as month + year. */
+  dates?: readonly string[]
 }
 
 export function LastUpdated({
@@ -16,12 +19,13 @@ export function LastUpdated({
   showTime = false,
   pattern,
   label = 'Actualizado',
+  dates,
 }: LastUpdatedProps) {
   const formatted = pattern
     ? formatDate(date, pattern)
     : showTime
       ? formatDateTime(date)
-      : formatDate(date)
+      : formatSeriesDate(date, dates)
 
   return (
     <span className={cn('text-muted-foreground font-mono text-[10px]', className)}>

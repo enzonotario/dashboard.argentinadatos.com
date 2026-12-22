@@ -262,6 +262,7 @@ export function IpcPage() {
 
   const mapIndicadores = divisionOptions(aperturas)
   const lastFecha = lastPeriodo ? periodoToFecha(lastPeriodo) : null
+  const fechaDates = index.periodos.map((periodo) => periodoToFecha(periodo))
 
   return (
     <div className="space-y-3">
@@ -332,6 +333,7 @@ export function IpcPage() {
         empty={!loading && !error && coreSeries.every((s) => s.data.length === 0)}
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <TimeSeriesChart series={coreSeries} height={300} />
       </DashboardPanel>
@@ -345,6 +347,7 @@ export function IpcPage() {
         empty={!loading && !error && bienesServicios.every((s) => s.data.length === 0)}
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
       >
         <TimeSeriesChart series={bienesServicios} height={260} />
       </DashboardPanel>
@@ -358,6 +361,7 @@ export function IpcPage() {
         empty={!loading && !error && heatCells.every((c) => c.vm == null)}
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <label className="text-muted-foreground flex items-center gap-1.5 font-mono text-[10px] uppercase">
             Región
@@ -387,6 +391,7 @@ export function IpcPage() {
         empty={!loading && !error && contrib.rows.length === 0}
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <label className="text-muted-foreground flex items-center gap-1.5 font-mono text-[10px] uppercase">
             Región
@@ -426,6 +431,7 @@ export function IpcPage() {
         empty={!loading && !error && ranking.length === 0}
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <select
@@ -467,6 +473,7 @@ export function IpcPage() {
         }
         sources={SOURCE_BADGES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtDates={fechaDates}
         actions={<MapCopyLinkButton />}
       >
         <div className="grid gap-3 lg:grid-cols-[13rem_minmax(0,1fr)_12rem]">
@@ -562,6 +569,7 @@ export function IpcPage() {
       </DashboardPanel>
 
       <SourceMetaBlock
+        dates={fechaDates}
         meta={{
           agency: IPC_SOURCE_LABEL,
           url: IPC_SOURCES.series.url,
