@@ -321,5 +321,21 @@ export function createEconomiaRoutes(parent: AnyRoute) {
         'MonetarioPage',
       ),
     }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/economia/agregados-monetarios',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/AgregadosMonetariosPage'),
+        'AgregadosMonetariosPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/economia/balance-bcra',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/BalanceBcraPage'),
+        'BalanceBcraPage',
+      ),
+    }),
   ]
 }

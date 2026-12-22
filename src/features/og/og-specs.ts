@@ -70,6 +70,8 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/economia/ons': { kind: 'ranking', selector: 'ons-movers', top: 5 },
   '/economia/cedears': { kind: 'ranking', selector: 'cedears-movers', top: 5 },
   '/economia/monetario': { kind: 'multiSeries', selector: 'monetario-tasas', points: 60 },
+  '/economia/agregados-monetarios': { kind: 'text' },
+  '/economia/balance-bcra': { kind: 'text' },
 
   '/gobierno': {
     kind: 'tiles',

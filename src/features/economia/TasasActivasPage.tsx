@@ -245,6 +245,13 @@ export function TasasActivasPage() {
             >
               Ver depósitos y préstamos
             </Link>
+            {' · '}
+            <Link
+              to="/economia/balance-bcra"
+              className="underline-offset-2 hover:underline"
+            >
+              Balance del BCRA
+            </Link>
             .
           </p>
         </div>

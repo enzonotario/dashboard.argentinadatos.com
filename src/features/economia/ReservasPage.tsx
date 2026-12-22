@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { HistorialTable } from '@/components/tables/HistorialTable'
@@ -55,38 +56,56 @@ export function ReservasPage() {
   const last = reservas.data?.[reservas.data.length - 1]
 
   return (
-    <DetailPageShell
-      title="Reservas internacionales"
-      description="Estadísticas v4 del BCRA, variable monetaria 1."
-      range={range}
-      onRangeChange={setRange}
-      stats={stats}
-      statsUnit="millones USD"
-      meta={{
-        ...ECONOMIA_SOURCES.reservas,
-        lastDataDate: last?.fecha ?? null,
-        unit: 'millones de USD',
-      }}
-      csvFilename="reservas.csv"
-      csvRows={tableRows.map((r) => ({ fecha: r.fecha, valor: r.valor }))}
-      chartLoading={reservas.isLoading}
-      chartError={reservas.isError ? 'No se pudo cargar reservas' : null}
-      chartEmpty={!reservas.isLoading && !reservas.isError && filtered.length === 0}
-      chart={
-        <TimeSeriesChart
-          series={series}
-          height={320}
-          showLegend={false}
-          formatValue={formatMillionScale}
-        />
-      }
-      historial={
-        <HistorialTable
-          data={tableRows}
-          columns={columns}
-          initialSorting={[{ id: 'fecha', desc: true }]}
-        />
-      }
-    />
+    <div className="min-w-0 space-y-3">
+      <p className="text-muted-foreground text-xs">
+        <Link
+          to="/economia/balance-bcra"
+          className="underline-offset-2 hover:underline"
+        >
+          Ver balance del BCRA
+        </Link>
+        {' · '}
+        <Link
+          to="/economia/agregados-monetarios"
+          className="underline-offset-2 hover:underline"
+        >
+          Agregados monetarios
+        </Link>
+        .
+      </p>
+      <DetailPageShell
+        title="Reservas internacionales"
+        description="Estadísticas v4 del BCRA, variable monetaria 1."
+        range={range}
+        onRangeChange={setRange}
+        stats={stats}
+        statsUnit="millones USD"
+        meta={{
+          ...ECONOMIA_SOURCES.reservas,
+          lastDataDate: last?.fecha ?? null,
+          unit: 'millones de USD',
+        }}
+        csvFilename="reservas.csv"
+        csvRows={tableRows.map((r) => ({ fecha: r.fecha, valor: r.valor }))}
+        chartLoading={reservas.isLoading}
+        chartError={reservas.isError ? 'No se pudo cargar reservas' : null}
+        chartEmpty={!reservas.isLoading && !reservas.isError && filtered.length === 0}
+        chart={
+          <TimeSeriesChart
+            series={series}
+            height={320}
+            showLegend={false}
+            formatValue={formatMillionScale}
+          />
+        }
+        historial={
+          <HistorialTable
+            data={tableRows}
+            columns={columns}
+            initialSorting={[{ id: 'fecha', desc: true }]}
+          />
+        }
+      />
+    </div>
   )
 }

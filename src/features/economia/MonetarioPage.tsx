@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Percent, Stack } from '@phosphor-icons/react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import {
@@ -166,7 +167,21 @@ export function MonetarioPage() {
         <div>
           <h1 className="text-sm font-semibold tracking-tight">Monetario y tasas</h1>
           <p className="text-muted-foreground text-xs">
-            <GlossaryText text="Estadísticas monetarias v4 del BCRA: base, tasas, CER/UVA, depósitos y préstamos." />
+            <GlossaryText text="Estadísticas monetarias v4 del BCRA: base, tasas, CER/UVA, depósitos y préstamos." />{' '}
+            <Link
+              to="/economia/agregados-monetarios"
+              className="underline-offset-2 hover:underline"
+            >
+              Ver agregados monetarios
+            </Link>
+            {' · '}
+            <Link
+              to="/economia/balance-bcra"
+              className="underline-offset-2 hover:underline"
+            >
+              Balance del BCRA
+            </Link>
+            .
           </p>
         </div>
         <EconomiaSubNav />

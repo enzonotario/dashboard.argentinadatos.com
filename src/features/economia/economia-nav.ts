@@ -23,6 +23,8 @@ export const ECONOMIA_NAV = [
   { to: '/economia/letras', label: 'Letras' },
   { to: '/economia/riesgo-pais', label: 'Riesgo país' },
   { to: '/economia/reservas', label: 'Reservas' },
+  { to: '/economia/agregados-monetarios', label: 'Agregados monetarios' },
+  { to: '/economia/balance-bcra', label: 'Balance del BCRA' },
   { to: '/economia/actividad-economica', label: 'Actividad' },
   { to: '/economia/industria-mineria', label: 'Industria, construcción y minería' },
   { to: '/economia/turismo', label: 'Turismo' },

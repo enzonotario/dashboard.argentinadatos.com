@@ -202,6 +202,25 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/economia/ons': ['obligaciones negociables'],
   '/economia/cedears': ['cedear'],
   '/economia/monetario': ['badlar', 'tamar', 'cer', 'uva', 'base monetaria'],
+  '/economia/agregados-monetarios': [
+    'm1',
+    'm2',
+    'm3',
+    'base monetaria',
+    'agregados',
+    'bcra',
+    'circulante',
+  ],
+  '/economia/balance-bcra': [
+    'reservas',
+    'leliq',
+    'pases',
+    'adelantos',
+    'tesoro',
+    'factores',
+    'base monetaria',
+    'bcra',
+  ],
   '/gobierno/diputados': ['congreso', 'bancas'],
   '/gobierno/senadores': ['congreso', 'senado'],
   '/gobierno/votaciones': ['actas'],
@@ -1169,6 +1188,55 @@ function registerBlocks(): SearchEntry[] {
     'Mayores subas',
     'Mayores bajas',
     'Tabla de CEDEARs',
+  ])
+  add('card', '/economia/agregados-monetarios', 'Agregados monetarios', [
+    { title: 'Base monetaria', panelKey: 'agregados-kpi-base' },
+    { title: 'M2 privado', panelKey: 'agregados-kpi-m2-privado' },
+    { title: 'M3', panelKey: 'agregados-kpi-m3' },
+    {
+      title: 'M2 privado var. interanual',
+      panelKey: 'agregados-kpi-m2-var',
+    },
+  ])
+  add('panel', '/economia/agregados-monetarios', 'Agregados monetarios', [
+    {
+      title: 'Evolución nominal',
+      panelKey: 'agregados-evolucion-nominal',
+      keywords: ['m1', 'm2', 'm3', 'base'],
+    },
+    {
+      title: 'Términos reales',
+      panelKey: 'agregados-terminos-reales',
+      keywords: ['cer', 'deflactado'],
+    },
+    {
+      title: 'M2 privado var. interanual',
+      panelKey: 'agregados-m2-var',
+      keywords: ['interanual', 'm2'],
+    },
+  ])
+  add('card', '/economia/balance-bcra', 'Balance del BCRA', [
+    { title: 'Reservas internacionales', panelKey: 'balance-bcra-kpi-reservas' },
+    { title: 'Adelantos transitorios', panelKey: 'balance-bcra-kpi-adelantos' },
+    { title: 'Depósitos del Tesoro', panelKey: 'balance-bcra-kpi-tesoro' },
+    { title: 'Pasivos remunerados', panelKey: 'balance-bcra-kpi-pasivos' },
+  ])
+  add('panel', '/economia/balance-bcra', 'Balance del BCRA', [
+    {
+      title: 'Pasivos remunerados',
+      panelKey: 'balance-bcra-pasivos',
+      keywords: ['leliq', 'pases', 'letras', 'lefi'],
+    },
+    {
+      title: 'Factores de explicación de la base',
+      panelKey: 'balance-bcra-factores',
+      keywords: ['factores', 'base monetaria'],
+    },
+    {
+      title: 'Adelantos y depósitos del Tesoro',
+      panelKey: 'balance-bcra-tesoro',
+      keywords: ['adelantos', 'tesoro'],
+    },
   ])
   add(
     'card',

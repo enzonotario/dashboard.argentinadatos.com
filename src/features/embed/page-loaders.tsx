@@ -245,6 +245,20 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/agregados-monetarios',
+    load: () =>
+      import('@/features/economia/AgregadosMonetariosPage').then((m) => ({
+        default: m.AgregadosMonetariosPage,
+      })),
+  },
+  {
+    path: '/economia/balance-bcra',
+    load: () =>
+      import('@/features/economia/BalanceBcraPage').then((m) => ({
+        default: m.BalanceBcraPage,
+      })),
+  },
+  {
     path: '/gobierno',
     load: () =>
       import('@/features/gobierno/GobiernoDashboardPage').then((m) => ({
