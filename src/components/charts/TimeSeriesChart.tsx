@@ -251,10 +251,14 @@ function monthAxisShownIndexes(categories: string[], plotWidth: number): Set<num
   const minGapPx = plotWidth < 360 ? 56 : 72
   const maxLabels = Math.max(2, Math.floor(Math.max(plotWidth, 1) / minGapPx))
   const step = [1, 2, 3, 6, 12].find((s) => Math.ceil(firsts.length / s) <= maxLabels) ?? 12
+  // Labels are centered on their tick; skip ticks whose half-label would overflow the plot.
+  const edgePx = 30
+  const last = Math.max(categories.length - 1, 1)
   const shown = new Set<number>()
   for (const i of firsts) {
     const month = Number(categories[i]!.slice(5, 7)) - 1
-    if (month % step === 0) shown.add(i)
+    const x = (i / last) * plotWidth
+    if (month % step === 0 && x >= edgePx && plotWidth - x >= edgePx) shown.add(i)
   }
   return shown
 }

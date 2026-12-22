@@ -39,11 +39,11 @@ export function DashboardPanelHeader({
   return (
     <div
       className={cn(
-        'bg-panel-header flex items-center gap-2 border-b px-2 py-1.5',
+        'bg-panel-header flex flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-1.5',
         className,
       )}
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[9rem] flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-mono text-[10px] font-medium tracking-wider uppercase">
             <GlossaryText text={title} />
@@ -90,7 +90,7 @@ export function DashboardPanelHeader({
       </div>
 
       <div
-        className="flex shrink-0 items-center gap-0.5"
+        className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-0.5"
         {...{ [CAPTURE_EXCLUDE_ATTR]: '' }}
       >
         {actions}
