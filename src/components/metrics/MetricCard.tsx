@@ -1,12 +1,16 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { useRouterState } from '@tanstack/react-router'
 import { DataSourceBadge } from '@/components/metadata/DataSourceBadge'
 import { MetricChange } from '@/components/metrics/MetricChange'
-import {
-  MetricSparkline,
-  type SparkPoint,
-} from '@/components/metrics/MetricSparkline'
+import { MetricSparkline, type SparkPoint } from '@/components/metrics/MetricSparkline'
 import { formatMetricText } from '@/components/metrics/formatMetricText'
 import { MetricValue, type MetricFormat } from '@/components/metrics/MetricValue'
 import {
@@ -39,6 +43,8 @@ interface MetricCardProps {
   changeSuffix?: string
   /** Down is good (e.g. riesgo país): swap positive/negative colors. */
   changeInvert?: boolean
+  /** Short caption under the change badge saying what it compares against (e.g. `vs. hace 7 días`). */
+  changeLabel?: string
   sparkline?: SparkPoint[]
   footer?: ReactNode
   /** Plain-text tooltip for truncated footer (defaults to label). */
@@ -72,6 +78,7 @@ export function MetricCard({
   changePointsUnit = 'pb',
   changeSuffix,
   changeInvert = false,
+  changeLabel,
   sparkline,
   footer,
   footerTitle,
@@ -88,8 +95,7 @@ export function MetricCard({
   const embedPath = pathname.startsWith('/embed') ? '/' : pathname
   const resolvedKey = useResolvedPanelKey(panelKeyProp, label)
   const embedMode = useEmbedMode()
-  const isEmbedTarget =
-    Boolean(embedMode) && embedMode!.targetPanel === resolvedKey
+  const isEmbedTarget = Boolean(embedMode) && embedMode!.targetPanel === resolvedKey
 
   useLayoutEffect(() => {
     if (isEmbedTarget) embedMode?.markFound()
@@ -160,32 +166,35 @@ export function MetricCard({
           className={stale ? 'text-muted-foreground' : undefined}
         />
         {typeof change === 'number' && !stale ? (
-          <div className="flex shrink-0 items-center gap-1">
-            {typeof changePoints === 'number' ? (
+          <div className="flex shrink-0 flex-col items-end gap-0.5">
+            <div className="flex items-center gap-1">
+              {typeof changePoints === 'number' ? (
+                <MetricChange
+                  value={Math.round(changePoints)}
+                  asPercent={false}
+                  suffix={changePointsUnit}
+                  invert={changeInvert}
+                />
+              ) : null}
               <MetricChange
-                value={Math.round(changePoints)}
-                asPercent={false}
-                suffix={changePointsUnit}
+                value={change}
+                asPercent={changeAsPercent}
+                asRatio={changeAsRatio}
                 invert={changeInvert}
+                suffix={changeSuffix}
               />
+            </div>
+            {changeLabel ? (
+              <span className="text-muted-foreground font-mono text-[9px] whitespace-nowrap">
+                {changeLabel}
+              </span>
             ) : null}
-            <MetricChange
-              value={change}
-              asPercent={changeAsPercent}
-              asRatio={changeAsRatio}
-              invert={changeInvert}
-              suffix={changeSuffix}
-            />
           </div>
         ) : null}
       </div>
       {sparkline ? (
         <div className={cn('min-h-0 min-w-0 flex-1 shrink', stale && 'opacity-50')}>
-          <MetricSparkline
-            data={sparkline}
-            height={28}
-            formatValue={formatSparkValue}
-          />
+          <MetricSparkline data={sparkline} height={28} formatValue={formatSparkValue} />
         </div>
       ) : null}
       {showFooter ? (
@@ -193,9 +202,7 @@ export function MetricCard({
           {footer ? (
             <div
               className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-[10px] whitespace-nowrap"
-              title={
-                footerTitle ?? (typeof footer === 'string' ? footer : undefined)
-              }
+              title={footerTitle ?? (typeof footer === 'string' ? footer : undefined)}
             >
               {footer}
             </div>

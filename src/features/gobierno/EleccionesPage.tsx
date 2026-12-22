@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ArrowSquareOut, Info } from '@phosphor-icons/react'
-import { TimeSeriesChart, type TimeSeriesSeries } from '@/components/charts/TimeSeriesChart'
+import {
+  TimeSeriesChart,
+  type TimeSeriesSeries,
+} from '@/components/charts/TimeSeriesChart'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import {
   DashboardCell,
@@ -168,7 +171,9 @@ export function EleccionesPage() {
         meta: { align: 'right', numeric: true },
         cell: ({ row }) => (
           <span className="whitespace-nowrap">
-            {row.original.leader ? formatProbability(row.original.leader.probability) : '—'}
+            {row.original.leader
+              ? formatProbability(row.original.leader.probability)
+              : '—'}
           </span>
         ),
       },
@@ -251,8 +256,13 @@ export function EleccionesPage() {
               title="Evolución de las probabilidades"
               panelKey="elecciones-evolucion"
               description="Precio diario del «Sí» por candidato, en %"
-              loading={markets.isLoading || (history.isLoading && lineSeries.length === 0)}
-              error={errorMessage ?? (history.isError ? 'No se pudo cargar el historial' : null)}
+              loading={
+                markets.isLoading || (history.isLoading && lineSeries.length === 0)
+              }
+              error={
+                errorMessage ??
+                (history.isError ? 'No se pudo cargar el historial' : null)
+              }
               empty={
                 noElection ||
                 (!markets.isLoading && !history.isLoading && lineSeries.length === 0)
@@ -307,9 +317,13 @@ export function EleccionesPage() {
               description="Eventos abiertos con la etiqueta Argentina · en mercados Sí/No se muestra la probabilidad del «Sí»"
               loading={markets.isLoading}
               error={errorMessage}
-              empty={!markets.isLoading && !markets.isError && markets.others.length === 0}
+              empty={
+                !markets.isLoading && !markets.isError && markets.others.length === 0
+              }
               emptyMessage="Sin otros mercados abiertos"
-              sources={[{ name: 'Polymarket', url: `${POLYMARKET_SITE}/predictions/argentina` }]}
+              sources={[
+                { name: 'Polymarket', url: `${POLYMARKET_SITE}/predictions/argentina` },
+              ]}
               updatedAt={updatedAt}
               updatedAtShowTime
             >
@@ -363,9 +377,7 @@ function CandidateCard({
       ? loading
         ? 'Cargando…'
         : 'Sin datos'
-      : change == null
-        ? 'Probabilidad de ganar'
-        : 'Cambio vs. hace 7 días'
+      : 'Probabilidad de ganar'
 
   return (
     <MetricCard
@@ -381,6 +393,7 @@ function CandidateCard({
       change={change == null ? undefined : roundTo1(change)}
       changeAsPercent={false}
       changeSuffix="pp"
+      changeLabel="vs. hace 7 días"
       footer={footer}
       sources={[ELECTION_SOURCE]}
     />
@@ -414,7 +427,11 @@ function ProbabilityBarList({ items }: { items: ProbabilityBarItem[] }) {
           </span>
           <div className="bg-muted h-2 min-w-0 flex-1 overflow-hidden rounded-sm">
             <div
-              className={item.highlight ? 'bg-chart-2 h-full rounded-sm' : 'bg-chart-1 h-full rounded-sm'}
+              className={
+                item.highlight
+                  ? 'bg-chart-2 h-full rounded-sm'
+                  : 'bg-chart-1 h-full rounded-sm'
+              }
               style={{ width: `${Math.max(0, (item.value / max) * 100)}%` }}
             />
           </div>
