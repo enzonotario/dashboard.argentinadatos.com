@@ -132,6 +132,15 @@ export {
   useMercadoCambiosSectores,
 } from '@/hooks/economia/use-mercado-cambios'
 export {
+  useEnergiaDemanda,
+  useEnergiaGeneracion,
+  useEnergiaRegiones,
+  useEnergiaMeta,
+  useCammesaDemanda,
+  useCammesaGeneracion,
+  useCammesaParticipacion,
+} from '@/hooks/economia/use-energia'
+export {
   useBcraSerie,
   useBcraSeriesCatalog,
 } from '@/hooks/economia/use-bcra-series'

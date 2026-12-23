@@ -291,6 +291,14 @@ export function createEconomiaRoutes(parent: AnyRoute) {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/economia/energia',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/EnergiaPage'),
+        'EnergiaPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/economia/bonos',
       component: lazyRouteComponent(
         () => import('@/features/economia/BonosPage'),

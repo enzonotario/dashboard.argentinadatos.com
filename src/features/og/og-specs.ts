@@ -64,6 +64,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/economia/balanza-pagos': { kind: 'text' },
   '/economia/balance-cambiario': { kind: 'text' },
   '/economia/mercado-cambios': { kind: 'text' },
+  '/economia/energia': { kind: 'text' },
   '/economia/depositos-prestamos': { kind: 'text' },
   '/economia/tasas-activas': { kind: 'text' },
   '/economia/bonos': { kind: 'ranking', selector: 'bonos-cer-tir', top: 5 },

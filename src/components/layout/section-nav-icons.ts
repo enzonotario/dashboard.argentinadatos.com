@@ -8,6 +8,7 @@ import {
   Factory,
   Flag,
   GlobeHemisphereWest,
+  Lightning,
   MapTrifold,
   Tag,
   Users,
@@ -30,4 +31,5 @@ export const SECTION_NAV_ICONS: Record<SectionNavIcon, Icon> = {
   users: Users,
   map: MapTrifold,
   bars: ChartBar,
+  lightning: Lightning,
 }

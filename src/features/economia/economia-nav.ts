@@ -87,6 +87,12 @@ export const ECONOMIA_NAV_GROUPS: readonly SectionNavGroup[] = [
       { to: '/economia/pbg-provincias', label: 'Valor agregado por provincia' },
     ],
   },
+  {
+    id: 'energia',
+    label: 'Energía',
+    icon: 'lightning',
+    items: [{ to: '/economia/energia', label: 'Energía' }],
+  },
 ]
 
 /** Flat list kept for search, neighbors, OG and other existing consumers. */

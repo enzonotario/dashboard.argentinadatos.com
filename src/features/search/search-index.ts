@@ -208,6 +208,16 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'sectores',
     'sector externo',
   ],
+  '/economia/energia': [
+    'energia',
+    'electricidad',
+    'cammesa',
+    'sadi',
+    'demanda',
+    'generacion',
+    'mw',
+    'gwh',
+  ],
   '/economia/bonos': ['cer'],
   '/economia/bonos-usd': ['al30', 'gd30', 'mep'],
   '/economia/ons': ['obligaciones negociables'],
@@ -1184,6 +1194,63 @@ function registerBlocks(): SearchEntry[] {
       title: 'Neto del sector',
       panelKey: 'mc-sector-serie',
       keywords: ['sector', 'serie'],
+    },
+  ])
+  add('card', '/economia/energia', 'Energía', [
+    { title: 'Demanda ahora', panelKey: 'energia-kpi-demanda' },
+    { title: 'Vs ayer', panelKey: 'energia-kpi-vs-ayer' },
+    { title: 'Vs semana anterior', panelKey: 'energia-kpi-vs-semana' },
+    { title: 'Demanda prevista', panelKey: 'energia-kpi-prevista' },
+    { title: 'Temperatura', panelKey: 'energia-kpi-temp' },
+    { title: 'Pico de la serie', panelKey: 'energia-kpi-pico' },
+    { title: 'Demanda máxima', panelKey: 'energia-kpi-pico-hoy' },
+    { title: 'Energía', panelKey: 'energia-kpi-energia' },
+  ])
+  add('panel', '/economia/energia', 'Energía', [
+    {
+      title: 'Demanda del día',
+      panelKey: 'energia-live-demanda',
+      keywords: ['cammesa', 'intradia', 'prevista'],
+    },
+    {
+      title: 'Generación del día',
+      panelKey: 'energia-live-generacion',
+      keywords: ['hidraulica', 'termica', 'nuclear', 'renovable'],
+    },
+    {
+      title: 'Participación actual',
+      panelKey: 'energia-live-participacion',
+      keywords: ['mix', 'fuentes'],
+    },
+    {
+      title: 'Demanda máxima',
+      panelKey: 'energia-serie-demanda',
+      keywords: ['pico', 'serie'],
+    },
+    {
+      title: 'Energía diaria',
+      panelKey: 'energia-serie-energia',
+      keywords: ['gwh'],
+    },
+    {
+      title: 'Temperatura máxima',
+      panelKey: 'energia-serie-temp',
+      keywords: ['temperatura'],
+    },
+    {
+      title: 'Demanda máxima por región',
+      panelKey: 'energia-regiones-barras',
+      keywords: ['regiones', 'gba', 'nea'],
+    },
+    {
+      title: 'Provincias y distribuidoras',
+      panelKey: 'energia-regiones-tabla',
+      keywords: ['provincias', 'edenor', 'edesur'],
+    },
+    {
+      title: 'Generación por fuente',
+      panelKey: 'energia-serie-generacion',
+      keywords: ['generacion', 'fuentes'],
     },
   ])
   add('card', '/economia/actividad-economica', 'Actividad', [

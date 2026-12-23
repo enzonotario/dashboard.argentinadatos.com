@@ -19,6 +19,7 @@ export type SectionNavIcon =
   | 'users'
   | 'map'
   | 'bars'
+  | 'lightning'
 
 export interface SectionNavGroup {
   id: string

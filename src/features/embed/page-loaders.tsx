@@ -203,6 +203,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/energia',
+    load: () =>
+      import('@/features/economia/EnergiaPage').then((m) => ({
+        default: m.EnergiaPage,
+      })),
+  },
+  {
     path: '/economia/depositos-prestamos',
     load: () =>
       import('@/features/economia/DepositosPrestamosPage').then((m) => ({
