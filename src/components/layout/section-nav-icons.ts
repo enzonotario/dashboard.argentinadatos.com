@@ -4,6 +4,7 @@ import {
   Buildings,
   ChartBar,
   ChartLine,
+  CloudSun,
   CurrencyDollar,
   Factory,
   Flag,
@@ -32,4 +33,5 @@ export const SECTION_NAV_ICONS: Record<SectionNavIcon, Icon> = {
   map: MapTrifold,
   bars: ChartBar,
   lightning: Lightning,
+  cloud: CloudSun,
 }

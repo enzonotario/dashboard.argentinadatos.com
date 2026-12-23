@@ -34,6 +34,12 @@ export const TERRITORIO_NAV_GROUPS: readonly SectionNavGroup[] = [
       { to: '/territorio/pobreza', label: 'Pobreza EPH' },
     ],
   },
+  {
+    id: 'ambiente',
+    label: 'Ambiente',
+    icon: 'cloud',
+    items: [{ to: '/territorio/clima', label: 'Clima' }],
+  },
 ]
 
 /** Flat list kept for search, neighbors, OG and other existing consumers. */

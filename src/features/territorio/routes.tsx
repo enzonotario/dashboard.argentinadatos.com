@@ -141,6 +141,14 @@ export function createTerritorioRoutes(parent: AnyRoute) {
       'PobrezaPage',
     ),
   })
+  const clima = createRoute({
+    getParentRoute: () => parent,
+    path: '/territorio/clima',
+    component: lazyRouteComponent(
+      () => import('@/features/territorio/ClimaPage'),
+      'ClimaPage',
+    ),
+  })
   return [
     index,
     provincias,
@@ -152,5 +160,6 @@ export function createTerritorioRoutes(parent: AnyRoute) {
     demografia,
     trabajo,
     pobreza,
+    clima,
   ]
 }

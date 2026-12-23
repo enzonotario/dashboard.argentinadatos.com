@@ -53,3 +53,10 @@ export {
   useBarriosPopulares,
   useBarriosPopularesPuntos,
 } from '@/hooks/territorio/useBarriosPopulares'
+export {
+  useClimaMeta,
+  useClimaEstadoTiempo,
+  useClimaPronostico,
+  useClimaEstaciones,
+  useClimaTemperaturas,
+} from '@/hooks/territorio/use-clima'

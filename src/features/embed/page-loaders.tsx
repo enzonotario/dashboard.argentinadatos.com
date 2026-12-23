@@ -455,6 +455,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/territorio/clima',
+    load: () =>
+      import('@/features/territorio/ClimaPage').then((m) => ({
+        default: m.ClimaPage,
+      })),
+  },
+  {
     path: '/datos',
     load: () =>
       import('@/features/datasets/DatasetsPage').then((m) => ({

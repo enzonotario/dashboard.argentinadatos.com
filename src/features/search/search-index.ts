@@ -356,6 +356,18 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'salud',
     'obra social',
   ],
+  '/territorio/clima': [
+    'clima',
+    'tiempo',
+    'smn',
+    'temperatura',
+    'pronostico',
+    'estaciones',
+    'humedad',
+    'viento',
+    'lluvia',
+    'mapa',
+  ],
   '/territorio/pobreza': [
     'mapa',
     'eph',
@@ -1778,6 +1790,49 @@ function registerBlocks(): SearchEntry[] {
       title: 'Ranking de trabajo',
       panelKey: 'ranking-trabajo',
       keywords: ['ranking'],
+    },
+  ])
+  add('card', '/territorio/clima', 'Clima', [
+    { title: 'Observación', panelKey: 'clima-kpi-observacion' },
+    { title: 'Más cálida', panelKey: 'clima-kpi-max' },
+    { title: 'Más fría', panelKey: 'clima-kpi-min' },
+    { title: 'Mediana nacional', panelKey: 'clima-kpi-mediana' },
+    { title: 'Viento máximo', panelKey: 'clima-kpi-viento' },
+    { title: 'Día más cálido', panelKey: 'clima-kpi-record-max' },
+    { title: 'Día más frío', panelKey: 'clima-kpi-record-min' },
+    { title: 'Promedio de máximas', panelKey: 'clima-kpi-prom-max' },
+    { title: 'Promedio de mínimas', panelKey: 'clima-kpi-prom-min' },
+  ])
+  add('panel', '/territorio/clima', 'Clima', [
+    {
+      title: 'Condiciones actuales',
+      panelKey: 'clima-mapa',
+      keywords: ['mapa', 'estaciones', 'temperatura', 'humedad', 'viento'],
+    },
+    {
+      title: 'Estado del tiempo por estación',
+      panelKey: 'clima-tabla-observaciones',
+      keywords: ['tabla', 'observaciones'],
+    },
+    {
+      title: 'Pronóstico a 5 días',
+      panelKey: 'clima-pronostico',
+      keywords: ['pronostico', 'lluvia', '5 dias'],
+    },
+    {
+      title: 'Temperaturas diarias',
+      panelKey: 'clima-serie-temperaturas',
+      keywords: ['maxima', 'minima', 'serie'],
+    },
+    {
+      title: 'Máximas de los últimos 7 días',
+      panelKey: 'clima-ranking-max-7d',
+      keywords: ['ranking', 'calor'],
+    },
+    {
+      title: 'Mínimas de los últimos 7 días',
+      panelKey: 'clima-ranking-min-7d',
+      keywords: ['ranking', 'frio'],
     },
   ])
   add('card', '/territorio/pobreza', 'Pobreza EPH', [

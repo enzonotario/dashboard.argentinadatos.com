@@ -136,6 +136,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/territorio/demografia': { kind: 'map', selector: 'censo-poblacion' },
   '/territorio/trabajo': { kind: 'map', selector: 'censo-trabajo' },
   '/territorio/pobreza': { kind: 'map', selector: 'eph-pobreza' },
+  '/territorio/clima': { kind: 'text' },
 
   '/datos': { kind: 'ranking', selector: 'datasets-count', top: 5 },
 }
