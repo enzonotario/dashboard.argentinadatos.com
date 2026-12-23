@@ -138,3 +138,106 @@ export const CammesaGeneracionPointSchema = z
 export type CammesaGeneracionPoint = z.infer<typeof CammesaGeneracionPointSchema>
 export const CammesaParticipacionSchema = CammesaGeneracionPointSchema
 export type CammesaParticipacion = CammesaGeneracionPoint
+
+const nullableString = z.preprocess((value) => {
+  if (value == null || value === '') return null
+  return typeof value === 'string' ? value : String(value)
+}, z.string().nullable())
+
+export const EnergiaEmbalseSnapshotSchema = z
+  .object({
+    id: z.string(),
+    nombre: z.string(),
+    rio: z.string(),
+    lat: looseNumber,
+    lon: looseNumber,
+    fecha: z.string(),
+    hora: nullableString,
+    coronamiento: looseNumber,
+    nivelMaximo: looseNumber,
+    nivelMaximoNormal: looseNumber,
+    nivelActual: looseNumber,
+    nivelMinimoNormal: looseNumber,
+    nivelMinimoExtraordinario: looseNumber,
+    caudalEntrante: looseNumber,
+    caudalTurbinado: looseNumber,
+    caudalVertido: looseNumber,
+    caudalErogado: looseNumber,
+    caudalDerivado: looseNumber,
+    destino: nullableString,
+    posicionNormal: looseNumber,
+    posicionBase: nullableString,
+    estado: nullableString,
+  })
+  .passthrough()
+export type EnergiaEmbalseSnapshot = z.infer<typeof EnergiaEmbalseSnapshotSchema>
+export const EnergiaEmbalsesSnapshotSchema = z.array(EnergiaEmbalseSnapshotSchema)
+
+export const EnergiaEmbalseSerieRowSchema = z
+  .object({
+    fecha: z.string(),
+    id: z.string(),
+    nombre: z.string().optional().default(''),
+    nivelActual: looseNumber,
+    caudalEntrante: looseNumber,
+    caudalTurbinado: looseNumber,
+    caudalVertido: looseNumber,
+    caudalErogado: looseNumber,
+    posicionNormal: looseNumber,
+  })
+  .passthrough()
+export type EnergiaEmbalseSerieRow = z.infer<typeof EnergiaEmbalseSerieRowSchema>
+export const EnergiaEmbalsesSerieSchema = z.array(EnergiaEmbalseSerieRowSchema)
+
+export const EnergiaEmbalseErogadoActualSchema = z
+  .object({
+    fecha: z.string(),
+    valor: looseNumber,
+  })
+  .passthrough()
+
+export const EnergiaEmbalseCaudalProgramadoDiaSchema = z
+  .object({
+    fecha: z.string(),
+    maximo: looseNumber,
+    minimo: looseNumber,
+  })
+  .passthrough()
+
+export const EnergiaEmbalseCaudalesProgramadosRowSchema = z
+  .object({
+    id: z.string(),
+    nombre: z.string(),
+    erogadoActual: EnergiaEmbalseErogadoActualSchema.nullable().optional(),
+    programado: z.array(EnergiaEmbalseCaudalProgramadoDiaSchema).optional().default([]),
+  })
+  .passthrough()
+export type EnergiaEmbalseCaudalesProgramadosRow = z.infer<
+  typeof EnergiaEmbalseCaudalesProgramadosRowSchema
+>
+
+export const EnergiaEmbalsesCaudalesProgramadosSchema = z
+  .object({
+    fechaPublicacion: z.string().optional(),
+    embalses: z.array(EnergiaEmbalseCaudalesProgramadosRowSchema),
+  })
+  .passthrough()
+export type EnergiaEmbalsesCaudalesProgramados = z.infer<
+  typeof EnergiaEmbalsesCaudalesProgramadosSchema
+>
+
+export const EnergiaEmbalsesMetaSchema = z
+  .object({
+    fuente: z.string().optional(),
+    fuenteUrl: z.string().optional(),
+    caudalesUrl: z.string().optional(),
+    actualizado: z.string().optional(),
+    hora: z.string().optional(),
+    frecuencia: z.string().optional(),
+    serieDesde: z.string().optional(),
+    serieHasta: z.string().optional(),
+    embalses: z.number().optional(),
+    notas: z.array(z.string()).optional(),
+  })
+  .passthrough()
+export type EnergiaEmbalsesMeta = z.infer<typeof EnergiaEmbalsesMetaSchema>

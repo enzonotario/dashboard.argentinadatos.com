@@ -219,6 +219,12 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'gwh',
     'mapa',
     'provincias',
+    'embalses',
+    'cuencas',
+    'Limay',
+    'Neuquén',
+    'AIC',
+    'Chocón',
   ],
   '/economia/bonos': ['cer'],
   '/economia/bonos-usd': ['al30', 'gd30', 'mep'],
@@ -1210,6 +1216,21 @@ function registerBlocks(): SearchEntry[] {
     { title: 'Pico de la serie', panelKey: 'energia-kpi-pico' },
     { title: 'Demanda máxima', panelKey: 'energia-kpi-pico-hoy' },
     { title: 'Energía', panelKey: 'energia-kpi-energia' },
+    {
+      title: 'Embalses en rango normal',
+      panelKey: 'energia-kpi-embalses-rango',
+      keywords: ['embalses', 'cuencas', 'AIC'],
+    },
+    {
+      title: 'Debajo del mínimo normal',
+      panelKey: 'energia-kpi-embalses-minimo',
+      keywords: ['embalses', 'Alicurá', 'mínimo'],
+    },
+    {
+      title: 'Turbinado Limay vs Neuquén',
+      panelKey: 'energia-kpi-embalses-turbinado',
+      keywords: ['turbinado', 'Limay', 'Neuquén'],
+    },
   ])
   add('panel', '/economia/energia', 'Energía', [
     {
@@ -1261,6 +1282,26 @@ function registerBlocks(): SearchEntry[] {
       title: 'Generación por fuente',
       panelKey: 'energia-serie-generacion',
       keywords: ['generacion', 'fuentes'],
+    },
+    {
+      title: 'Nivel de embalses',
+      panelKey: 'energia-embalses-niveles',
+      keywords: ['embalses', 'nivel', 'Limay', 'Neuquén', 'Chocón', 'AIC'],
+    },
+    {
+      title: 'Caudales',
+      panelKey: 'energia-embalses-caudales',
+      keywords: ['caudal', 'turbinado', 'erogado', 'vertido'],
+    },
+    {
+      title: 'Caudales programados',
+      panelKey: 'energia-embalses-programados',
+      keywords: ['programado', 'erogacion', 'AIC'],
+    },
+    {
+      title: 'Serie de nivel',
+      panelKey: 'energia-embalses-serie',
+      keywords: ['serie', 'nivel', 'embalse'],
     },
   ])
   add('card', '/economia/actividad-economica', 'Actividad', [

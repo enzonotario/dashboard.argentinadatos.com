@@ -6,9 +6,11 @@ import { DashboardSection } from '@/components/layout/DashboardSection'
 import { MapKpi, MapLegendNote, MapSelect } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { EnergiaDemandaMapa } from '@/features/economia/components/EnergiaDemandaMapa'
+import { EnergiaEmbalsesSection } from '@/features/economia/components/EnergiaEmbalsesSection'
 import { EnergiaParticipacionChart } from '@/features/economia/components/EnergiaParticipacionChart'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
+  ENERGIA_EMBALSES_FOOTNOTE,
   ENERGIA_FOOTNOTE,
   ENERGIA_GENERACION_NOTE,
   ENERGIA_SOURCE_LABEL,
@@ -784,6 +786,8 @@ export function EnergiaPage() {
         </div>
       </DashboardSection>
 
+      <EnergiaEmbalsesSection />
+
       <SourceMetaBlock
         meta={{
           agency: ENERGIA_SOURCE_LABEL,
@@ -798,7 +802,7 @@ export function EnergiaPage() {
         {ENERGIA_FOOTNOTE} Demanda{' '}
         {formatDate(meta?.demandaDesde ?? demandaFechas[0] ?? '')}–
         {formatDate(meta?.demandaHasta ?? latestDemandaFecha ?? '')}. Generación:{' '}
-        {ENERGIA_GENERACION_NOTE}.
+        {ENERGIA_GENERACION_NOTE}. {ENERGIA_EMBALSES_FOOTNOTE}
       </p>
     </div>
   )

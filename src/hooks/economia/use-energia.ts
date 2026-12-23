@@ -5,6 +5,10 @@ import {
   fetchCammesaGeneracion,
   fetchCammesaParticipacion,
   fetchEnergiaDemanda,
+  fetchEnergiaEmbalses,
+  fetchEnergiaEmbalsesCaudalesProgramados,
+  fetchEnergiaEmbalsesMeta,
+  fetchEnergiaEmbalsesSerie,
   fetchEnergiaGeneracion,
   fetchEnergiaMeta,
   fetchEnergiaRegiones,
@@ -43,6 +47,42 @@ export function useEnergiaMeta() {
   return useQuery({
     queryKey: ['economia', 'energia', 'meta'],
     queryFn: fetchEnergiaMeta,
+    staleTime: STALE.daily,
+    gcTime: ENERGIA_GC,
+  })
+}
+
+export function useEnergiaEmbalses() {
+  return useQuery({
+    queryKey: ['economia', 'energia', 'embalses'],
+    queryFn: fetchEnergiaEmbalses,
+    staleTime: STALE.intraday,
+    gcTime: ENERGIA_GC,
+  })
+}
+
+export function useEnergiaEmbalsesSerie() {
+  return useQuery({
+    queryKey: ['economia', 'energia', 'embalses', 'serie'],
+    queryFn: fetchEnergiaEmbalsesSerie,
+    staleTime: STALE.daily,
+    gcTime: ENERGIA_GC,
+  })
+}
+
+export function useEnergiaEmbalsesCaudalesProgramados() {
+  return useQuery({
+    queryKey: ['economia', 'energia', 'embalses', 'caudales-programados'],
+    queryFn: fetchEnergiaEmbalsesCaudalesProgramados,
+    staleTime: STALE.daily,
+    gcTime: ENERGIA_GC,
+  })
+}
+
+export function useEnergiaEmbalsesMeta() {
+  return useQuery({
+    queryKey: ['economia', 'energia', 'embalses', 'meta'],
+    queryFn: fetchEnergiaEmbalsesMeta,
     staleTime: STALE.daily,
     gcTime: ENERGIA_GC,
   })

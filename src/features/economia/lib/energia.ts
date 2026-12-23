@@ -7,6 +7,9 @@ import {
   type CammesaGeneracionPoint,
   type CammesaParticipacion,
   type EnergiaDemandaRow,
+  type EnergiaEmbalseCaudalesProgramadosRow,
+  type EnergiaEmbalseSerieRow,
+  type EnergiaEmbalseSnapshot,
   type EnergiaGeneracionRow,
   type EnergiaRegion,
 } from '@/types/energia'
@@ -14,6 +17,52 @@ import {
 export const ENERGIA_SOURCE_LABEL = 'ArgentinaDatos'
 export const ENERGIA_FOOTNOTE = 'Fuente: ArgentinaDatos, con datos de CAMMESA.'
 export const ENERGIA_GENERACION_NOTE = 'serie propia desde dic 2026'
+export const ENERGIA_EMBALSES_NOTE = 'serie propia desde dic 2026'
+export const ENERGIA_EMBALSES_FOOTNOTE =
+  'Fuente: ArgentinaDatos, con datos de la AIC (Autoridad Interjurisdiccional de las Cuencas de los ríos Limay, Neuquén y Negro).'
+
+export const ENERGIA_EMBALSES_LIMAY_ORDER = [
+  'alicura',
+  'piedra-del-aguila',
+  'pichi-picun-leufu',
+  'el-chocon',
+  'arroyito',
+] as const
+
+export const ENERGIA_EMBALSES_NEUQUEN_ORDER = [
+  'portezuelo-grande',
+  'los-barreales',
+  'mari-menuco',
+  'el-chanar',
+] as const
+
+export const ENERGIA_EMBALSES_RIVER_ORDER = ['Limay', 'Neuquén'] as const
+
+export type EnergiaEmbalseEstado =
+  'debajo-minimo-normal' | 'normal' | 'sobre-maximo-normal' | null
+
+export interface EnergiaEmbalseGaugeTick {
+  key: string
+  label: string
+  value: number
+  pct: number
+}
+
+export interface EnergiaEmbalseGaugeBand {
+  key: string
+  fromPct: number
+  toPct: number
+  tone: 'below' | 'normal' | 'above' | 'outside'
+}
+
+export interface EnergiaEmbalseGaugeModel {
+  min: number
+  max: number
+  actual: number | null
+  actualPct: number | null
+  ticks: EnergiaEmbalseGaugeTick[]
+  bands: EnergiaEmbalseGaugeBand[]
+}
 
 /** A full day has 288 five-minute samples; allow small gaps. */
 export const ENERGIA_MIN_MUESTRAS_DIA = 280
@@ -695,4 +744,338 @@ export function energiaMapTooltipLines(unit: EnergiaMapUnit | undefined): string
   if (unit.energia != null) lines.push(`Energía ${formatGwh(unit.energia)}`)
   lines.push(...unit.notes)
   return lines
+}
+
+export function formatMsnm(value: number | null | undefined): string {
+  const n = finiteNumber(value)
+  if (n == null) return '—'
+  return `${formatNumber(n, { maximumFractionDigits: 2 })} msnm`
+}
+
+export function formatCaudal(value: number | null | undefined): string {
+  const n = finiteNumber(value)
+  if (n == null) return '—'
+  return `${formatNumber(n, { maximumFractionDigits: 2 })} m³/s`
+}
+
+export function formatCaudalAxis(value: number): string {
+  if (!Number.isFinite(value)) return '—'
+  return formatNumber(value, { maximumFractionDigits: 0 })
+}
+
+export function formatPosicionNormal(value: number | null | undefined): string {
+  const n = finiteNumber(value)
+  if (n == null) return '—'
+  return `${formatNumber(n, { maximumFractionDigits: 2 })} %`
+}
+
+export function embalseHasLevels(
+  row: Pick<EnergiaEmbalseSnapshot, 'nivelActual' | 'coronamiento'>,
+): boolean {
+  return finiteNumber(row.nivelActual) != null || finiteNumber(row.coronamiento) != null
+}
+
+export function embalseEstadoOf(
+  row: Pick<EnergiaEmbalseSnapshot, 'estado'>,
+): EnergiaEmbalseEstado {
+  const estado = row.estado
+  if (
+    estado === 'debajo-minimo-normal' ||
+    estado === 'normal' ||
+    estado === 'sobre-maximo-normal'
+  ) {
+    return estado
+  }
+  return null
+}
+
+export function embalseEstadoLabel(estado: EnergiaEmbalseEstado): string {
+  if (estado === 'debajo-minimo-normal') return 'Debajo del mínimo normal'
+  if (estado === 'sobre-maximo-normal') return 'Sobre el máximo normal'
+  if (estado === 'normal') return 'Normal'
+  return 'Sin banda normal'
+}
+
+export function embalseEstadoToneClass(estado: EnergiaEmbalseEstado): string {
+  if (estado === 'debajo-minimo-normal') return 'bg-negative'
+  if (estado === 'sobre-maximo-normal') return 'bg-chart-3'
+  if (estado === 'normal') return 'bg-chart-1'
+  return 'bg-muted-foreground'
+}
+
+function embalseOrderIndex(id: string, rio: string): number {
+  const limay = ENERGIA_EMBALSES_LIMAY_ORDER.indexOf(
+    id as (typeof ENERGIA_EMBALSES_LIMAY_ORDER)[number],
+  )
+  if (rio === 'Limay' && limay >= 0) return limay
+  const neuquen = ENERGIA_EMBALSES_NEUQUEN_ORDER.indexOf(
+    id as (typeof ENERGIA_EMBALSES_NEUQUEN_ORDER)[number],
+  )
+  if (rio === 'Neuquén' && neuquen >= 0) return neuquen
+  if (limay >= 0) return limay
+  if (neuquen >= 0) return neuquen
+  return 100
+}
+
+export function sortEmbalsesByCascade<
+  T extends { id: string; rio?: string; nombre?: string },
+>(rows: readonly T[]): T[] {
+  return rows.slice().sort((a, b) => {
+    const rioA = a.rio ?? ''
+    const rioB = b.rio ?? ''
+    const riverA = ENERGIA_EMBALSES_RIVER_ORDER.indexOf(
+      rioA as (typeof ENERGIA_EMBALSES_RIVER_ORDER)[number],
+    )
+    const riverB = ENERGIA_EMBALSES_RIVER_ORDER.indexOf(
+      rioB as (typeof ENERGIA_EMBALSES_RIVER_ORDER)[number],
+    )
+    const rankA = riverA === -1 ? 50 : riverA
+    const rankB = riverB === -1 ? 50 : riverB
+    if (rankA !== rankB) return rankA - rankB
+    const order = embalseOrderIndex(a.id, rioA) - embalseOrderIndex(b.id, rioB)
+    if (order !== 0) return order
+    return (a.nombre ?? a.id).localeCompare(b.nombre ?? b.id, 'es')
+  })
+}
+
+export function groupEmbalsesByRiver(
+  rows: readonly EnergiaEmbalseSnapshot[],
+): Array<{ rio: string; rows: EnergiaEmbalseSnapshot[] }> {
+  const sorted = sortEmbalsesByCascade(rows)
+  const groups: Array<{ rio: string; rows: EnergiaEmbalseSnapshot[] }> = []
+  for (const row of sorted) {
+    const last = groups.at(-1)
+    if (last && last.rio === row.rio) last.rows.push(row)
+    else groups.push({ rio: row.rio || 'Otros', rows: [row] })
+  }
+  return groups
+}
+
+export function latestEmbalseFecha(
+  rows: readonly Pick<EnergiaEmbalseSnapshot, 'fecha'>[],
+): string | null {
+  return latestFecha(rows)
+}
+
+export function latestEmbalseHora(
+  rows: readonly Pick<EnergiaEmbalseSnapshot, 'hora'>[],
+): string | null {
+  for (const row of rows) {
+    if (row.hora) return row.hora
+  }
+  return null
+}
+
+export function embalsesInNormalRange(
+  rows: readonly EnergiaEmbalseSnapshot[],
+): EnergiaEmbalseSnapshot[] {
+  return rows.filter((row) => embalseEstadoOf(row) === 'normal')
+}
+
+export function embalsesWithEstado(
+  rows: readonly EnergiaEmbalseSnapshot[],
+): EnergiaEmbalseSnapshot[] {
+  return rows.filter((row) => embalseEstadoOf(row) != null)
+}
+
+export function embalsesBelowMinNormal(
+  rows: readonly EnergiaEmbalseSnapshot[],
+): EnergiaEmbalseSnapshot[] {
+  return rows.filter((row) => embalseEstadoOf(row) === 'debajo-minimo-normal')
+}
+
+export function turbinadoByRiver(
+  rows: readonly EnergiaEmbalseSnapshot[],
+  rio: string,
+): number | null {
+  let sum = 0
+  let any = false
+  for (const row of rows) {
+    if (row.rio !== rio) continue
+    const value = finiteNumber(row.caudalTurbinado)
+    if (value == null) continue
+    sum += value
+    any = true
+  }
+  return any ? sum : null
+}
+
+function clampPct(value: number): number {
+  if (!Number.isFinite(value)) return 0
+  return Math.min(100, Math.max(0, value))
+}
+
+function pctOnScale(value: number, min: number, max: number): number {
+  if (max <= min) return 50
+  return clampPct(((value - min) / (max - min)) * 100)
+}
+
+/** Horizontal gauge from extraordinario / normal bounds through coronamiento. */
+export function embalseGaugeModel(
+  row: EnergiaEmbalseSnapshot,
+): EnergiaEmbalseGaugeModel | null {
+  if (!embalseHasLevels(row)) return null
+  const candidates = [
+    finiteNumber(row.nivelMinimoExtraordinario),
+    finiteNumber(row.nivelMinimoNormal),
+    finiteNumber(row.nivelActual),
+    finiteNumber(row.nivelMaximoNormal),
+    finiteNumber(row.nivelMaximo),
+    finiteNumber(row.coronamiento),
+  ].filter((value): value is number => value != null)
+  if (candidates.length === 0) return null
+  const rawMin = Math.min(...candidates)
+  const rawMax = Math.max(...candidates)
+  const pad = rawMax === rawMin ? 1 : (rawMax - rawMin) * 0.04
+  const min = rawMin - pad
+  const max = rawMax + pad
+
+  const tickDefs: Array<{ key: string; label: string; value: number | null }> = [
+    {
+      key: 'min-ext',
+      label: 'Mín. ext.',
+      value: finiteNumber(row.nivelMinimoExtraordinario),
+    },
+    {
+      key: 'min-n',
+      label: 'Mín. n.',
+      value: finiteNumber(row.nivelMinimoNormal),
+    },
+    {
+      key: 'max-n',
+      label: 'Máx. n.',
+      value: finiteNumber(row.nivelMaximoNormal),
+    },
+    { key: 'max', label: 'Máx.', value: finiteNumber(row.nivelMaximo) },
+    { key: 'cor', label: 'Cor.', value: finiteNumber(row.coronamiento) },
+  ]
+  const ticks: EnergiaEmbalseGaugeTick[] = []
+  for (const tick of tickDefs) {
+    if (tick.value == null) continue
+    ticks.push({
+      key: tick.key,
+      label: tick.label,
+      value: tick.value,
+      pct: pctOnScale(tick.value, min, max),
+    })
+  }
+
+  const minExt = finiteNumber(row.nivelMinimoExtraordinario)
+  const minN = finiteNumber(row.nivelMinimoNormal)
+  const maxN = finiteNumber(row.nivelMaximoNormal)
+  const maxLevel = finiteNumber(row.nivelMaximo)
+  const crest = finiteNumber(row.coronamiento)
+  const stops = [min, minExt, minN, maxN, maxLevel, crest, max].filter(
+    (value): value is number => value != null,
+  )
+  const uniqueStops = [...new Set(stops)].sort((a, b) => a - b)
+  const bands: EnergiaEmbalseGaugeBand[] = []
+  for (let i = 0; i < uniqueStops.length - 1; i++) {
+    const from = uniqueStops[i]
+    const to = uniqueStops[i + 1]
+    if (from == null || to == null || to <= from) continue
+    const mid = (from + to) / 2
+    let tone: EnergiaEmbalseGaugeBand['tone'] = 'outside'
+    if (minN != null && mid < minN) tone = 'below'
+    else if (maxN != null && mid > maxN) tone = 'above'
+    else if (minN != null || maxN != null) {
+      if ((minN == null || mid >= minN) && (maxN == null || mid <= maxN)) tone = 'normal'
+    } else if (minExt != null && maxLevel != null && mid >= minExt && mid <= maxLevel) {
+      tone = 'normal'
+    }
+    bands.push({
+      key: `${from}-${to}`,
+      fromPct: pctOnScale(from, min, max),
+      toPct: pctOnScale(to, min, max),
+      tone,
+    })
+  }
+
+  const actual = finiteNumber(row.nivelActual)
+  return {
+    min,
+    max,
+    actual,
+    actualPct: actual == null ? null : pctOnScale(actual, min, max),
+    ticks,
+    bands,
+  }
+}
+
+export function embalseSerieForId(
+  rows: readonly EnergiaEmbalseSerieRow[],
+  id: string,
+): EnergiaEmbalseSerieRow[] {
+  return rows
+    .filter((row) => row.id === id)
+    .slice()
+    .sort((a, b) => a.fecha.localeCompare(b.fecha))
+}
+
+export function embalseSeriePoints(
+  rows: readonly EnergiaEmbalseSerieRow[],
+  field: 'nivelActual' | 'posicionNormal',
+): Array<{ date: string; value: number }> {
+  const points: Array<{ date: string; value: number }> = []
+  for (const row of rows) {
+    const value = finiteNumber(row[field])
+    if (value == null) continue
+    points.push({ date: row.fecha, value })
+  }
+  return points
+}
+
+export function uniqueEmbalseSerieFechas(
+  rows: readonly EnergiaEmbalseSerieRow[],
+): string[] {
+  return uniqueFechas(rows)
+}
+
+export function programadoFechas(
+  rows: readonly EnergiaEmbalseCaudalesProgramadosRow[],
+): string[] {
+  const fechas = new Set<string>()
+  for (const row of rows) {
+    for (const day of row.programado ?? []) fechas.add(day.fecha)
+  }
+  return [...fechas].sort()
+}
+
+export function programadoDay(
+  row: EnergiaEmbalseCaudalesProgramadosRow,
+  fecha: string,
+): { minimo: number | null; maximo: number | null } | null {
+  const day = (row.programado ?? []).find((item) => item.fecha === fecha)
+  if (!day) return null
+  return { minimo: finiteNumber(day.minimo), maximo: finiteNumber(day.maximo) }
+}
+
+export function formatCaudalBand(
+  minimo: number | null | undefined,
+  maximo: number | null | undefined,
+): string {
+  const min = finiteNumber(minimo)
+  const max = finiteNumber(maximo)
+  if (min == null && max == null) return '—'
+  if (min != null && max != null) {
+    if (min === max) return formatCaudal(min)
+    return `${formatNumber(min, { maximumFractionDigits: 0 })}–${formatNumber(max, { maximumFractionDigits: 0 })}`
+  }
+  return formatCaudal(min ?? max)
+}
+
+export function embalseSelectorOptions(
+  snapshots: readonly EnergiaEmbalseSnapshot[],
+  serie: readonly EnergiaEmbalseSerieRow[],
+): Array<{ id: string; nombre: string; rio: string }> {
+  const byId = new Map<string, { id: string; nombre: string; rio: string }>()
+  for (const row of snapshots) {
+    byId.set(row.id, { id: row.id, nombre: row.nombre, rio: row.rio })
+  }
+  for (const row of serie) {
+    if (!byId.has(row.id)) {
+      byId.set(row.id, { id: row.id, nombre: row.nombre || row.id, rio: '' })
+    }
+  }
+  return sortEmbalsesByCascade([...byId.values()])
 }
