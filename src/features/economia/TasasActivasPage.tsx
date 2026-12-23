@@ -7,7 +7,6 @@ import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { DashboardSection } from '@/components/layout/DashboardSection'
 import { MapKpi, MapLegendNote } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { filterByRange } from '@/features/economia/lib/range'
 import {
@@ -260,7 +259,6 @@ export function TasasActivasPage() {
             .
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">

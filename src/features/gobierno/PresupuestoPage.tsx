@@ -12,7 +12,6 @@ import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { Button } from '@/components/ui/button'
 import { FiscalFlowSummary } from '@/features/gobierno/components/FiscalFlowSummary'
-import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import { downloadCsv } from '@/features/gobierno/lib/csv'
 import { useResultadoFiscal } from '@/hooks/gobierno'
 import { formatCompact, formatDate, formatNumber } from '@/lib/format'
@@ -138,7 +137,6 @@ export function PresupuestoPage() {
             verificada del portal MECON de ejecución detallada.
           </p>
         </div>
-        <GobiernoSubnav />
       </div>
 
       <DashboardGrid>

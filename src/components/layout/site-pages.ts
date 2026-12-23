@@ -1,19 +1,38 @@
 import { APP_NAV_ITEMS } from './app-nav.ts'
-import { ECONOMIA_NAV } from '../../features/economia/economia-nav.ts'
-import { GOBIERNO_NAV } from '../../features/gobierno/gobierno-nav.ts'
-import { SOCIEDAD_NAV } from '../../features/sociedad/sociedad-nav.ts'
-import { TERRITORIO_NAV } from '../../features/territorio/territorio-nav.ts'
+import {
+  type SectionNavConfig,
+  type SectionNavGroup,
+  type SiteNavLink,
+} from './section-nav.ts'
+import {
+  ECONOMIA_DASHBOARD,
+  ECONOMIA_NAV,
+  ECONOMIA_NAV_GROUPS,
+} from '../../features/economia/economia-nav.ts'
+import {
+  GOBIERNO_DASHBOARD,
+  GOBIERNO_NAV,
+  GOBIERNO_NAV_GROUPS,
+} from '../../features/gobierno/gobierno-nav.ts'
+import {
+  SOCIEDAD_DASHBOARD,
+  SOCIEDAD_NAV,
+  SOCIEDAD_NAV_GROUPS,
+} from '../../features/sociedad/sociedad-nav.ts'
+import {
+  TERRITORIO_DASHBOARD,
+  TERRITORIO_NAV,
+  TERRITORIO_NAV_GROUPS,
+} from '../../features/territorio/territorio-nav.ts'
 
-export interface SiteNavLink {
-  to: string
-  label: string
-  exact?: boolean
-}
+export type { SiteNavLink }
 
 export interface SiteSection {
   label: string
   path: string
   pages: readonly SiteNavLink[]
+  dashboard?: SiteNavLink
+  groups?: readonly SectionNavGroup[]
 }
 
 export interface SitePage {
@@ -22,6 +41,33 @@ export interface SitePage {
   title: string
 }
 
+export const SITE_SECTION_NAVS: readonly SectionNavConfig[] = [
+  {
+    path: '/economia',
+    label: 'Economía',
+    dashboard: ECONOMIA_DASHBOARD,
+    groups: ECONOMIA_NAV_GROUPS,
+  },
+  {
+    path: '/gobierno',
+    label: 'Gobierno',
+    dashboard: GOBIERNO_DASHBOARD,
+    groups: GOBIERNO_NAV_GROUPS,
+  },
+  {
+    path: '/sociedad',
+    label: 'Sociedad',
+    dashboard: SOCIEDAD_DASHBOARD,
+    groups: SOCIEDAD_NAV_GROUPS,
+  },
+  {
+    path: '/territorio',
+    label: 'Territorio',
+    dashboard: TERRITORIO_DASHBOARD,
+    groups: TERRITORIO_NAV_GROUPS,
+  },
+]
+
 const SECTION_NAV_BY_ROOT: Record<string, readonly SiteNavLink[]> = {
   '/economia': ECONOMIA_NAV,
   '/gobierno': GOBIERNO_NAV,
@@ -29,9 +75,14 @@ const SECTION_NAV_BY_ROOT: Record<string, readonly SiteNavLink[]> = {
   '/territorio': TERRITORIO_NAV,
 }
 
+const SECTION_CONFIG_BY_ROOT: Record<string, SectionNavConfig> = Object.fromEntries(
+  SITE_SECTION_NAVS.map((section) => [section.path, section]),
+)
+
 /** Header sections with their subpages, sourced from the existing nav configs. */
 export const SITE_SECTIONS: readonly SiteSection[] = APP_NAV_ITEMS.map((item) => {
   const links = SECTION_NAV_BY_ROOT[item.to]
+  const config = SECTION_CONFIG_BY_ROOT[item.to]
   if (!links) {
     return {
       label: item.label,
@@ -39,7 +90,13 @@ export const SITE_SECTIONS: readonly SiteSection[] = APP_NAV_ITEMS.map((item) =>
       pages: [{ to: item.to, label: item.label, exact: true }],
     }
   }
-  return { label: item.label, path: item.to, pages: links }
+  return {
+    label: item.label,
+    path: item.to,
+    pages: links,
+    dashboard: config?.dashboard,
+    groups: config?.groups,
+  }
 })
 
 function flattenSitePages(): SitePage[] {
@@ -71,6 +128,52 @@ export function isNavLinkActive(
   const path = normalizePathname(pathname)
   if (link.exact || link.to === '/') return path === link.to
   return path === link.to || path.startsWith(`${link.to}/`)
+}
+
+export function sectionNavForPath(pathname: string): SectionNavConfig | undefined {
+  const path = normalizePathname(pathname)
+  return SITE_SECTION_NAVS.find(
+    (section) => path === section.path || path.startsWith(`${section.path}/`),
+  )
+}
+
+export function groupForPath(
+  section: SectionNavConfig,
+  pathname: string,
+): SectionNavGroup | undefined {
+  return section.groups.find((group) =>
+    group.items.some((item) => isNavLinkActive(pathname, item)),
+  )
+}
+
+export function sectionCrumb(
+  pathname: string,
+): { section: SectionNavConfig; groupLabel: string; pageLabel: string } | undefined {
+  const section = sectionNavForPath(pathname)
+  if (!section) return undefined
+  const path = normalizePathname(pathname)
+  if (path === section.dashboard.to) {
+    return {
+      section,
+      groupLabel: section.label,
+      pageLabel: section.dashboard.label,
+    }
+  }
+  const group = groupForPath(section, pathname)
+  const page = section.groups
+    .flatMap((item) => item.items)
+    .find((item) => isNavLinkActive(pathname, item))
+  return {
+    section,
+    groupLabel: group?.label ?? section.label,
+    pageLabel: page?.label ?? section.dashboard.label,
+  }
+}
+
+export function groupLabelForPath(pathname: string): string | undefined {
+  const section = sectionNavForPath(pathname)
+  if (!section) return undefined
+  return groupForPath(section, pathname)?.label
 }
 
 export function pageByPath(pathname: string): SitePage | undefined {

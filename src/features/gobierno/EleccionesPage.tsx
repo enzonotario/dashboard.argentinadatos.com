@@ -17,7 +17,6 @@ import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { PersonAvatar } from '@/components/PersonAvatar'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { filterByRange } from '@/features/economia/lib/range'
-import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import {
   usePolymarketArgentina,
   usePolymarketHistories,
@@ -217,7 +216,6 @@ export function EleccionesPage() {
             </span>
           </p>
         </div>
-        <GobiernoSubnav />
       </div>
 
       <DashboardGrid>

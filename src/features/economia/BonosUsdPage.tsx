@@ -9,7 +9,6 @@ import {
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { ChangeCell, DashboardTable } from '@/components/tables/DashboardTable'
 import { AlVsGdPanel } from '@/features/economia/components/AlVsGdPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { DownloadCsvButton } from '@/features/economia/components/DownloadCsvButton'
 import { filterByRange } from '@/features/economia/lib/range'
@@ -207,7 +206,6 @@ export function BonosUsdPage() {
             indicativos.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">

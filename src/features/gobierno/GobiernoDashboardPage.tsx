@@ -14,7 +14,6 @@ import { PersonAvatar } from '@/components/PersonAvatar'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { EventosPresidencialesPanel } from '@/features/gobierno/components/EventosPresidencialesPanel'
 import { FiscalFlowSummary } from '@/features/gobierno/components/FiscalFlowSummary'
-import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import { ParliamentChart } from '@/features/gobierno/components/ParliamentChart'
 import { VotesTable } from '@/features/gobierno/components/VotesTable'
 import {
@@ -89,7 +88,6 @@ export function GobiernoDashboardPage() {
             ) : null}
           </p>
         </div>
-        <GobiernoSubnav />
       </div>
 
       <div className="flex flex-col gap-6">

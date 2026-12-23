@@ -17,7 +17,6 @@ import {
   MapSegmentedToggle,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
   BALANCE_CAMBIARIO_FOOTNOTE,
@@ -229,7 +228,6 @@ export function BalanceCambiarioPage() {
             .
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">

@@ -5,7 +5,6 @@ import {
 } from '@/components/layout/DashboardGrid'
 import { FeriadosAnioPanel } from '@/features/sociedad/components/FeriadosAnioPanel'
 import { FeriadosBancariosPanel } from '@/features/sociedad/components/FeriadosBancariosPanel'
-import { SociedadSubNav } from '@/features/sociedad/components/SociedadSubNav'
 
 export function FeriadosPage() {
   return (
@@ -17,7 +16,6 @@ export function FeriadosPage() {
             Calendario nacional y feriados bancarios por año.
           </p>
         </div>
-        <SociedadSubNav />
       </div>
 
       <DashboardGrid>

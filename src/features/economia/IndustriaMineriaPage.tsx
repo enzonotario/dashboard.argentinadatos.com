@@ -5,7 +5,6 @@ import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { MapKpi } from '@/components/map-explorer/MapKpi'
 import { MapSelect } from '@/components/map-explorer/MapControls'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { EmaeSectorHeatmap } from '@/features/economia/components/EmaeSectorHeatmap'
 import { IsacSection } from '@/features/economia/components/IsacSection'
 import { MineriaDesgloseTable } from '@/features/economia/components/MineriaDesgloseTable'
@@ -272,7 +271,6 @@ export function IndustriaMineriaPage() {
             base {meta?.anioBase.minero ?? 2016}=100 desde 2017.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">

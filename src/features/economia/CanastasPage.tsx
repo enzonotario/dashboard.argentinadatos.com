@@ -15,7 +15,6 @@ import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { CanastaCrianzaStackedChart } from '@/features/economia/components/CanastaCrianzaStackedChart'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
   CANASTAS_DEFAULT_MIEMBROS,
@@ -251,7 +250,6 @@ export function CanastasPage() {
             Aires, hogares de referencia y canasta de crianza.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

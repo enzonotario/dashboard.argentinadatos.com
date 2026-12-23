@@ -3,7 +3,6 @@ import {
   DashboardGrid,
   DashboardRow,
 } from '@/components/layout/DashboardGrid'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { RemDashboardPanel } from '@/features/economia/components/RemDashboardPanel'
 import { RemInflacionExpectativasPanel } from '@/features/economia/components/RemInflacionExpectativasPanel'
 
@@ -18,7 +17,6 @@ export function RemPage() {
             inflación observada y detalle del informe.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <DashboardGrid>

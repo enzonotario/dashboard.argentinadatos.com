@@ -4,7 +4,6 @@ import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { Button } from '@/components/ui/button'
 import { ProvinceDetailPanel } from '@/features/territorio/components/ProvinceDetailPanel'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import { downloadCsv } from '@/features/territorio/lib/csv'
 import { useProvinciasRanking } from '@/hooks/territorio'
 import { formatDate, formatNumber } from '@/lib/format'
@@ -110,7 +109,6 @@ export function ProvinciasPage() {
             Tabla de jurisdicciones con población estimada y centroides.
           </p>
         </div>
-        <TerritorioSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

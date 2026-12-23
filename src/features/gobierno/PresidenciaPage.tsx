@@ -6,7 +6,6 @@ import {
 } from '@/components/layout/DashboardGrid'
 import { ConfianzaGobiernoPanel } from '@/features/gobierno/components/ConfianzaGobiernoPanel'
 import { ConfianzaGobiernoUltimoCard } from '@/features/gobierno/components/ConfianzaGobiernoUltimoCard'
-import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import { PresidentesPanel } from '@/features/gobierno/components/PresidentesPanel'
 
 export function PresidenciaPage() {
@@ -19,7 +18,6 @@ export function PresidenciaPage() {
             Mandatos, eventos del Poder Ejecutivo e índice de confianza en el gobierno.
           </p>
         </div>
-        <GobiernoSubnav />
       </div>
 
       <DashboardGrid>

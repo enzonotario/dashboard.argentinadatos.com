@@ -37,7 +37,6 @@ import {
   yearHasPopulation,
 } from '@/features/gobierno/lib/presupuesto'
 import { GastoNacionalDetalleSheet } from '@/features/territorio/components/GastoNacionalDetalleSheet'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import {
   usePresupuestoProvinciaSerie,
   usePresupuestoProvinciasIndex,
@@ -244,7 +243,6 @@ export function MapaGastoNacionalPage() {
               Presupuesto Abierto.
             </p>
           </div>
-          <TerritorioSubNav />
         </div>
       }
       controls={

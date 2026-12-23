@@ -13,7 +13,6 @@ import { DashboardSection } from '@/components/layout/DashboardSection'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { ProvinceDetailPanel } from '@/features/territorio/components/ProvinceDetailPanel'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import { provinceShortName } from '@/features/territorio/lib/ejecucion-provincial'
 import { useProvinciasRanking } from '@/hooks/territorio'
 import { formatCompact, formatDate, formatNumber } from '@/lib/format'
@@ -111,7 +110,6 @@ export function TerritorioDashboardPage() {
             Provincias con un mapa coroplético de la población estimada (~2022).
           </p>
         </div>
-        <TerritorioSubNav />
       </div>
 
       <p className="text-muted-foreground font-mono text-[10px]">

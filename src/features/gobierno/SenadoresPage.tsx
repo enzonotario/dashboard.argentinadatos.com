@@ -6,7 +6,6 @@ import {
 } from '@/components/layout/DashboardGrid'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { ChamberCompositionPanels } from '@/features/gobierno/components/ChamberCompositionPanels'
-import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import { MembersTable, type MemberRow } from '@/features/gobierno/components/MembersTable'
 import { ParliamentChart } from '@/features/gobierno/components/ParliamentChart'
 import { useSenadoBloques, useSenadoresList } from '@/hooks/gobierno'
@@ -36,7 +35,6 @@ export function SenadoresPage() {
             Bloques oficiales del Senado y senadores con período legal vigente.
           </p>
         </div>
-        <GobiernoSubnav />
       </div>
 
       <DashboardGrid>

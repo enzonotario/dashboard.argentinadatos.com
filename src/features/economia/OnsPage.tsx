@@ -12,7 +12,6 @@ import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { Input } from '@/components/ui/input'
 import { DownloadCsvButton } from '@/features/economia/components/DownloadCsvButton'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { KpiSlot } from '@/features/economia/components/KpiSlot'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { useArgCorp } from '@/hooks/economia'
@@ -162,7 +161,6 @@ export function OnsPage() {
             <GlossaryText text="Obligaciones negociables corporativas con precios indicativos de Data912. Solo se muestran precios, sin TIR, porque no hay flujos de fondos. Por defecto se usa la serie D (USD MEP, precio mayor a 0)." />
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">

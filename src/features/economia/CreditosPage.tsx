@@ -3,7 +3,6 @@ import {
   DashboardGrid,
   DashboardRow,
 } from '@/components/layout/DashboardGrid'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { PrestamosPersonalesBcraPanel } from '@/features/economia/components/PrestamosPersonalesBcraPanel'
 import { PrestamosPersonalesPanel } from '@/features/economia/components/PrestamosPersonalesPanel'
 
@@ -17,7 +16,6 @@ export function CreditosPage() {
             Préstamos personales publicados por entidades y el catálogo de tasas máximas.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <DashboardGrid>

@@ -5,7 +5,6 @@ import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { MapKpi } from '@/components/map-explorer/MapKpi'
 import { MapSelect } from '@/components/map-explorer/MapControls'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { EmaeSectorHeatmap } from '@/features/economia/components/EmaeSectorHeatmap'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
@@ -333,7 +332,6 @@ export function PreciosMayoristasPage() {
             con enero 2022 = 100.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">

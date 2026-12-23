@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { HistorialDialog } from '@/components/panels/HistorialDialog'
 import { GlossaryText } from '@/components/dashboard/GlossaryText'
-import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import { Button } from '@/components/ui/button'
 import { downloadCsv } from '@/features/gobierno/lib/csv'
 import type { DataSourceMeta } from '@/types/economia'
@@ -64,7 +63,6 @@ export function DetailPageShell({
             </p>
           ) : null}
         </div>
-        <GobiernoSubnav />
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">

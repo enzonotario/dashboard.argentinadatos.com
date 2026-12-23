@@ -21,7 +21,6 @@ import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { HistorialDialog } from '@/components/panels/HistorialDialog'
 import { HistorialTable } from '@/components/tables/HistorialTable'
 import { EjecucionDetalleSheet } from '@/features/territorio/components/EjecucionDetalleSheet'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import {
   CATEGORIA_OPTIONS,
   MEDIDAS_POR_CATEGORIA,
@@ -209,7 +208,6 @@ export function MapaFiscalPage() {
               de Hacienda.
             </p>
           </div>
-          <TerritorioSubNav />
         </div>
       }
       controls={

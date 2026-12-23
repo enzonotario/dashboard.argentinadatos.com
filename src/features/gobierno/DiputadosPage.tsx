@@ -6,7 +6,6 @@ import {
 } from '@/components/layout/DashboardGrid'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { ChamberCompositionPanels } from '@/features/gobierno/components/ChamberCompositionPanels'
-import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import { MembersTable, type MemberRow } from '@/features/gobierno/components/MembersTable'
 import { ParliamentChart } from '@/features/gobierno/components/ParliamentChart'
 import { useDiputadosBloques, useDiputadosList } from '@/hooks/gobierno'
@@ -36,7 +35,6 @@ export function DiputadosPage() {
             Composición de la Cámara de Diputados por bloque y nómina vigente.
           </p>
         </div>
-        <GobiernoSubnav />
       </div>
 
       <DashboardGrid>

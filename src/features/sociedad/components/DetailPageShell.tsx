@@ -9,7 +9,6 @@ import {
   SourceMetaBlock,
   type SourceMeta,
 } from '@/features/sociedad/components/SourceMetaBlock'
-import { SociedadSubNav } from '@/features/sociedad/components/SociedadSubNav'
 import { CHART_RANGES, type ChartRange } from '@/features/sociedad/lib/range'
 import type { DetailStats } from '@/features/sociedad/lib/stats'
 
@@ -71,7 +70,6 @@ export function DetailPageShell({
             </p>
           ) : null}
         </div>
-        <SociedadSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

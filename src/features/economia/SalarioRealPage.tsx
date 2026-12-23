@@ -4,7 +4,6 @@ import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { HistorialTable } from '@/components/tables/HistorialTable'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { KpiSlot } from '@/features/economia/components/KpiSlot'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { DownloadCsvButton } from '@/features/economia/components/DownloadCsvButton'
@@ -176,7 +175,6 @@ export function SalarioRealPage() {
             con un mes de rezago respecto del IPC; las series se alinean por período.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">

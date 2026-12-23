@@ -10,7 +10,6 @@ import {
   MapSelect,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { SociedadSubNav } from '@/features/sociedad/components/SociedadSubNav'
 import { SourceMetaBlock } from '@/features/sociedad/components/SourceMetaBlock'
 import {
   INGRESOS_FOOTNOTE,
@@ -136,7 +135,6 @@ export function DistribucionIngresoPage() {
             nominales.
           </p>
         </div>
-        <SociedadSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">

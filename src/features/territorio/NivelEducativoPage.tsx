@@ -21,7 +21,6 @@ import {
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
 import { NivelEducativoDetalleSheet } from '@/features/territorio/components/NivelEducativoDetalleSheet'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import {
   categoryAtIndex,
   categoryCount,
@@ -241,7 +240,6 @@ export function NivelEducativoPage() {
               {categoryMapCaption(categoryId)} · Censo 2022 · {poblacionBase}
             </p>
           </div>
-          <TerritorioSubNav />
         </div>
       }
       controls={

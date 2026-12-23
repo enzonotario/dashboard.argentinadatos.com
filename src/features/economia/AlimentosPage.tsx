@@ -16,7 +16,6 @@ import { Toggle } from '@/components/ui/toggle'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { AlimentosHeatmap } from '@/features/economia/components/AlimentosHeatmap'
 import { AlimentosPreciosPanels } from '@/features/economia/components/AlimentosPreciosPanels'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
   ALIMENTOS_CLASES_NACIONAL_NOTE,
@@ -272,7 +271,6 @@ export function AlimentosPage() {
             </Link>
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-2">

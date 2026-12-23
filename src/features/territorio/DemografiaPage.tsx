@@ -21,7 +21,6 @@ import {
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
 import { DemografiaDetalleSheet } from '@/features/territorio/components/DemografiaDetalleSheet'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import {
   CRECIMIENTO_SIN_DATO_NOTE,
   DEMOGRAFIA_INDICADOR_OPTIONS,
@@ -226,7 +225,6 @@ export function DemografiaPage() {
               {indicador.nombre} · Censo 2022
             </p>
           </div>
-          <TerritorioSubNav />
         </div>
       }
       controls={

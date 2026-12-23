@@ -12,7 +12,6 @@ import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { Badge } from '@/components/ui/badge'
 import { GlossaryText } from '@/components/dashboard/GlossaryText'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { CaucionesPanel } from '@/features/economia/components/CaucionesPanel'
 import { CriptopesosPanel } from '@/features/economia/components/CriptopesosPanel'
 import { PlazoFijoPrecancelablePanel } from '@/features/economia/components/PlazoFijoPrecancelablePanel'
@@ -470,7 +469,6 @@ export function AhorroPage() {
             <GlossaryText text="Plazo fijo, cuentas remuneradas y billeteras, FCI money market, créditos UVA e inflación real." />
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <DashboardGrid>

@@ -21,7 +21,6 @@ import { HistorialTable } from '@/components/tables/HistorialTable'
 import { Input } from '@/components/ui/input'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { DownloadCsvButton } from '@/features/economia/components/DownloadCsvButton'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { IpcHeatmap } from '@/features/economia/components/IpcHeatmap'
 import { KpiSlot } from '@/features/economia/components/KpiSlot'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
@@ -279,7 +278,6 @@ export function IpcPage() {
             </Link>
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">

@@ -3,7 +3,6 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { DownloadCsvButton } from '@/features/economia/components/DownloadCsvButton'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { useBonosCer } from '@/hooks/economia'
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format'
@@ -63,7 +62,6 @@ export function BonosPage() {
             en la API pública.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">

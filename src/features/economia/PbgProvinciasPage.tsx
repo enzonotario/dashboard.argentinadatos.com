@@ -14,7 +14,6 @@ import {
   useMapSearchState,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { PbgShareCartogram } from '@/features/economia/components/PbgShareCartogram'
 import { ProvinceSectorStackedChart } from '@/features/economia/components/ProvinceSectorStackedChart'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
@@ -240,7 +239,6 @@ export function PbgProvinciasPage() {
             {catalogo?.actualizacion ? ` ${catalogo.actualizacion}.` : ''}
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">

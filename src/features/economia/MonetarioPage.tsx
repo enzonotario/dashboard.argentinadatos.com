@@ -11,7 +11,6 @@ import {
 import { DashboardSection } from '@/components/layout/DashboardSection'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { GlossaryText } from '@/components/dashboard/GlossaryText'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { KpiSlot } from '@/features/economia/components/KpiSlot'
 import { TasasReferenciaPanel } from '@/features/economia/components/TasasReferenciaPanel'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
@@ -184,7 +183,6 @@ export function MonetarioPage() {
             .
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

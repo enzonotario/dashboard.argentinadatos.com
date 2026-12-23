@@ -21,7 +21,6 @@ import {
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
 import { DelitoDetalleSheet } from '@/features/territorio/components/DelitoDetalleSheet'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import { downloadCsv } from '@/features/territorio/lib/csv'
 import {
   delitoMetricValue,
@@ -297,7 +296,6 @@ export function DelitosPage() {
               Hechos delictivos por departamento y provincia
             </p>
           </div>
-          <TerritorioSubNav />
         </div>
       }
       controls={

@@ -5,7 +5,6 @@ import {
 } from '@/components/layout/DashboardGrid'
 import { BrokersComisionesPanel } from '@/features/economia/components/BrokersComisionesPanel'
 import { CobrosComisionesPanel } from '@/features/economia/components/CobrosComisionesPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { FalPanel } from '@/features/economia/components/FalPanel'
 import { McpPanel } from '@/features/economia/components/McpPanel'
 
@@ -19,7 +18,6 @@ export function MercadoPage() {
             Comisiones de brokers y cobros, fondo de asistencia laboral y proveedores MCP.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <DashboardGrid>

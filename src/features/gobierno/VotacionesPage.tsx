@@ -8,7 +8,6 @@ import {
 } from '@/components/layout/DashboardGrid'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Input } from '@/components/ui/input'
-import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import { VoteDetailPanel } from '@/features/gobierno/components/VoteDetailPanel'
 import { VotesTable } from '@/features/gobierno/components/VotesTable'
 import { useVotacionesAnio } from '@/hooks/gobierno'
@@ -58,7 +57,6 @@ export function VotacionesPage() {
             Actas de ambas cámaras. Preferimos consultas por año (payloads grandes).
           </p>
         </div>
-        <GobiernoSubnav />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

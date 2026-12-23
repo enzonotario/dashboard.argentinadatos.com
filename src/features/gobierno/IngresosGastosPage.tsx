@@ -4,7 +4,6 @@ import {
   DashboardRow,
 } from '@/components/layout/DashboardGrid'
 import { FiscalFlowPanel } from '@/features/gobierno/components/FiscalFlowPanel'
-import { GobiernoSubnav } from '@/features/gobierno/components/GobiernoSubnav'
 import { useIngresosGastos } from '@/hooks/gobierno'
 import { formatDate } from '@/lib/format'
 
@@ -13,8 +12,6 @@ export function IngresosGastosPage() {
 
   return (
     <div className="space-y-3">
-      <GobiernoSubnav />
-
       <DashboardGrid>
         <DashboardRow>
           <DashboardCell span={12}>

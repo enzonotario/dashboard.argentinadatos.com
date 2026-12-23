@@ -12,7 +12,6 @@ import { ChangeCell, DashboardTable } from '@/components/tables/DashboardTable'
 import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { DownloadCsvButton } from '@/features/economia/components/DownloadCsvButton'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { KpiSlot } from '@/features/economia/components/KpiSlot'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { useLetras } from '@/hooks/economia'
@@ -139,7 +138,6 @@ export function LetrasPage() {
             <GlossaryText text="Letras del Tesoro capitalizables. Si el ticker empieza con T, se trata de un BONCAP. La curva se arma por días al vencimiento." />
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">

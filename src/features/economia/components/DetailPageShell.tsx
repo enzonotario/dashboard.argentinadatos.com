@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { DownloadCsvButton } from '@/features/economia/components/DownloadCsvButton'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { SeriesStatsStrip } from '@/features/economia/components/SeriesStatsStrip'
@@ -85,7 +84,6 @@ export function DetailPageShell({
             </p>
           ) : null}
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

@@ -20,7 +20,6 @@ import {
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
 import { PobrezaDetalleSheet } from '@/features/territorio/components/PobrezaDetalleSheet'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import {
   EPH_COBERTURA_NOTE,
   EPH_FUERA_LABEL,
@@ -302,7 +301,6 @@ export function PobrezaPage() {
               {indicador.nombre} · {formatPeriodo(periodo)}
             </p>
           </div>
-          <TerritorioSubNav />
         </div>
       }
       controls={

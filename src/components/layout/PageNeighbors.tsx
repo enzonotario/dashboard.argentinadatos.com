@@ -3,6 +3,7 @@ import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import {
   formatPageCrumb,
   neighborsForPath,
+  sectionNavForPath,
   type SitePage,
 } from '@/components/layout/site-pages'
 import { cn } from '@/lib/utils'
@@ -42,11 +43,15 @@ export function PageNeighbors() {
 
   const { prev, next } = neighbors
   if (!prev && !next) return null
+  const inSection = Boolean(sectionNavForPath(pathname))
 
   return (
     <nav
       aria-label="Páginas anterior y siguiente"
-      className="mx-auto mt-8 grid max-w-[1400px] grid-cols-1 gap-3 px-3 md:grid-cols-2"
+      className={cn(
+        'mt-8 grid grid-cols-1 gap-3 px-3 md:grid-cols-2',
+        inSection ? 'w-full' : 'mx-auto max-w-[1400px]',
+      )}
     >
       {prev ? <NeighborCard page={prev} direction="prev" /> : null}
       {next ? <NeighborCard page={next} direction="next" /> : null}

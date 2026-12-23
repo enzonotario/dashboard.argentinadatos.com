@@ -21,7 +21,6 @@ import {
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
 import { TrabajoDetalleSheet } from '@/features/territorio/components/TrabajoDetalleSheet'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import {
   EPH_DESOCUPACION_NOTE,
   FUENTE_TRABAJO_FALLBACK,
@@ -235,7 +234,6 @@ export function TrabajoPage() {
               {indicador.nombre} · Censo 2022
             </p>
           </div>
-          <TerritorioSubNav />
         </div>
       }
       controls={

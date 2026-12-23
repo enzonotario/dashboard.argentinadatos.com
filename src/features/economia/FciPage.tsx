@@ -3,7 +3,6 @@ import {
   DashboardGrid,
   DashboardRow,
 } from '@/components/layout/DashboardGrid'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { FciCategoriaPanel } from '@/features/economia/components/FciCategoriaPanel'
 import { FciComparatasasPanel } from '@/features/economia/components/FciComparatasasPanel'
 import { FciFondoHistoricoPanel } from '@/features/economia/components/FciFondoHistoricoPanel'
@@ -21,7 +20,6 @@ export function FciPage() {
             histórico de cuotaparte.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <DashboardGrid>

@@ -14,7 +14,6 @@ import {
   useMapSearchState,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { WorldChoroplethMap } from '@/features/economia/components/WorldChoroplethMap'
 import {
@@ -330,7 +329,6 @@ export function ComercioExteriorPage() {
             .
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

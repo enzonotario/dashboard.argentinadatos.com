@@ -15,6 +15,7 @@
  */
 import { APP_NAV_ITEMS } from '@/components/layout/app-nav'
 import { DATASETS } from '@/features/datasets/catalog'
+import { groupLabelForPath } from '@/components/layout/site-pages'
 import { ECONOMIA_NAV } from '@/features/economia/economia-nav'
 import { GOBIERNO_NAV } from '@/features/gobierno/gobierno-nav'
 import { SOCIEDAD_NAV } from '@/features/sociedad/sociedad-nav'
@@ -412,7 +413,10 @@ function pagesFromNav(): SearchEntry[] {
   for (const area of areas) {
     for (const link of area.links) {
       if ('exact' in link && link.exact) continue
-      entries.push(page(link.label, link.to, area.section))
+      const group = groupLabelForPath(link.to)
+      entries.push(
+        page(link.label, link.to, group ? `${area.section} · ${group}` : area.section),
+      )
     }
   }
 

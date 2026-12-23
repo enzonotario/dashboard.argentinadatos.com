@@ -12,7 +12,6 @@ import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { Input } from '@/components/ui/input'
 import { DownloadCsvButton } from '@/features/economia/components/DownloadCsvButton'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { KpiSlot } from '@/features/economia/components/KpiSlot'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { useArgCedears } from '@/hooks/economia'
@@ -156,7 +155,6 @@ export function CedearsPage() {
             <GlossaryText text="Certificados de depósito con precios indicativos de Data912. Solo se muestran precios, sin ratios fundamentales." />
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">

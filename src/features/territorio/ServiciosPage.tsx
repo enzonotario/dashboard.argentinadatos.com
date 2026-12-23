@@ -21,7 +21,6 @@ import {
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
 import { ServiciosDetalleSheet } from '@/features/territorio/components/ServiciosDetalleSheet'
-import { TerritorioSubNav } from '@/features/territorio/components/TerritorioSubNav'
 import {
   SERVICIOS_INDICADOR_OPTIONS,
   barrioPuntoMeta,
@@ -332,7 +331,6 @@ export function ServiciosPage() {
               {indicador.nombre} · Censo 2022 · {hogaresBase}
             </p>
           </div>
-          <TerritorioSubNav />
         </div>
       }
       controls={

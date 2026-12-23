@@ -18,7 +18,6 @@ import {
 import { DataSourceBadge } from '@/components/metadata/DataSourceBadge'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
   CONSUMO_CHART_METRICS,
@@ -286,7 +285,6 @@ export function ConsumoPage() {
             descuenta la inflación; el mapa usa ventas corrientes por jurisdicción.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">

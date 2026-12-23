@@ -14,7 +14,6 @@ import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { ChangeCell, DashboardTable } from '@/components/tables/DashboardTable'
 import { KpiSlot } from '@/features/sociedad/components/KpiSlot'
 import { MercadoTrabajoTrimestrePanel } from '@/features/sociedad/components/MercadoTrabajoTrimestrePanel'
-import { SociedadSubNav } from '@/features/sociedad/components/SociedadSubNav'
 import { displayScale, kpiFromBundle, sparkline } from '@/features/sociedad/lib/display'
 import { filterByRange } from '@/features/sociedad/lib/range'
 import { toDatedValues } from '@/features/sociedad/lib/stats'
@@ -234,7 +233,6 @@ export function SociedadDashboardPage() {
             Empleo, pobreza, población y salarios — datos INDEC / Series API
           </p>
         </div>
-        <SociedadSubNav />
       </div>
 
       <div className="flex flex-col gap-6">

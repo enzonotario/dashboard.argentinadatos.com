@@ -1,22 +1,31 @@
 import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
 import { MagnifyingGlass, Moon, Sun } from '@phosphor-icons/react'
 import { AppNavigation } from '@/components/layout/AppNavigation'
 import { MobileNavSheet } from '@/components/layout/MobileNavSheet'
+import { sectionNavForPath } from '@/components/layout/site-pages'
 import { Button } from '@/components/ui/button'
 import { CommandPalette } from '@/features/search/CommandPalette'
 import { shortcutLabel, useSearchHotkey } from '@/features/search/use-search-hotkey'
 import { useTheme } from '@/hooks/use-theme'
+import { cn } from '@/lib/utils'
 
 export function AppHeader() {
   const { theme, toggleTheme } = useTheme()
   const [searchOpen, setSearchOpen] = useState(false)
   useSearchHotkey(setSearchOpen)
   const shortcut = shortcutLabel()
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const inSection = Boolean(sectionNavForPath(pathname))
 
   return (
     <header className="border-border bg-panel sticky top-0 z-40 border-b">
-      <div className="mx-auto flex h-11 max-w-[1400px] items-center gap-2 px-3 md:gap-3">
+      <div
+        className={cn(
+          'mx-auto flex h-11 items-center gap-2 px-3 md:gap-3',
+          inSection ? 'max-w-none' : 'max-w-[1400px]',
+        )}
+      >
         <Link
           to="/"
           className="min-w-0 truncate font-mono text-[11px] font-medium tracking-tight whitespace-nowrap uppercase"

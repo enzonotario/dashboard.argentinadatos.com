@@ -20,7 +20,6 @@ import {
   emaeDesestacionalizadaPoints,
   emaeOriginalPoints,
 } from '@/features/economia/lib/actividad-emae'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { InflacionChartPanel } from '@/features/economia/components/InflacionChartPanel'
 import { TasasReferenciaPanel } from '@/features/economia/components/TasasReferenciaPanel'
 import { KpiSlot } from '@/features/economia/components/KpiSlot'
@@ -304,7 +303,6 @@ export function EconomiaDashboardPage() {
             Inflación, FX, riesgo país, reservas, actividad, bonos y monetario.
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex flex-col gap-6">

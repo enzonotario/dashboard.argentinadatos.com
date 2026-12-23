@@ -11,7 +11,6 @@ import {
   MapSelect,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { MercadoCambiosDesgloseTable } from '@/features/economia/components/MercadoCambiosDesgloseTable'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
@@ -225,7 +224,6 @@ export function MercadoCambiosPage() {
             .
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">

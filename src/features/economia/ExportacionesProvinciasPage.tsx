@@ -15,7 +15,6 @@ import {
   useMapSearchState,
 } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
-import { EconomiaSubNav } from '@/features/economia/components/EconomiaSubNav'
 import { ProvinceRubroStackedChart } from '@/features/economia/components/ProvinceRubroStackedChart'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
@@ -260,7 +259,6 @@ export function ExportacionesProvinciasPage() {
             .
           </p>
         </div>
-        <EconomiaSubNav />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
