@@ -217,6 +217,8 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'generacion',
     'mw',
     'gwh',
+    'mapa',
+    'provincias',
   ],
   '/economia/bonos': ['cer'],
   '/economia/bonos-usd': ['al30', 'gd30', 'mep'],
@@ -556,7 +558,10 @@ function registerBlocks(): SearchEntry[] {
     { title: 'Rubro que más subió', panelKey: 'alimentos-kpi-mas-subio' },
     { title: 'Rubro que más frenó', panelKey: 'alimentos-kpi-mas-freno' },
     { title: 'Los que más subieron en 12 meses', panelKey: 'alimentos-kpi-precios-top' },
-    { title: 'Los que menos subieron en 12 meses', panelKey: 'alimentos-kpi-precios-bottom' },
+    {
+      title: 'Los que menos subieron en 12 meses',
+      panelKey: 'alimentos-kpi-precios-bottom',
+    },
   ])
   add('panel', '/economia/alimentos', 'Inflación de alimentos', [
     {
@@ -1236,6 +1241,11 @@ function registerBlocks(): SearchEntry[] {
       title: 'Temperatura máxima',
       panelKey: 'energia-serie-temp',
       keywords: ['temperatura'],
+    },
+    {
+      title: 'Demanda eléctrica por provincia',
+      panelKey: 'energia-mapa-demanda',
+      keywords: ['mapa', 'provincias', 'coropleta', 'gba'],
     },
     {
       title: 'Demanda máxima por región',
