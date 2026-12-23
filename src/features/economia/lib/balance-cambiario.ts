@@ -284,3 +284,66 @@ export function conceptosForFecha(
     .slice()
     .sort((a, b) => a.nivel - b.nivel || a.codigo - b.codigo)
 }
+
+export const GROSS_FLOW_VIEWS = [
+  { id: 'bienes', label: 'Bienes' },
+  { id: 'fmi', label: 'FMI' },
+  { id: 'billetes', label: 'Billetes' },
+] as const
+export type GrossFlowViewId = (typeof GROSS_FLOW_VIEWS)[number]['id']
+
+/** Gross inflow/outflow pairs from the widened balance-cambiario endpoint. */
+export function grossFlowItems(
+  row: BalanceCambiarioRow | undefined,
+  view: GrossFlowViewId,
+): { label: string; fullLabel: string; value: number }[] {
+  if (!row) return []
+  const pair = (
+    ingresoLabel: string,
+    egresoLabel: string,
+    ingreso: number | null | undefined,
+    egreso: number | null | undefined,
+  ) => {
+    const inn = finiteNumber(ingreso)
+    const out = finiteNumber(egreso)
+    const items: { label: string; fullLabel: string; value: number }[] = []
+    if (inn != null) {
+      items.push({
+        label: ingresoLabel,
+        fullLabel: ingresoLabel,
+        value: Math.abs(inn),
+      })
+    }
+    if (out != null) {
+      items.push({
+        label: egresoLabel,
+        fullLabel: egresoLabel,
+        value: -Math.abs(out),
+      })
+    }
+    return items
+  }
+
+  if (view === 'bienes') {
+    return pair(
+      'Cobros de exportaciones',
+      'Pagos de importaciones',
+      row.cobrosExportacionesBienes,
+      row.pagosImportacionesBienes,
+    )
+  }
+  if (view === 'fmi') {
+    return pair(
+      'Desembolsos del FMI',
+      'Pagos al FMI',
+      row.fmiIngresos,
+      row.fmiEgresos,
+    )
+  }
+  return pair(
+    'Venta de billetes',
+    'Compra de billetes',
+    row.compraVentaBilletesIngresos,
+    row.compraVentaBilletesEgresos,
+  )
+}

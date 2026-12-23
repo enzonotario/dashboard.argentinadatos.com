@@ -196,6 +196,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/mercado-cambios',
+    load: () =>
+      import('@/features/economia/MercadoCambiosPage').then((m) => ({
+        default: m.MercadoCambiosPage,
+      })),
+  },
+  {
     path: '/economia/depositos-prestamos',
     load: () =>
       import('@/features/economia/DepositosPrestamosPage').then((m) => ({

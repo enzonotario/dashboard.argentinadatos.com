@@ -216,6 +216,13 @@ export function BalanzaPagosPage() {
             >
               Ver balance cambiario del BCRA
             </Link>
+            {' · '}
+            <Link
+              to="/economia/mercado-cambios"
+              className="underline-offset-2 hover:underline"
+            >
+              Ver mercado de cambios
+            </Link>
             .
           </p>
         </div>

@@ -197,6 +197,16 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'mercado de cambios',
     'sector externo',
   ],
+  '/economia/mercado-cambios': [
+    'mercado de cambios',
+    'mulc',
+    'ingresos',
+    'egresos',
+    'bcra',
+    'liquidacion',
+    'sectores',
+    'sector externo',
+  ],
   '/economia/bonos': ['cer'],
   '/economia/bonos-usd': ['al30', 'gd30', 'mep'],
   '/economia/ons': ['obligaciones negociables'],
@@ -1138,6 +1148,38 @@ function registerBlocks(): SearchEntry[] {
       title: 'Detalle mensual',
       panelKey: 'bc-detalle',
       keywords: ['detalle', 'conceptos', 'mes'],
+    },
+    {
+      title: 'Flujos brutos',
+      panelKey: 'bc-flujos-brutos',
+      keywords: ['exportaciones', 'importaciones', 'fmi', 'brutos'],
+    },
+  ])
+  add('card', '/economia/mercado-cambios', 'Mercado de cambios', [
+    { title: 'Ingresos', panelKey: 'mc-kpi-ingresos' },
+    { title: 'Egresos', panelKey: 'mc-kpi-egresos' },
+    { title: 'Neto', panelKey: 'mc-kpi-neto' },
+  ])
+  add('panel', '/economia/mercado-cambios', 'Mercado de cambios', [
+    {
+      title: 'Conceptos',
+      panelKey: 'mc-desglose',
+      keywords: ['bienes', 'servicios', 'conceptos', 'desglose'],
+    },
+    {
+      title: 'Ingresos, egresos y neto',
+      panelKey: 'mc-historia',
+      keywords: ['historia', 'flujos', 'neto'],
+    },
+    {
+      title: 'Ranking por neto',
+      panelKey: 'mc-sectores-ranking',
+      keywords: ['sectores', 'ranking', 'oleaginosos'],
+    },
+    {
+      title: 'Neto del sector',
+      panelKey: 'mc-sector-serie',
+      keywords: ['sector', 'serie'],
     },
   ])
   add('card', '/economia/actividad-economica', 'Actividad', [

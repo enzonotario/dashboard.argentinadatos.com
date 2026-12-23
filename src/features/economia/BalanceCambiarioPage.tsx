@@ -33,6 +33,8 @@ import {
   formatMes,
   formatUsdMillions,
   formatUsdMillionsAxis,
+  GROSS_FLOW_VIEWS,
+  grossFlowItems,
   kpiDeltaFooter,
   latestMes,
   resolveMes,
@@ -40,6 +42,7 @@ import {
   seriesStatsForField,
   uniqueMeses,
   type BalanceCcRangeId,
+  type GrossFlowViewId,
 } from '@/features/economia/lib/balance-cambiario'
 import {
   useBalanceCambiario,
@@ -63,6 +66,7 @@ export function BalanceCambiarioPage() {
   const [mes, setMes] = useState<string | null>(null)
   const [showConceptos, setShowConceptos] = useState(false)
   const [billetesMode, setBilletesMode] = useState<'mensual' | 'ambos'>('ambos')
+  const [grossView, setGrossView] = useState<GrossFlowViewId>('bienes')
 
   const conceptosQuery = useBalanceCambiarioConceptos(showConceptos)
 
@@ -152,6 +156,10 @@ export function BalanceCambiarioPage() {
     () => cuentaFinancieraItems(latest),
     [latest],
   )
+  const grossItems = useMemo(
+    () => grossFlowItems(latest, grossView),
+    [grossView, latest],
+  )
 
   const reservasRows = useMemo(
     () => filterLastMonths(rows, reservasRange),
@@ -211,7 +219,14 @@ export function BalanceCambiarioPage() {
             >
               balanza de pagos
             </Link>{' '}
-            de INDEC con la visión del mercado de cambios.
+            de INDEC con la visión del mercado de cambios.{' '}
+            <Link
+              to="/economia/mercado-cambios"
+              className="underline-offset-2 hover:underline"
+            >
+              Ver mercado de cambios
+            </Link>
+            .
           </p>
         </div>
         <EconomiaSubNav />
@@ -387,6 +402,46 @@ export function BalanceCambiarioPage() {
             </MapLegendNote>
           </DashboardPanel>
         </div>
+
+        <DashboardPanel
+          title="Flujos brutos"
+          description={`Cobros y pagos del último mes · ${formatMes(latestFecha)}`}
+          panelKey="bc-flujos-brutos"
+          loading={loading}
+          error={error ? 'No se pudo cargar los flujos brutos' : null}
+          empty={!loading && !error && grossItems.length === 0}
+          sources={SOURCE_SERIE}
+          actions={
+            <MapSegmentedToggle
+              label="Vista"
+              value={grossView}
+              options={[...GROSS_FLOW_VIEWS]}
+              onChange={setGrossView}
+            />
+          }
+        >
+          <HorizontalBarChart
+            items={grossItems}
+            unit=""
+            valueFormatter={formatUsdMillions}
+            axisFormatter={formatUsdMillionsAxis}
+            splitNumber={4}
+            labelWidth={168}
+            diverging
+            className="min-w-0"
+          />
+          <MapLegendNote>
+            Los cobros y desembolsos se muestran en positivo; los pagos, en
+            negativo. El detalle de ingresos y egresos del mercado está en{' '}
+            <Link
+              to="/economia/mercado-cambios"
+              className="underline-offset-2 hover:underline"
+            >
+              mercado de cambios
+            </Link>
+            .
+          </MapLegendNote>
+        </DashboardPanel>
       </DashboardSection>
 
       <DashboardSection

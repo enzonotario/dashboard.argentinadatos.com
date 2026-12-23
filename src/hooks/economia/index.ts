@@ -126,6 +126,12 @@ export {
   useBalanceCambiarioConceptos,
 } from '@/hooks/economia/use-balance-cambiario'
 export {
+  useMercadoCambios,
+  useMercadoCambiosMeta,
+  useMercadoCambiosConceptos,
+  useMercadoCambiosSectores,
+} from '@/hooks/economia/use-mercado-cambios'
+export {
   useBcraSerie,
   useBcraSeriesCatalog,
 } from '@/hooks/economia/use-bcra-series'

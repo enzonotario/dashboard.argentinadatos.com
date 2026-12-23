@@ -10,6 +10,7 @@ export const ECONOMIA_NAV = [
   { to: '/economia/comercio-exterior', label: 'Comercio exterior' },
   { to: '/economia/balanza-pagos', label: 'Balanza de pagos' },
   { to: '/economia/balance-cambiario', label: 'Balance cambiario' },
+  { to: '/economia/mercado-cambios', label: 'Mercado de cambios' },
   { to: '/economia/exportaciones-provincias', label: 'Exportaciones por provincia' },
   { to: '/economia/pbg-provincias', label: 'Valor agregado por provincia' },
   { to: '/economia/rem', label: 'REM' },
