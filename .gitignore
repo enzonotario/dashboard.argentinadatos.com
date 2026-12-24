@@ -25,3 +25,9 @@ dist-ssr
 
 # Env
 .env
+
+# Lockfiles from other package managers (pnpm is canonical: pnpm-lock.yaml)
+bun.lock
+bun.lockb
+package-lock.json
+yarn.lock
