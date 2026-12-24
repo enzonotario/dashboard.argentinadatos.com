@@ -85,6 +85,7 @@ export const ECONOMIA_NAV_GROUPS: readonly SectionNavGroup[] = [
       { to: '/economia/industria-mineria', label: 'Industria, construcción y minería' },
       { to: '/economia/turismo', label: 'Turismo' },
       { to: '/economia/pbg-provincias', label: 'Valor agregado por provincia' },
+      { to: '/economia/rigi', label: 'RIGI' },
     ],
   },
   {

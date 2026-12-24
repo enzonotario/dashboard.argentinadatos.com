@@ -61,6 +61,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
     points: 36,
   },
   '/economia/turismo': { kind: 'text' },
+  '/economia/rigi': { kind: 'text' },
   '/economia/balanza-pagos': { kind: 'text' },
   '/economia/balance-cambiario': { kind: 'text' },
   '/economia/mercado-cambios': { kind: 'text' },

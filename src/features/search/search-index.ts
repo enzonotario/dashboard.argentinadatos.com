@@ -177,6 +177,16 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'emisivo',
     'mapa',
   ],
+  '/economia/rigi': [
+    'rigi',
+    'grandes inversiones',
+    'incentivo',
+    'proyectos',
+    'mineria',
+    'vaca muerta',
+    'boletin oficial',
+    'mapa',
+  ],
   '/economia/balanza-pagos': [
     'balanza',
     'pagos',
@@ -1118,6 +1128,36 @@ function registerBlocks(): SearchEntry[] {
       title: 'Turistas por vía de acceso',
       panelKey: 'turismo-pasos',
       keywords: ['turismo', 'via', 'aerea', 'terrestre'],
+    },
+  ])
+  add('card', '/economia/rigi', 'RIGI', [
+    { title: 'Proyectos aprobados', panelKey: 'rigi-kpi-aprobados' },
+    { title: 'Inversión aprobada', panelKey: 'rigi-kpi-inversion' },
+    { title: 'Empleos aprobados', panelKey: 'rigi-kpi-empleos' },
+    { title: 'Proyectos en evaluación', panelKey: 'rigi-kpi-eval-cantidad' },
+    { title: 'Inversión en evaluación', panelKey: 'rigi-kpi-eval-inversion' },
+    { title: 'Empleos en evaluación', panelKey: 'rigi-kpi-eval-empleos' },
+  ])
+  add('panel', '/economia/rigi', 'RIGI', [
+    {
+      title: 'Inversión por sector',
+      panelKey: 'rigi-inversion-sector',
+      keywords: ['sector', 'mineria', 'petroleo'],
+    },
+    {
+      title: 'Proyectos por sector',
+      panelKey: 'rigi-cantidad-sector',
+      keywords: ['sector', 'evaluacion', 'aprobados'],
+    },
+    {
+      title: 'Inversión aprobada por provincia',
+      panelKey: 'rigi-mapa-provincias',
+      keywords: ['mapa', 'provincias', 'coropleta'],
+    },
+    {
+      title: 'Proyectos RIGI aprobados',
+      panelKey: 'rigi-tabla-proyectos',
+      keywords: ['tabla', 'resolucion', 'boletin'],
     },
   ])
   add('card', '/economia/balanza-pagos', 'Balanza de pagos', [

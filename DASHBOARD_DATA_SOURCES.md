@@ -65,6 +65,8 @@ No `openapi.json` was present in this dashboard worktree.
 | UVA | `https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/31` | BCRA | Daily | `2026-12-13` → `2240.65` | Yes | `BcraSerie` (`idVariable: 31`) |
 | Depósitos en pesos (público + privado NF) | `https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/91` | BCRA | Daily | `2026-12-04` → `175742488` (millones ARS) | Yes | `BcraSerie` (`idVariable: 91`) — replaces stale id 21 (“Depósitos en efectivo”) |
 | Préstamos al sector privado | `https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/26` | BCRA | Daily | `2026-12-09` → `156967037` (millones ARS) | Yes | `BcraSerie` (`idVariable: 26`) |
+| RIGI approved projects | `https://api.argentinadatos.com/v1/rigi/proyectos` | Ministerio de Economía / AD | Weekly | snapshot (not deployed yet) | Expected `*` | `{ id; nombre; empresa; provincias: string[]; sector; inversion /* USD millions */; empleos: number \| null; descripcion; resolucion: string \| null; impactoBalanzaComercial: string \| null }[]` · dashboard `/economia/rigi` |
+| RIGI projects in evaluation | `https://api.argentinadatos.com/v1/rigi/evaluacion` | Ministerio de Economía / AD | Weekly | snapshot (not deployed yet) | Expected `*` | `{ cantidad; inversion; empleos; sectores: { petroleoYGas; mineria; energiaElectrica; infraestructura; tecnologia; siderurgia } }` · dashboard `/economia/rigi` |
 
 ---
 

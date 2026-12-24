@@ -131,6 +131,7 @@ export {
   useMercadoCambiosConceptos,
   useMercadoCambiosSectores,
 } from '@/hooks/economia/use-mercado-cambios'
+export { useRigiProyectos, useRigiEvaluacion } from '@/hooks/economia/use-rigi'
 export {
   useEnergiaDemanda,
   useEnergiaGeneracion,

@@ -182,6 +182,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/rigi',
+    load: () =>
+      import('@/features/economia/RigiPage').then((m) => ({
+        default: m.RigiPage,
+      })),
+  },
+  {
     path: '/economia/balanza-pagos',
     load: () =>
       import('@/features/economia/BalanzaPagosPage').then((m) => ({

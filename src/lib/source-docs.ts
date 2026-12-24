@@ -170,6 +170,8 @@ const ARGENTINA_DATOS_ROUTES: Array<{ match: RegExp; operationId: string }> = [
   { match: /^\/v1\/turismo\/internacional\/?$/, operationId: 'get-turismo-internacional' },
   { match: /^\/v1\/turismo\/meta\/?$/, operationId: 'get-turismo-meta' },
   { match: /^\/v1\/turismo\/?$/, operationId: 'get-turismo' },
+  { match: /^\/v1\/rigi\/proyectos\/?$/, operationId: 'get-rigi-proyectos' },
+  { match: /^\/v1\/rigi\/evaluacion\/?$/, operationId: 'get-rigi-evaluacion' },
   { match: /^\/v1\/sector-externo\/balanza-pagos\/servicios\/?$/, operationId: 'get-sector-externo-balanza-pagos-servicios' },
   { match: /^\/v1\/sector-externo\/balanza-pagos\/?$/, operationId: 'get-sector-externo-balanza-pagos' },
   { match: /^\/v1\/sector-externo\/balance-cambiario\/conceptos\/?$/, operationId: 'get-sector-externo-balance-cambiario-conceptos' },

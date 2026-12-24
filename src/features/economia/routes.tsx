@@ -267,6 +267,14 @@ export function createEconomiaRoutes(parent: AnyRoute) {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/economia/rigi',
+      component: lazyRouteComponent(
+        () => import('@/features/economia/RigiPage'),
+        'RigiPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/economia/balanza-pagos',
       component: lazyRouteComponent(
         () => import('@/features/economia/BalanzaPagosPage'),
