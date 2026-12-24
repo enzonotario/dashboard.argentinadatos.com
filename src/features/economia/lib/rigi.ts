@@ -1,4 +1,5 @@
 import { normalizeText } from '@/features/gobierno/lib/provincias'
+import { PROVINCIA_NOMBRE } from '@/features/territorio/lib/eph-mapa'
 import { formatNumber } from '@/lib/format'
 import type { RigiEvaluacion, RigiEvaluacionSectores, RigiProyecto } from '@/types/rigi'
 
@@ -26,6 +27,25 @@ export const RIGI_SECTOR_LABEL: Record<RigiSectorKey, string> = {
   infraestructura: 'Infraestructura',
   tecnologia: 'Tecnología',
   siderurgia: 'Siderurgia',
+}
+
+/** Stable stacked-bar colors, keyed in `RIGI_SECTOR_KEYS` order. */
+export const RIGI_SECTOR_COLOR: Record<RigiSectorKey, string> = {
+  petroleoYGas: '#b45309',
+  mineria: '#0e7490',
+  energiaElectrica: '#7c3aed',
+  infraestructura: '#ea580c',
+  tecnologia: '#2563eb',
+  siderurgia: '#475569',
+}
+
+export const RIGI_SECTOR_UNKNOWN_COLOR = '#94a3b8'
+
+export function rigiSectorColor(key: string): string {
+  if ((RIGI_SECTOR_KEYS as readonly string[]).includes(key)) {
+    return RIGI_SECTOR_COLOR[key as RigiSectorKey]
+  }
+  return RIGI_SECTOR_UNKNOWN_COLOR
 }
 
 const SECTOR_ALIASES: Record<string, RigiSectorKey> = {
@@ -248,6 +268,135 @@ export function investmentByProvince(
 ): RigiProvinceSplit {
   const inversion = new Map<string, number>()
   const proyectos = new Map<string, number>()
+  const unmatched = forEachAllocatedProvince(
+    projects,
+    (geoId, share, _project, firstForProvince) => {
+      inversion.set(geoId, (inversion.get(geoId) ?? 0) + share)
+      if (firstForProvince) {
+        proyectos.set(geoId, (proyectos.get(geoId) ?? 0) + 1)
+      }
+    },
+  )
+
+  const byGeo = RIGI_GEO_IDS.map((geoId) => ({
+    geoId,
+    inversion: inversion.get(geoId) ?? 0,
+    proyectos: proyectos.get(geoId) ?? 0,
+  }))
+
+  return { byGeo, unmatched }
+}
+
+export interface RigiSectorSeries {
+  key: string
+  label: string
+}
+
+export interface RigiProvinceSectorAmount {
+  key: string
+  label: string
+  inversion: number
+}
+
+export interface RigiProvinceSectorRow {
+  id: string
+  label: string
+  fullLabel: string
+  inversion: number
+  proyectos: number
+  sectors: RigiProvinceSectorAmount[]
+}
+
+export interface RigiProvinceSectorSplit {
+  rows: RigiProvinceSectorRow[]
+  series: RigiSectorSeries[]
+  unmatched: string[]
+}
+
+export function rigiProvinciaChartLabel(geoId: string): string {
+  if (geoId === '02') return 'CABA'
+  return PROVINCIA_NOMBRE[geoId] ?? geoId
+}
+
+/**
+ * Province × sector investment using the same equal-split rule as
+ * `investmentByProvince`, so the stacked chart and the map agree.
+ */
+export function sectorInvestmentByProvince(
+  projects: readonly RigiProyecto[],
+): RigiProvinceSectorSplit {
+  const inversion = new Map<string, number>()
+  const proyectos = new Map<string, number>()
+  const bySector = new Map<string, Map<string, number>>()
+  const sectorLabels = new Map<string, string>()
+
+  const unmatched = forEachAllocatedProvince(
+    projects,
+    (geoId, share, project, firstForProvince) => {
+      const known = sectorKeyFromLabel(project.sector)
+      const sectorKey = known ?? (normalizeText(project.sector) || 'sin-sector')
+      const sectorLabel = known
+        ? RIGI_SECTOR_LABEL[known]
+        : project.sector.trim() || 'Sin sector'
+      sectorLabels.set(sectorKey, sectorLabel)
+
+      inversion.set(geoId, (inversion.get(geoId) ?? 0) + share)
+      const sectorMap = bySector.get(geoId) ?? new Map<string, number>()
+      sectorMap.set(sectorKey, (sectorMap.get(sectorKey) ?? 0) + share)
+      bySector.set(geoId, sectorMap)
+      if (firstForProvince) {
+        proyectos.set(geoId, (proyectos.get(geoId) ?? 0) + 1)
+      }
+    },
+  )
+
+  const extraKeys = [...sectorLabels.keys()]
+    .filter((key) => !(RIGI_SECTOR_KEYS as readonly string[]).includes(key))
+    .sort((a, b) =>
+      (sectorLabels.get(a) ?? a).localeCompare(sectorLabels.get(b) ?? b, 'es'),
+    )
+
+  const series: RigiSectorSeries[] = [
+    ...RIGI_SECTOR_KEYS.map((key) => ({ key, label: RIGI_SECTOR_LABEL[key] })),
+    ...extraKeys.map((key) => ({ key, label: sectorLabels.get(key) ?? key })),
+  ].filter((item) =>
+    [...bySector.values()].some((sectorMap) => (sectorMap.get(item.key) ?? 0) > 0),
+  )
+
+  const rows = RIGI_GEO_IDS.map((geoId) => {
+    const sectorMap = bySector.get(geoId)
+    const fullLabel = PROVINCIA_NOMBRE[geoId] ?? geoId
+    return {
+      id: geoId,
+      label: rigiProvinciaChartLabel(geoId),
+      fullLabel,
+      inversion: inversion.get(geoId) ?? 0,
+      proyectos: proyectos.get(geoId) ?? 0,
+      sectors: series.map((item) => ({
+        key: item.key,
+        label: item.label,
+        inversion: sectorMap?.get(item.key) ?? 0,
+      })),
+    }
+  })
+    .filter((row) => row.inversion > 0)
+    .sort(
+      (a, b) => b.inversion - a.inversion || a.fullLabel.localeCompare(b.fullLabel, 'es'),
+    )
+
+  return { rows, series, unmatched }
+}
+
+/** Walk matched provinces, splitting investment equally. Returns unmatched names. */
+function forEachAllocatedProvince(
+  projects: readonly RigiProyecto[],
+  visit: (
+    geoId: string,
+    share: number,
+    project: RigiProyecto,
+    firstForProvince: boolean,
+  ) => void,
+): string[] {
   const unmatched = new Set<string>()
 
   for (const project of projects) {
@@ -263,21 +412,13 @@ export function investmentByProvince(
         unmatched.add(name.trim())
         continue
       }
-      inversion.set(geoId, (inversion.get(geoId) ?? 0) + share)
-      if (!seen.has(geoId)) {
-        proyectos.set(geoId, (proyectos.get(geoId) ?? 0) + 1)
-        seen.add(geoId)
-      }
+      const firstForProvince = !seen.has(geoId)
+      visit(geoId, share, project, firstForProvince)
+      seen.add(geoId)
     }
   }
 
-  const byGeo = RIGI_GEO_IDS.map((geoId) => ({
-    geoId,
-    inversion: inversion.get(geoId) ?? 0,
-    proyectos: proyectos.get(geoId) ?? 0,
-  }))
-
-  return { byGeo, unmatched: [...unmatched].sort((a, b) => a.localeCompare(b, 'es')) }
+  return [...unmatched].sort((a, b) => a.localeCompare(b, 'es'))
 }
 
 export function mapValuesByProvincia(

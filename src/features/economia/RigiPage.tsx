@@ -14,6 +14,7 @@ import { RigiDetalleSheet } from '@/features/economia/components/RigiDetalleShee
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { RigiDescripcionCell } from '@/features/economia/components/RigiDescripcionCell'
+import { RigiProvinceSectorChart } from '@/features/economia/components/RigiProvinceSectorChart'
 import { RigiSectorCountChart } from '@/features/economia/components/RigiSectorCountChart'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
@@ -32,6 +33,7 @@ import {
   isHttpUrl,
   mapValuesByProvincia,
   proyectosForProvincia,
+  sectorInvestmentByProvince,
 } from '@/features/economia/lib/rigi'
 import { PROVINCIA_NOMBRE } from '@/features/territorio/lib/eph-mapa'
 import { useRigiEvaluacion, useRigiProyectos } from '@/hooks/economia/use-rigi'
@@ -58,6 +60,10 @@ export function RigiPage() {
     [evaluacion, proyectos],
   )
   const provinceSplit = useMemo(() => investmentByProvince(proyectos), [proyectos])
+  const provinceSectors = useMemo(
+    () => sectorInvestmentByProvince(proyectos),
+    [proyectos],
+  )
   const mapValues = useMemo(
     () => mapValuesByProvincia(provinceSplit.byGeo),
     [provinceSplit.byGeo],
@@ -292,46 +298,81 @@ export function RigiPage() {
         icon={MapTrifold}
         tone="territory"
       >
-        <DashboardPanel
-          title="Inversión aprobada por provincia"
-          description={RIGI_MAP_SPLIT_NOTE}
-          panelKey="rigi-mapa-provincias"
-          loading={proyectosLoading}
-          error={proyectosError ? 'No se pudo cargar el mapa de inversión' : null}
-          empty={mapEmpty}
-          sources={SOURCE_PROYECTOS}
-          contentClassName="min-w-0"
-        >
-          <div className="w-full max-w-full min-w-0 overflow-hidden lg:h-[min(62svh,560px)] lg:min-h-[360px]">
-            <ChoroplethMap
-              level="provincias"
-              values={mapValues}
-              valueFormatter={(value) => formatUsdMillions(value)}
-              palette="blues"
-              scale="quantile"
-              legend="piecewise"
-              height="fill"
-              selectedId={selectedId}
-              onSelect={select}
-              tooltipExtra={({ id }) => {
-                const row = provinceByGeo.get(id)
-                if (!row || row.proyectos === 0) {
-                  return ['Sin proyectos RIGI aprobados']
-                }
-                return [
-                  `Proyectos: ${formatCount(row.proyectos)}`,
-                  `Inversión asignada: ${formatUsdMillions(row.inversion)}`,
-                ]
-              }}
-            />
-          </div>
-          <MapLegendNote>
-            {RIGI_MAP_SPLIT_NOTE} El color agrupa provincias por cuantiles.
-            {provinceSplit.unmatched.length > 0
-              ? ` Sin correspondencia en el mapa: ${provinceSplit.unmatched.join(', ')}.`
-              : ''}
-          </MapLegendNote>
-        </DashboardPanel>
+        <div className="grid min-w-0 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
+          <DashboardPanel
+            title="Inversión aprobada por provincia"
+            className="min-w-0"
+            description={RIGI_MAP_SPLIT_NOTE}
+            panelKey="rigi-mapa-provincias"
+            loading={proyectosLoading}
+            error={proyectosError ? 'No se pudo cargar el mapa de inversión' : null}
+            empty={mapEmpty}
+            sources={SOURCE_PROYECTOS}
+            contentClassName="min-w-0"
+          >
+            <div className="w-full max-w-full min-w-0 overflow-hidden lg:h-[min(62svh,560px)] lg:min-h-[360px]">
+              <ChoroplethMap
+                level="provincias"
+                values={mapValues}
+                valueFormatter={(value) => formatUsdMillions(value)}
+                palette="blues"
+                scale="quantile"
+                legend="piecewise"
+                height="fill"
+                selectedId={selectedId}
+                onSelect={select}
+                tooltipExtra={({ id }) => {
+                  const row = provinceByGeo.get(id)
+                  if (!row || row.proyectos === 0) {
+                    return ['Sin proyectos RIGI aprobados']
+                  }
+                  return [
+                    `Proyectos: ${formatCount(row.proyectos)}`,
+                    `Inversión asignada: ${formatUsdMillions(row.inversion)}`,
+                  ]
+                }}
+              />
+            </div>
+            <MapLegendNote>
+              {RIGI_MAP_SPLIT_NOTE} El color agrupa provincias por cuantiles.
+              {provinceSplit.unmatched.length > 0
+                ? ` Sin correspondencia en el mapa: ${provinceSplit.unmatched.join(', ')}.`
+                : ''}
+            </MapLegendNote>
+          </DashboardPanel>
+
+          <DashboardPanel
+            title="Inversión por provincia"
+            className="min-w-0"
+            description={RIGI_MAP_SPLIT_NOTE}
+            panelKey="rigi-inversion-provincia"
+            loading={proyectosLoading}
+            error={
+              proyectosError ? 'No se pudo cargar la inversión por provincia' : null
+            }
+            empty={mapEmpty}
+            sources={SOURCE_PROYECTOS}
+            contentClassName="min-w-0"
+          >
+            <div className="w-full min-w-0 lg:h-[min(62svh,560px)]">
+              <RigiProvinceSectorChart
+                rows={provinceSectors.rows}
+                series={provinceSectors.series}
+                selectedId={selectedId}
+                onSelect={select}
+                labelWidth={SECTOR_LABEL_WIDTH}
+                fill
+              />
+            </div>
+            <MapLegendNote>
+              {RIGI_MAP_SPLIT_NOTE} El clic en una barra abre el detalle de la
+              provincia.
+              {provinceSectors.unmatched.length > 0
+                ? ` Sin correspondencia: ${provinceSectors.unmatched.join(', ')}.`
+                : ''}
+            </MapLegendNote>
+          </DashboardPanel>
+        </div>
       </DashboardSection>
 
       <DashboardSection

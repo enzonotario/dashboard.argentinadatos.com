@@ -1155,6 +1155,11 @@ function registerBlocks(): SearchEntry[] {
       keywords: ['mapa', 'provincias', 'coropleta'],
     },
     {
+      title: 'Inversión por provincia',
+      panelKey: 'rigi-inversion-provincia',
+      keywords: ['provincia', 'ranking', 'sector', 'barras'],
+    },
+    {
       title: 'Proyectos RIGI aprobados',
       panelKey: 'rigi-tabla-proyectos',
       keywords: ['tabla', 'resolucion', 'boletin'],
