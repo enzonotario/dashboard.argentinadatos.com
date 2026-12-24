@@ -118,7 +118,7 @@ export function SectionSidebar() {
                     className={cn(
                       'flex size-9 items-center justify-center rounded',
                       dashboardActive
-                        ? 'bg-muted text-foreground'
+                        ? 'bg-dashboard-accent/12 text-dashboard-accent'
                         : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                     )}
                   />
@@ -152,9 +152,11 @@ export function SectionSidebar() {
                   }
                   className={cn(
                     'flex size-9 items-center justify-center rounded',
-                    active || open
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                    active
+                      ? 'bg-dashboard-accent/12 text-dashboard-accent'
+                      : open
+                        ? 'bg-muted text-foreground'
+                        : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                   )}
                 >
                   <Icon className="size-4" />
@@ -193,7 +195,7 @@ export function SectionSidebar() {
                     className={cn(
                       'block rounded px-2 py-1 font-mono text-[10px] tracking-wider uppercase',
                       active
-                        ? 'bg-muted text-foreground'
+                        ? 'bg-dashboard-accent/12 text-dashboard-accent font-semibold shadow-[inset_2px_0_0_var(--color-dashboard-accent)]'
                         : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                     )}
                     onClick={() => setFlyout(null)}

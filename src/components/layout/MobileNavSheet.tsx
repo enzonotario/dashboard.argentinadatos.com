@@ -121,7 +121,7 @@ export function MobileNavSheet() {
                               className={cn(
                                 'block rounded-md px-2 py-1.5 text-sm',
                                 active
-                                  ? 'bg-muted text-foreground font-medium'
+                                  ? 'bg-dashboard-accent/12 text-dashboard-accent font-semibold shadow-[inset_2px_0_0_var(--color-dashboard-accent)]'
                                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                               )}
                               onClick={() => setOpen(false)}
