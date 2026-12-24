@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { escapeHtml, formatNumber } from '@/lib/format'
 import {
   formatEducacionPercent,
@@ -20,6 +20,7 @@ export function NivelEducativoBarChart({
   height = 320,
 }: NivelEducativoBarChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const chartHeight = Math.max(height, rows.length * 18 + 24)
 
   const option = useMemo<EChartsOption>(() => {
@@ -89,6 +90,7 @@ export function NivelEducativoBarChart({
 
   return (
     <ReactEChartsCore
+      theme={chartTheme}
       echarts={echarts}
       option={option}
       style={{ height: chartHeight, width: '100%' }}

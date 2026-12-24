@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { readThemeColor, useChartThemeTokens } from '@/lib/chart-theme'
+import { readThemeColor, useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { escapeHtml, formatNumber } from '@/lib/format'
 import {
   isDarkTheme,
@@ -34,6 +34,7 @@ export function VoteStackedBarChart({
   className,
 }: VoteStackedBarChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const height = rows.length * rowHeight + 36
 
   const option = useMemo<EChartsOption>(() => {
@@ -111,6 +112,7 @@ export function VoteStackedBarChart({
 
   return (
     <ReactEChartsCore
+      theme={chartTheme}
       echarts={echarts}
       option={option}
       notMerge

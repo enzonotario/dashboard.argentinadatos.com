@@ -6,7 +6,7 @@ import {
   visibleCategorySlice,
 } from '@/components/charts/presidential-bands'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { escapeHtml, formatDate, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { usePresidentialPortraits } from '@/hooks/usePresidentialPortraits'
@@ -63,6 +63,7 @@ export function ConfianzaGobiernoChart({
   className,
 }: ConfianzaGobiernoChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const [containerRef, containerWidth] = useChartContainerWidth()
   const [zoom, setZoom] = useState({ start: 0, end: 100 })
   const portraitStyle = useMemo(
@@ -222,6 +223,7 @@ export function ConfianzaGobiernoChart({
   return (
     <div ref={containerRef} className={cn('w-full', className)} style={{ height }}>
       <ReactEChartsCore
+        theme={chartTheme}
         echarts={echarts}
         option={option}
         style={{ height: '100%', width: '100%' }}

@@ -5,7 +5,7 @@ import { MapChromeControls } from '@/components/charts/MapChromeControls'
 import { useDenseMapLabelCull } from '@/components/charts/useDenseMapLabelCull'
 import { useMapIsMobile } from '@/components/map-explorer/use-map-is-mobile'
 import echarts, { type EChartsMapOption } from '@/lib/echarts-map'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import {
   choroplethPaletteColors,
   colorDomain,
@@ -89,6 +89,7 @@ export function WorldChoroplethMap({
     staleTime: 7 * 24 * 60 * 60 * 1000,
   })
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const chartRef = useRef<ReactEChartsCore>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const [mapWidth, setMapWidth] = useState(0)
@@ -369,6 +370,7 @@ export function WorldChoroplethMap({
     body = (
       <>
         <ReactEChartsCore
+          theme={chartTheme}
           ref={chartRef}
           echarts={echarts}
           option={option}

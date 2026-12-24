@@ -2,7 +2,7 @@ import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import type { CustomSeriesOption } from 'echarts/charts'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { resolveCssColor, useChartThemeTokens } from '@/lib/chart-theme'
+import { resolveCssColor, useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import {
   formatSpreadLabel,
   type DolarSpreadRow,
@@ -57,6 +57,7 @@ export function DolarVsOficialChart({
   height,
 }: DolarVsOficialChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const resolvedHeight = height ?? Math.max(220, rows.length * 32 + 48)
 
   const option = useMemo<EChartsOption>(() => {
@@ -268,6 +269,7 @@ export function DolarVsOficialChart({
       aria-label={summary ? `Cotizaciones contra el oficial. ${summary}` : undefined}
     >
       <ReactEChartsCore
+        theme={chartTheme}
         echarts={echarts}
         option={option}
         notMerge

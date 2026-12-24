@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens, resolveCssColor } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme, resolveCssColor } from '@/lib/chart-theme'
 import { formatArsPrice, formatAxisCompact } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
@@ -19,6 +19,7 @@ export function CanastaCrianzaStackedChart({
   height?: number
 }) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
 
   const option = useMemo<EChartsOption>(() => {
     const bienes = resolveCssColor(tokens.chart1, '#3b82f6')
@@ -109,6 +110,7 @@ export function CanastaCrianzaStackedChart({
 
   return (
     <ReactEChartsCore
+      theme={chartTheme}
       echarts={echarts}
       option={option}
       notMerge

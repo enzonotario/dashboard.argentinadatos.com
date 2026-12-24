@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { escapeHtml, formatUsdTrade, formatUsdTradeAxis } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
@@ -27,6 +27,7 @@ export function ProvinceRubroStackedChart({
   labelWidth = 118,
 }: ProvinceRubroStackedChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const height = Math.max(220, rows.length * 22 + 56)
 
   const option = useMemo<EChartsOption>(() => {
@@ -127,6 +128,7 @@ export function ProvinceRubroStackedChart({
 
   return (
     <ReactEChartsCore
+      theme={chartTheme}
       echarts={echarts}
       option={option}
       notMerge

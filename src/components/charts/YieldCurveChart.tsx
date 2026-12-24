@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens, resolveCssColor } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme, resolveCssColor } from '@/lib/chart-theme'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { LetraRow, LetraTipo } from '@/types/economia'
@@ -55,6 +55,7 @@ export function YieldCurveChart({
   height = 280,
 }: YieldCurveChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
 
   const option = useMemo<EChartsOption>(() => {
     const lecapColor = resolveCssColor(tokens.chart1, '#3b82f6')
@@ -222,6 +223,7 @@ export function YieldCurveChart({
 
   return (
     <ReactEChartsCore
+      theme={chartTheme}
       echarts={echarts}
       option={option}
       notMerge

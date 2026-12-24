@@ -2,7 +2,7 @@ import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import type { CustomSeriesOption } from 'echarts/charts'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -46,6 +46,7 @@ export function DumbbellChart({
   ariaLabel,
 }: DumbbellChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const resolvedHeight = height ?? Math.max(180, items.length * 32 + 28)
 
   const option = useMemo<EChartsOption>(() => {
@@ -224,6 +225,7 @@ export function DumbbellChart({
         </span>
       </div>
       <ReactEChartsCore
+        theme={chartTheme}
         echarts={echarts}
         option={option}
         notMerge

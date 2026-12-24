@@ -2,7 +2,7 @@ import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MapChromeControls } from '@/components/charts/MapChromeControls'
 import echarts, { type EChartsMapOption } from '@/lib/echarts-map'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import {
   choroplethFillColor,
   formatMapUnitLabel,
@@ -43,6 +43,7 @@ export function ProvinciasMap({
   const [mapWidth, setMapWidth] = useState(0)
   const [labelsVisible, setLabelsVisible] = useState(showLabels)
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const chartRef = useRef<ReactEChartsCore>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const isDark =
@@ -248,6 +249,7 @@ export function ProvinciasMap({
   return (
     <div ref={wrapRef} className={cn('relative w-full', className)} style={{ height }}>
       <ReactEChartsCore
+        theme={chartTheme}
         ref={chartRef}
         echarts={echarts}
         option={option}

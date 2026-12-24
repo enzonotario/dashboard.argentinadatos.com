@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { escapeHtml, formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { EventoPresidencial } from '@/types/gobierno'
@@ -39,6 +39,7 @@ export function EventosPresidencialesChart({
   height = 240,
 }: EventosPresidencialesChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
 
   const option = useMemo<EChartsOption>(() => {
     const sorted = [...eventos].sort((a, b) => a.fecha.localeCompare(b.fecha))
@@ -163,6 +164,7 @@ export function EventosPresidencialesChart({
   return (
     <div className={cn('w-full', className)} style={{ height }}>
       <ReactEChartsCore
+        theme={chartTheme}
         echarts={echarts}
         option={option}
         style={{ height: '100%', width: '100%' }}

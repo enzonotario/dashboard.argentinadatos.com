@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { formatNumber } from '@/lib/format'
 import type { BloqueCount } from '@/types/gobierno'
 import { cn } from '@/lib/utils'
@@ -38,6 +38,7 @@ export function ParliamentChart({
   mode = 'donut',
 }: ParliamentChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
 
   const option = useMemo<EChartsOption>(() => {
     const data = bloques.map((b, i) => ({
@@ -177,6 +178,7 @@ export function ParliamentChart({
     return (
       <div className={cn('w-full', className)} style={{ height }}>
         <ReactEChartsCore
+          theme={chartTheme}
           echarts={echarts}
           option={option}
           style={{ height: '100%', width: '100%' }}
@@ -191,6 +193,7 @@ export function ParliamentChart({
     <div className={cn('w-full space-y-2', className)}>
       <div style={{ height }}>
         <ReactEChartsCore
+          theme={chartTheme}
           echarts={echarts}
           option={option}
           style={{ height: '100%', width: '100%' }}

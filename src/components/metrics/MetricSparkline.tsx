@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { formatDate, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -74,6 +74,7 @@ export function MetricSparkline({
   formatValue,
 }: MetricSparklineProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const values = useMemo(() => data.map((p) => p.value), [data])
   const trendPositive =
     positive ??
@@ -177,6 +178,7 @@ export function MetricSparkline({
   return (
     <div className={cn('w-full', className)} style={{ height }}>
       <ReactEChartsCore
+        theme={chartTheme}
         echarts={echarts}
         option={option}
         style={{ height: '100%', width: '100%' }}

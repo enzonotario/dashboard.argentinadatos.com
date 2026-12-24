@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens, resolveCssColor } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme, resolveCssColor } from '@/lib/chart-theme'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -41,6 +41,7 @@ export function HorizontalBarChart({
   diverging = false,
 }: HorizontalBarChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const resolvedHeight = height ?? Math.max(180, items.length * 22 + 40)
 
   const option = useMemo<EChartsOption>(() => {
@@ -165,6 +166,7 @@ export function HorizontalBarChart({
 
   return (
     <ReactEChartsCore
+      theme={chartTheme}
       echarts={echarts}
       option={option}
       notMerge

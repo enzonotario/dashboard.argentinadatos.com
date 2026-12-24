@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { formatMw, formatShare } from '@/features/economia/lib/energia'
 import { cn } from '@/lib/utils'
 
@@ -24,6 +24,7 @@ export function EnergiaParticipacionChart({
   height = 240,
 }: EnergiaParticipacionChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
 
   const option = useMemo<EChartsOption>(() => {
     return {
@@ -85,6 +86,7 @@ export function EnergiaParticipacionChart({
       aria-label={summary ? `Participación de generación. ${summary}` : undefined}
     >
       <ReactEChartsCore
+        theme={chartTheme}
         echarts={echarts}
         option={option}
         notMerge

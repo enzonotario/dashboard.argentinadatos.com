@@ -2,7 +2,7 @@ import ReactEChartsCore from 'echarts-for-react/lib/core'
 import type { EChartsType } from 'echarts/core'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens, resolveCssColor } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme, resolveCssColor } from '@/lib/chart-theme'
 import {
   detectDateGranularity,
   formatCategoryDate,
@@ -518,6 +518,7 @@ function TimeSeriesChartView({
   portraits,
 }: TimeSeriesChartViewProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const [containerRef, containerWidth] = useChartContainerWidth()
   const echartsRef = useRef<ReactEChartsCore>(null)
   const [measuredLegendGridTop, setMeasuredLegendGridTop] = useState(
@@ -1124,6 +1125,7 @@ function TimeSeriesChartView({
   return (
     <div ref={containerRef} className={cn('w-full', className)} style={{ height }}>
       <ReactEChartsCore
+        theme={chartTheme}
         ref={echartsRef}
         echarts={echarts}
         option={option}

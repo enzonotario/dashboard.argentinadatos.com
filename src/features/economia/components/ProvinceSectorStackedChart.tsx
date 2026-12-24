@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { escapeHtml } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
@@ -30,6 +30,7 @@ export function ProvinceSectorStackedChart({
   labelWidth = 118,
 }: ProvinceSectorStackedChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const height = Math.max(220, rows.length * 22 + 72)
 
   const option = useMemo<EChartsOption>(() => {
@@ -129,6 +130,7 @@ export function ProvinceSectorStackedChart({
 
   return (
     <ReactEChartsCore
+      theme={chartTheme}
       echarts={echarts}
       option={option}
       notMerge

@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import echarts, { type EChartsHeatmapOption } from '@/lib/echarts-heatmap'
-import { readThemeColor, useChartThemeTokens } from '@/lib/chart-theme'
+import { readThemeColor, useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { escapeHtml, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -134,6 +134,7 @@ export function CountHeatmap({
   className,
 }: CountHeatmapProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const [wrapperRef, wrapperWidth] = useElementWidth<HTMLDivElement>()
   const plotWidth = Math.max(0, (wrapperWidth || 600) - yLabelWidth - 16)
   const labelLayout = useMemo(
@@ -257,6 +258,7 @@ export function CountHeatmap({
   return (
     <div ref={wrapperRef} className={cn('w-full', className)}>
       <ReactEChartsCore
+        theme={chartTheme}
         echarts={echarts}
         option={option}
         notMerge

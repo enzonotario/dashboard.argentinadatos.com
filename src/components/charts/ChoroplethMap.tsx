@@ -3,7 +3,7 @@ import { useDenseMapLabelCull } from '@/components/charts/useDenseMapLabelCull'
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import echarts, { type EChartsMapOption } from '@/lib/echarts-map'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import {
   choroplethFillColor,
   colorAtRamp,
@@ -318,6 +318,7 @@ export function ChoroplethMap({
 }: ChoroplethMapProps) {
   const geoQuery = useGeoMap(level)
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
   const chartRef = useRef<ReactEChartsCore>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const chartBoxRef = useRef<HTMLDivElement>(null)
@@ -1021,6 +1022,7 @@ export function ChoroplethMap({
     body = (
       <>
         <ReactEChartsCore
+          theme={chartTheme}
           ref={chartRef}
           echarts={echarts}
           option={option}

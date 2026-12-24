@@ -1,7 +1,7 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
-import { useChartThemeTokens } from '@/lib/chart-theme'
+import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import { escapeHtml, formatNumber } from '@/lib/format'
 import {
   truncateLabel,
@@ -20,6 +20,7 @@ export function DelitoTiposBarChart({
   height = 280,
 }: DelitoTiposBarChartProps) {
   const tokens = useChartThemeTokens()
+  const chartTheme = useEChartsTheme(tokens)
 
   const option = useMemo<EChartsOption>(() => {
     const ordered = [...rows].reverse()
@@ -81,6 +82,7 @@ export function DelitoTiposBarChart({
 
   return (
     <ReactEChartsCore
+      theme={chartTheme}
       echarts={echarts}
       option={option}
       style={{ height, width: '100%' }}
