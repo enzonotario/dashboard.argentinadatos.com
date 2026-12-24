@@ -195,7 +195,7 @@ export function SectionSidebar() {
                     className={cn(
                       'block rounded px-2 py-1 font-mono text-[10px] tracking-wider uppercase',
                       active
-                        ? 'bg-dashboard-accent/12 text-dashboard-accent font-semibold shadow-[inset_2px_0_0_var(--color-dashboard-accent)]'
+                        ? 'bg-dashboard-accent/12 text-dashboard-accent font-semibold'
                         : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                     )}
                     onClick={() => setFlyout(null)}
