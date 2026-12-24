@@ -4,7 +4,13 @@ import { Buildings, ChartBar, MapTrifold } from '@phosphor-icons/react'
 import { ChoroplethMap } from '@/components/charts/ChoroplethMap'
 import { HorizontalBarChart } from '@/components/charts/HorizontalBarChart'
 import { DashboardSection } from '@/components/layout/DashboardSection'
-import { MapKpi, MapLegendNote } from '@/components/map-explorer'
+import {
+  MapKpi,
+  MapLegendNote,
+  rankAmong,
+  useMapSelection,
+} from '@/components/map-explorer'
+import { RigiDetalleSheet } from '@/features/economia/components/RigiDetalleSheet'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { RigiDescripcionCell } from '@/features/economia/components/RigiDescripcionCell'
@@ -25,7 +31,9 @@ import {
   investmentBySector,
   isHttpUrl,
   mapValuesByProvincia,
+  proyectosForProvincia,
 } from '@/features/economia/lib/rigi'
+import { PROVINCIA_NOMBRE } from '@/features/territorio/lib/eph-mapa'
 import { useRigiEvaluacion, useRigiProyectos } from '@/hooks/economia/use-rigi'
 import { RIGI_SOURCES } from '@/services/rigi'
 import type { RigiProyecto } from '@/types/rigi'
@@ -38,6 +46,7 @@ const SECTOR_LABEL_WIDTH =
 export function RigiPage() {
   const proyectosQuery = useRigiProyectos()
   const evaluacionQuery = useRigiEvaluacion()
+  const { selectedId, detailOpen, select, onOpenChange } = useMapSelection()
 
   const proyectos = useMemo(() => proyectosQuery.data ?? [], [proyectosQuery.data])
   const evaluacion = evaluacionQuery.data
@@ -302,6 +311,8 @@ export function RigiPage() {
               scale="quantile"
               legend="piecewise"
               height="fill"
+              selectedId={selectedId}
+              onSelect={select}
               tooltipExtra={({ id }) => {
                 const row = provinceByGeo.get(id)
                 if (!row || row.proyectos === 0) {
@@ -367,6 +378,27 @@ export function RigiPage() {
         </a>
         .
       </p>
+      <RigiDetalleSheet
+        open={detailOpen}
+        onOpenChange={onOpenChange}
+        provinciaId={selectedId}
+        provinciaName={
+          selectedId ? (PROVINCIA_NOMBRE[selectedId] ?? selectedId) : 'Provincia'
+        }
+        inversion={selectedId ? (provinceByGeo.get(selectedId)?.inversion ?? null) : null}
+        proyectosCount={
+          selectedId ? (provinceByGeo.get(selectedId)?.proyectos ?? 0) : 0
+        }
+        rank={rankAmong(
+          provinceSplit.byGeo
+            .filter((row) => row.inversion > 0)
+            .slice()
+            .sort((a, b) => b.inversion - a.inversion)
+            .map((row) => ({ id: row.geoId })),
+          selectedId,
+        )}
+        proyectos={selectedId ? proyectosForProvincia(proyectos, selectedId) : []}
+      />
     </div>
   )
 }

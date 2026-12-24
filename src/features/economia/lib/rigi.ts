@@ -305,6 +305,21 @@ export function formatProvincias(provincias: readonly string[]): string {
   return names.length > 0 ? names.join(', ') : '—'
 }
 
+/** Approved projects that list this Georef province, including multi-province deals. */
+export function proyectosForProvincia(
+  projects: readonly RigiProyecto[],
+  geoId: string,
+): RigiProyecto[] {
+  return projects
+    .filter((project) =>
+      uniqueProvinciaNames(project.provincias).some(
+        (name) => geoIdForProvinciaName(name) === geoId,
+      ),
+    )
+    .slice()
+    .sort((a, b) => b.inversion - a.inversion || a.nombre.localeCompare(b.nombre, 'es'))
+}
+
 function uniqueProvinciaNames(provincias: readonly string[]): string[] {
   const seen = new Set<string>()
   const names: string[] = []

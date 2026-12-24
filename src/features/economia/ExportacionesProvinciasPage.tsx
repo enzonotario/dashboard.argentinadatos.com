@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ChoroplethMap } from '@/components/charts/ChoroplethMap'
 import { HorizontalBarChart } from '@/components/charts/HorizontalBarChart'
@@ -12,8 +12,10 @@ import {
   MapYearSlider,
   exportacionesProvinciasSearchDefaults,
   exportacionesProvinciasSearchSchema,
+  rankAmong,
   useMapSearchState,
 } from '@/components/map-explorer'
+import { ExportacionesDetalleSheet } from '@/features/economia/components/ExportacionesDetalleSheet'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { ProvinceRubroStackedChart } from '@/features/economia/components/ProvinceRubroStackedChart'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
@@ -106,6 +108,7 @@ export function ExportacionesProvinciasPage() {
   }, [anio, anual, catalogo, metric])
   const selectedId = search.sel ?? EXPORTACIONES_PROVINCIAS_DEFAULT_PROVINCIA
   const productosQuery = useComercioExteriorProvinciaProductos(selectedId)
+  const [detailOpen, setDetailOpen] = useState(false)
 
   const yearProvisional = anio != null ? yearIsProvisional(anual, anio) : false
   const yearLabel = anio != null ? formatYearLabel(anio, yearProvisional) : '—'
@@ -220,6 +223,13 @@ export function ExportacionesProvinciasPage() {
       })
     },
     [setSearch],
+  )
+  const onMapSelect = useCallback(
+    (id: string) => {
+      onSelectProvincia(id)
+      setDetailOpen(true)
+    },
+    [onSelectProvincia],
   )
 
   const provinceSelect = (
@@ -349,7 +359,7 @@ export function ExportacionesProvinciasPage() {
               values={mapValues}
               valueFormatter={formatUsdTrade}
               selectedId={selectedId}
-              onSelect={onSelectProvincia}
+              onSelect={onMapSelect}
               palette="blues"
               scale="quantile"
               legend="piecewise"
@@ -572,6 +582,41 @@ export function ExportacionesProvinciasPage() {
       <p className="text-muted-foreground font-mono text-[10px]">
         {EXPORTACIONES_PROVINCIAS_FOOTNOTE}
       </p>
+      <ExportacionesDetalleSheet
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        provinciaId={selectedId}
+        provinciaName={selectedName}
+        yearLabel={yearLabel}
+        metric={metric}
+        rank={rankAmong(ranking, selectedId)}
+        current={
+          anio == null
+            ? undefined
+            : anual.find(
+                (row) =>
+                  row.anio === anio &&
+                  row.tipo === 'provincia' &&
+                  row.provinciaId === selectedId,
+              )
+        }
+        previous={
+          previousYear == null
+            ? undefined
+            : anual.find(
+                (row) =>
+                  row.anio === previousYear &&
+                  row.tipo === 'provincia' &&
+                  row.provinciaId === selectedId,
+              )
+        }
+        previousYearLabel={previousYearLabel}
+        nationalValue={nationalValue}
+        series={selectedSeries}
+        productos={productos}
+        productosLoading={productosQuery.isLoading}
+        destinos={destinosRanking}
+      />
     </div>
   )
 }

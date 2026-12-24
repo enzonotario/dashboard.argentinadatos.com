@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react'
 import { ChoroplethMap } from '@/components/charts/ChoroplethMap'
-import { MapLegendNote, MapSegmentedToggle, MapSelect } from '@/components/map-explorer'
+import {
+  MapLegendNote,
+  MapSegmentedToggle,
+  MapSelect,
+  rankAmong,
+  useMapSelection,
+} from '@/components/map-explorer'
+import { EnergiaDemandaDetalleSheet } from '@/features/economia/components/EnergiaDemandaDetalleSheet'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { Button } from '@/components/ui/button'
 import {
@@ -39,6 +46,7 @@ export function EnergiaDemandaMapa({ rows, loading, error }: EnergiaDemandaMapaP
   const [metric, setMetric] = useState<EnergiaMapMetric>('energia')
   const [scope, setScope] = useState<EnergiaMapScope>('provincias')
   const [fechaOverride, setFechaOverride] = useState<string | null>(null)
+  const { selectedId, detailOpen, select, onOpenChange } = useMapSelection()
 
   const fecha = fechaOverride && fechas.includes(fechaOverride) ? fechaOverride : latest
   const fechaIndex = fecha ? fechas.indexOf(fecha) : -1
@@ -179,7 +187,25 @@ export function EnergiaDemandaMapa({ rows, loading, error }: EnergiaDemandaMapaP
         centerZero={diverging}
         legendEnds={diverging ? ['Sobre el promedio', 'Bajo el promedio'] : undefined}
         height={520}
+        selectedId={selectedId}
+        onSelect={select}
         tooltipExtra={(ctx) => energiaMapTooltipLines(unitsByGeo.get(ctx.id))}
+      />
+      <EnergiaDemandaDetalleSheet
+        open={detailOpen}
+        onOpenChange={onOpenChange}
+        unit={selectedId ? (unitsByGeo.get(selectedId) ?? null) : null}
+        metric={metric}
+        fecha={fecha}
+        rank={rankAmong(
+          units
+            .flatMap((unit) =>
+              unit.value == null ? [] : [{ id: unit.geoId, value: unit.value }],
+            )
+            .sort((a, b) => b.value - a.value),
+          selectedId,
+        )}
+        rows={rows}
       />
       <MapLegendNote>
         {ENERGIA_FOOTNOTE} Solo días completos. {ENERGIA_NOTE_PBA}. {ENERGIA_NOTE_GBA}.

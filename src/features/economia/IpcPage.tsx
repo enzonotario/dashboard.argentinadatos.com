@@ -16,6 +16,7 @@ import {
   useMapSearchState,
   useMapSelection,
 } from '@/components/map-explorer'
+import { IpcDetalleSheet } from '@/features/economia/components/IpcDetalleSheet'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { HistorialTable } from '@/components/tables/HistorialTable'
 import { Input } from '@/components/ui/input'
@@ -101,7 +102,7 @@ export function IpcPage() {
     (id: string | null) => setSearch({ sel: id ?? undefined }),
     [setSearch],
   )
-  const { selectedId, select } = useMapSelection({
+  const { selectedId, detailOpen, select, onOpenChange } = useMapSelection({
     selectedId: search.sel ?? null,
     onSelectedIdChange,
   })
@@ -575,6 +576,20 @@ export function IpcPage() {
           unit: '%',
           lastDataDate: lastFecha,
         }}
+      />
+      <IpcDetalleSheet
+        open={detailOpen}
+        onOpenChange={onOpenChange}
+        deptoName={selectedDepto?.nombre ?? null}
+        provinciaName={selectedDepto?.provinciaNombre ?? null}
+        regionId={selectedRegion}
+        periodo={mapPeriodo}
+        aperturaId={mapApertura}
+        aperturaLabel={
+          mapIndicadores.find((item) => item.id === mapApertura)?.label ?? mapApertura
+        }
+        metric={mapMetric}
+        index={index}
       />
     </div>
   )

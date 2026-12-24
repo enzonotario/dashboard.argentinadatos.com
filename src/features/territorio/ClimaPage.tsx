@@ -3,7 +3,13 @@ import type { ColumnDef, SortingState } from '@tanstack/react-table'
 import { CloudSun, Thermometer } from '@phosphor-icons/react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { DashboardSection } from '@/components/layout/DashboardSection'
-import { MapKpi, MapLegendNote, MapSegmentedToggle } from '@/components/map-explorer'
+import {
+  MapKpi,
+  MapLegendNote,
+  MapSegmentedToggle,
+  rankAmong,
+} from '@/components/map-explorer'
+import { ClimaDetalleSheet } from '@/features/territorio/components/ClimaDetalleSheet'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { Input } from '@/components/ui/input'
@@ -37,6 +43,7 @@ import {
   formatWindSpeed,
   hottestStation,
   isAntarcticStation,
+  mapMetricValue,
   nationalMedianTemp,
   sortObservations,
   stationDisplayName,
@@ -78,6 +85,7 @@ export function ClimaPage() {
     { id: 'estacion', desc: false },
   ])
   const [stationOverride, setStationOverride] = useState<string | null>(null)
+  const [detailOpen, setDetailOpen] = useState(false)
 
   useEffect(() => {
     const node = tempsAnchorRef.current
@@ -227,7 +235,10 @@ export function ClimaPage() {
           <button
             type="button"
             className="hover:text-foreground text-left underline-offset-2 hover:underline"
-            onClick={() => setStationOverride(row.original.slug)}
+            onClick={() => {
+              setStationOverride(row.original.slug)
+              setDetailOpen(true)
+            }}
           >
             {row.original.estacion}
           </button>
@@ -413,7 +424,10 @@ export function ClimaPage() {
               rows={estado}
               metric={metric}
               selectedSlug={selectedSlug}
-              onSelect={setStationOverride}
+              onSelect={(slug) => {
+                setStationOverride(slug)
+                setDetailOpen(true)
+              }}
               height={520}
             />
             <MapLegendNote>
@@ -465,7 +479,10 @@ export function ClimaPage() {
               <ClimaObservacionesMobileList
                 rows={sortedObservationRows}
                 selectedSlug={selectedSlug}
-                onSelect={setStationOverride}
+                onSelect={(slug) => {
+                  setStationOverride(slug)
+                  setDetailOpen(true)
+                }}
               />
               <div className="hidden sm:block">
                 <DashboardTable
@@ -473,7 +490,10 @@ export function ClimaPage() {
                   columns={observationColumns}
                   sorting={observationSorting}
                   onSortingChange={setObservationSorting}
-                  onRowClick={(row) => setStationOverride(row.slug)}
+                  onRowClick={(row) => {
+                    setStationOverride(row.slug)
+                    setDetailOpen(true)
+                  }}
                   isRowSelected={(row) => row.slug === selectedSlug}
                   className="[&_table]:min-w-[46rem]"
                 />
@@ -644,6 +664,23 @@ export function ClimaPage() {
           unit: '°C, %, hPa, km/h y mm',
           lastDataDate: observationFecha,
         }}
+      />
+      <ClimaDetalleSheet
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        row={estado.find((item) => item.slug === selectedSlug) ?? null}
+        metric={metric}
+        rank={rankAmong(
+          estado
+            .flatMap((item) => {
+              const value = mapMetricValue(item, metric)
+              return value == null ? [] : [{ id: item.slug, value }]
+            })
+            .sort((a, b) => b.value - a.value),
+          selectedSlug,
+        )}
+        forecast={selectedForecast?.pronostico ?? []}
+        yearSerie={yearSerie}
       />
     </div>
   )

@@ -11,7 +11,10 @@ import {
   MapLegendNote,
   MapSegmentedToggle,
   MapSelect,
+  rankAmong,
+  useMapSelection,
 } from '@/components/map-explorer'
+import { TurismoDetalleSheet } from '@/features/economia/components/TurismoDetalleSheet'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import {
@@ -67,8 +70,9 @@ export function TurismoPage() {
 
   const [mes, setMes] = useState<string | null>(null)
   const [metric, setMetric] = useState<TurismoMapMetric>('viajeros')
-  const [selectedProvincia, setSelectedProvincia] = useState<string | null>(null)
   const [regionId, setRegionId] = useState('total')
+  const { selectedId: selectedProvincia, detailOpen, select, onOpenChange, clear } =
+    useMapSelection()
 
   const meta = metaQuery.data
   const regiones = useMemo(() => regionesQuery.data ?? [], [regionesQuery.data])
@@ -338,9 +342,7 @@ export function TurismoPage() {
                   values={mapValues}
                   valueFormatter={metricFormatter}
                   selectedId={selectedProvincia}
-                  onSelect={(id) =>
-                    setSelectedProvincia((current) => (current === id ? null : id))
-                  }
+                  onSelect={select}
                   palette="blues"
                   scale="quantile"
                   legend="piecewise"
@@ -360,8 +362,7 @@ export function TurismoPage() {
             <MapLegendNote>
               El color agrupa provincias por cuantiles. La ocupación provincial es
               el promedio de los destinos ponderado por viajeros. Varias
-              jurisdicciones no tienen destino EOH. El clic selecciona la
-              provincia.
+              jurisdicciones no tienen destino EOH. El clic abre el detalle.
             </MapLegendNote>
           </DashboardPanel>
 
@@ -384,7 +385,7 @@ export function TurismoPage() {
                   <button
                     type="button"
                     className="text-muted-foreground hover:text-foreground font-mono text-[10px] uppercase underline-offset-2 hover:underline"
-                    onClick={() => setSelectedProvincia(null)}
+                    onClick={() => clear()}
                   >
                     Ver todos
                   </button>
@@ -552,6 +553,29 @@ export function TurismoPage() {
         {latestHotelProvisional ? ', provisorio' : ''}. Los destinos no suman el
         total nacional.
       </p>
+      <TurismoDetalleSheet
+        open={detailOpen}
+        onOpenChange={onOpenChange}
+        provinciaId={selectedProvincia}
+        aggregate={
+          selectedProvincia
+            ? (aggregates.find((row) => row.id === selectedProvincia) ?? null)
+            : null
+        }
+        mes={selectedMes}
+        mesProvisional={selectedMesProvisional}
+        metric={metric}
+        rank={rankAmong(
+          aggregates
+            .flatMap((row) => {
+              const value = metric === 'ocupacion' ? row.ocupacion : row.viajeros
+              return value == null ? [] : [{ id: row.id, value }]
+            })
+            .sort((a, b) => b.value - a.value),
+          selectedProvincia,
+        )}
+        destinos={destinos}
+      />
     </div>
   )
 }

@@ -12,9 +12,11 @@ import {
   MapSegmentedToggle,
   consumoSearchDefaults,
   consumoSearchSchema,
+  rankAmong,
   useMapSearchState,
   useMapSelection,
 } from '@/components/map-explorer'
+import { ConsumoDetalleSheet } from '@/features/economia/components/ConsumoDetalleSheet'
 import { DataSourceBadge } from '@/components/metadata/DataSourceBadge'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
@@ -123,7 +125,7 @@ export function ConsumoPage() {
     (id: string | null) => setSearch({ sel: id ?? undefined }),
     [setSearch],
   )
-  const { selectedId, select } = useMapSelection({
+  const { selectedId, detailOpen, select, onOpenChange } = useMapSelection({
     selectedId: search.sel ?? null,
     onSelectedIdChange,
   })
@@ -624,6 +626,23 @@ export function ConsumoPage() {
       <p className="text-muted-foreground font-mono text-[10px] break-words">
         {CONSUMO_FOOTNOTE}
       </p>
+      <ConsumoDetalleSheet
+        open={detailOpen}
+        onOpenChange={onOpenChange}
+        provinciaId={selectedId}
+        jurisdicciones={jurisdicciones}
+        rows={provincias}
+        fecha={mapFecha}
+        metric={mapMetric}
+        rank={rankAmong(
+          Object.entries(mapValues)
+            .flatMap(([id, value]) =>
+              value == null ? [] : [{ id, value }],
+            )
+            .sort((a, b) => b.value - a.value),
+          selectedId,
+        )}
+      />
     </div>
   )
 }

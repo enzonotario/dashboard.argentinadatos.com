@@ -60,6 +60,7 @@ export { MapLegendNote } from './MapLegendNote'
 export { MapRanking, MapRankingFooter } from './MapRanking'
 export type { MapRankingRow } from './MapRanking'
 export { MapDetailKpi, MapDetailKpiGrid, MapUnitDetailSheet } from './MapUnitDetailSheet'
+export { formatRank, rankAmong } from './rank'
 export {
   cuentaToUnidadParam,
   delitosSearchDefaults,

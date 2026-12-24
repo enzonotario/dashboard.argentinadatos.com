@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Link } from '@tanstack/react-router'
 import { MapTrifold, Users } from '@phosphor-icons/react'
@@ -10,9 +10,11 @@ import {
   KPI_ROW_HEIGHT,
 } from '@/components/layout/DashboardGrid'
 import { DashboardSection } from '@/components/layout/DashboardSection'
+import { rankAmong, useMapSelection } from '@/components/map-explorer'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { ProvinceDetailPanel } from '@/features/territorio/components/ProvinceDetailPanel'
+import { TerritorioPoblacionDetalleSheet } from '@/features/territorio/components/TerritorioPoblacionDetalleSheet'
 import { provinceShortName } from '@/features/territorio/lib/ejecucion-provincial'
 import { useProvinciasRanking } from '@/hooks/territorio'
 import { formatCompact, formatDate, formatNumber } from '@/lib/format'
@@ -25,7 +27,7 @@ function formatPoblacion(value: number): string {
 
 export function TerritorioDashboardPage() {
   const ranking = useProvinciasRanking()
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const { selectedId, detailOpen, select, onOpenChange } = useMapSelection()
 
   const rows = useMemo(() => ranking.data ?? [], [ranking.data])
   const selected = useMemo(
@@ -55,7 +57,7 @@ export function TerritorioDashboardPage() {
           <button
             type="button"
             className="hover:text-foreground text-left underline-offset-2 hover:underline"
-            onClick={() => setSelectedId(row.original.id)}
+            onClick={() => select(row.original.id)}
           >
             {getValue<string>()}
           </button>
@@ -80,7 +82,7 @@ export function TerritorioDashboardPage() {
         },
       },
     ],
-    [],
+    [select],
   )
 
   const totalPop = rows.reduce((acc, r) => acc + (r.poblacion ?? 0), 0)
@@ -231,7 +233,7 @@ export function TerritorioDashboardPage() {
                       robustScale
                       valueFormatter={formatPoblacion}
                       selectedId={selectedId}
-                      onSelect={setSelectedId}
+                      onSelect={select}
                       height="fill"
                       showLabels
                       labelNames={labelNames}
@@ -282,6 +284,12 @@ export function TerritorioDashboardPage() {
           </DashboardGrid>
         </DashboardSection>
       </div>
+      <TerritorioPoblacionDetalleSheet
+        open={detailOpen}
+        onOpenChange={onOpenChange}
+        province={selected}
+        rank={rankAmong(rows, selectedId)}
+      />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { HorizontalBarChart } from '@/components/charts/HorizontalBarChart'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
@@ -11,8 +11,10 @@ import {
   MapYearSlider,
   comercioExteriorSearchDefaults,
   comercioExteriorSearchSchema,
+  rankAmong,
   useMapSearchState,
 } from '@/components/map-explorer'
+import { ComercioExteriorDetalleSheet } from '@/features/economia/components/ComercioExteriorDetalleSheet'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { WorldChoroplethMap } from '@/features/economia/components/WorldChoroplethMap'
@@ -89,6 +91,7 @@ export function ComercioExteriorPage() {
   const yearLabel = anio != null ? formatYearLabel(anio, meta) : '—'
   const metric = asMetric(search.ind)
   const selectedPaisId = search.sel ?? COMERCIO_EXTERIOR_DEFAULT_PAIS
+  const [detailOpen, setDetailOpen] = useState(false)
   const paises = useMemo(() => paisById(catalogo), [catalogo])
   const isoIndex = useMemo(() => paisIdByIso3(catalogo), [catalogo])
   const selectedPais = paises.get(selectedPaisId)
@@ -298,6 +301,7 @@ export function ComercioExteriorPage() {
       const paisId = isoIndex.get(iso3)
       if (!paisId) return
       setSearch({ sel: paisId === COMERCIO_EXTERIOR_DEFAULT_PAIS ? undefined : paisId })
+      setDetailOpen(true)
     },
     [isoIndex, setSearch],
   )
@@ -677,6 +681,48 @@ export function ComercioExteriorPage() {
         }}
       />
       <p className="text-muted-foreground font-mono text-[10px]">{FOOTNOTE}</p>
+      <ComercioExteriorDetalleSheet
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        paisName={
+          selectedPais
+            ? countryDisplayName(selectedPais.id, selectedPais.nombre)
+            : selectedPaisId
+        }
+        yearLabel={yearLabel}
+        metric={metric}
+        exportaciones={countryTotals?.exportaciones ?? null}
+        importaciones={countryTotals?.importaciones ?? null}
+        saldo={countryTotals?.saldo ?? null}
+        rank={rankAmong(
+          metric === 'saldo'
+            ? (anio == null
+                ? []
+                : anual
+                    .filter((row) => row.anio === anio)
+                    .flatMap((row) => {
+                      const pais = paises.get(row.paisId)
+                      if (!pais?.iso3) return []
+                      const value =
+                        row.saldo != null && Number.isFinite(row.saldo)
+                          ? row.saldo
+                          : (row.exportaciones ?? 0) - (row.importaciones ?? 0)
+                      return [{ id: pais.id, value }]
+                    })
+                    .sort((a, b) => b.value - a.value))
+            : rankingPaises({
+                rows: anual,
+                catalogo,
+                anio: anio ?? 0,
+                field: metric === 'importaciones' ? 'importaciones' : 'exportaciones',
+              }),
+          selectedPaisId,
+        )}
+        monthly={countryMonthly}
+        exportacionesRubros={countryBreakdown.exportaciones}
+        importacionesUsos={countryBreakdown.importaciones}
+        rubrosLoading={paisRubrosQuery.isLoading}
+      />
     </div>
   )
 }

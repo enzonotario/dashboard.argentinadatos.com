@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { ChoroplethMap } from '@/components/charts/ChoroplethMap'
 import { HorizontalBarChart } from '@/components/charts/HorizontalBarChart'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
@@ -11,8 +11,10 @@ import {
   MapYearSlider,
   pbgProvinciasSearchDefaults,
   pbgProvinciasSearchSchema,
+  rankAmong,
   useMapSearchState,
 } from '@/components/map-explorer'
+import { PbgDetalleSheet } from '@/features/economia/components/PbgDetalleSheet'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { PbgShareCartogram } from '@/features/economia/components/PbgShareCartogram'
 import { ProvinceSectorStackedChart } from '@/features/economia/components/ProvinceSectorStackedChart'
@@ -92,6 +94,7 @@ export function PbgProvinciasPage() {
   }, [anio, catalogo, metric, vab])
   const selectedId = search.sel ?? PBG_PROVINCIAS_DEFAULT_PROVINCIA
   const ramasQuery = useActividadProvinciaRamas(selectedId)
+  const [detailOpen, setDetailOpen] = useState(false)
 
   const yearLabel = anio != null ? formatYearLabel(anio, yearEstado(vab, anio)) : '—'
   const previousLatestYear =
@@ -205,6 +208,13 @@ export function PbgProvinciasPage() {
       })
     },
     [setSearch],
+  )
+  const onMapSelect = useCallback(
+    (id: string) => {
+      onSelectProvincia(id)
+      setDetailOpen(true)
+    },
+    [onSelectProvincia],
   )
 
   const provinceSelect = (
@@ -335,7 +345,7 @@ export function PbgProvinciasPage() {
               values={mapValues}
               valueFormatter={(value) => formatMetricValue(metric, value)}
               selectedId={selectedId}
-              onSelect={onSelectProvincia}
+              onSelect={onMapSelect}
               palette={diverging ? 'deficitSurplus' : 'blues'}
               scale={diverging ? 'linear' : 'quantile'}
               legend={diverging ? 'continuous' : 'piecewise'}
@@ -405,7 +415,7 @@ export function PbgProvinciasPage() {
           <PbgShareCartogram
             provinces={cartogramProvinces}
             selectedId={selectedId}
-            onSelect={onSelectProvincia}
+            onSelect={onMapSelect}
             formatValor={(value) =>
               `${Math.round(value).toLocaleString('es-AR')} millones`
             }
@@ -563,6 +573,40 @@ export function PbgProvinciasPage() {
       <p className="text-muted-foreground font-mono text-[10px]">
         {PBG_PROVINCIAS_FOOTNOTE}
       </p>
+      <PbgDetalleSheet
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        provinciaId={selectedId}
+        provinciaName={selectedName}
+        yearLabel={yearLabel}
+        metric={metric}
+        metricValue={ranking.find((row) => row.id === selectedId)?.value ?? null}
+        rank={rankAmong(ranking, selectedId)}
+        row={
+          anio == null
+            ? undefined
+            : vab.find(
+                (item) =>
+                  item.anio === anio &&
+                  item.tipo === 'provincia' &&
+                  item.provinciaId === selectedId,
+              )
+        }
+        acumulado={
+          anio == null
+            ? null
+            : (rankingProvincias({
+                rows: vab,
+                catalogo,
+                anio,
+                metric: 'acumulado',
+              }).find((item) => item.id === selectedId)?.value ?? null)
+        }
+        indexSeries={provinceIndex}
+        ramas={ramas}
+        ramasLoading={ramasQuery.isLoading}
+        growth={growthRows}
+      />
     </div>
   )
 }
