@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ColumnDef } from '@tanstack/react-table'
+import type { ColumnDef, SortingState } from '@tanstack/react-table'
 import { CloudSun, Thermometer } from '@phosphor-icons/react'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { DashboardSection } from '@/components/layout/DashboardSection'
@@ -9,6 +9,10 @@ import { DashboardTable } from '@/components/tables/DashboardTable'
 import { Input } from '@/components/ui/input'
 import { SourceMetaBlock } from '@/features/economia/components/SourceMetaBlock'
 import { ClimaMapa } from '@/features/territorio/components/ClimaMapa'
+import {
+  ClimaObservacionesMobileList,
+  ClimaObservacionesSortControls,
+} from '@/features/territorio/components/ClimaObservacionesMobile'
 import { ClimaPronosticoChart } from '@/features/territorio/components/ClimaPronosticoChart'
 import { ClimaStationSelect } from '@/features/territorio/components/ClimaStationSelect'
 import {
@@ -34,6 +38,7 @@ import {
   hottestStation,
   isAntarcticStation,
   nationalMedianTemp,
+  sortObservations,
   stationDisplayName,
   weekMaxRanking,
   weekMinRanking,
@@ -69,6 +74,9 @@ export function ClimaPage() {
 
   const [metric, setMetric] = useState<ClimaMapMetric>('temperatura')
   const [tableQuery, setTableQuery] = useState('')
+  const [observationSorting, setObservationSorting] = useState<SortingState>([
+    { id: 'estacion', desc: false },
+  ])
   const [stationOverride, setStationOverride] = useState<string | null>(null)
 
   useEffect(() => {
@@ -270,6 +278,11 @@ export function ClimaPage() {
     [],
   )
 
+  const sortedObservationRows = useMemo(
+    () => sortObservations(tableRows, observationSorting[0]),
+    [observationSorting, tableRows],
+  )
+
   const rankColumns = useMemo<ColumnDef<ClimaWeekRankRow>[]>(
     () => [
       {
@@ -359,7 +372,7 @@ export function ClimaPage() {
               label="Mediana nacional"
               loading={estadoLoading}
               displayValue={estadoError ? 'Error al cargar' : formatTemp(medianTemp)}
-              footer={`${estado.filter((row) => !isAntarcticStation(row)).length || '—'} estaciones, sin Antártida`}
+              footer={`${estado.filter((row) => !isAntarcticStation(row)).length || '—'} estaciones`}
               sources={SOURCE_ESTADO}
               panelKey="clima-kpi-mediana"
             />
@@ -443,19 +456,28 @@ export function ClimaPage() {
                 aria-label="Buscar observaciones"
                 className="h-7 max-w-sm rounded-sm font-mono text-[11px]"
               />
-              <p className="text-muted-foreground mt-1 font-mono text-[10px] md:hidden">
-                Deslizá la tabla para ver sensación térmica, humedad, viento y presión.
-              </p>
+              <ClimaObservacionesSortControls
+                sorting={observationSorting}
+                onSortingChange={setObservationSorting}
+              />
             </div>
             <div className="max-h-[28rem] overflow-auto">
-              <DashboardTable
-                data={tableRows}
-                columns={observationColumns}
-                initialSorting={[{ id: 'estacion', desc: false }]}
-                onRowClick={(row) => setStationOverride(row.slug)}
-                isRowSelected={(row) => row.slug === selectedSlug}
-                className="[&_table]:min-w-[46rem]"
+              <ClimaObservacionesMobileList
+                rows={sortedObservationRows}
+                selectedSlug={selectedSlug}
+                onSelect={setStationOverride}
               />
+              <div className="hidden sm:block">
+                <DashboardTable
+                  data={tableRows}
+                  columns={observationColumns}
+                  sorting={observationSorting}
+                  onSortingChange={setObservationSorting}
+                  onRowClick={(row) => setStationOverride(row.slug)}
+                  isRowSelected={(row) => row.slug === selectedSlug}
+                  className="[&_table]:min-w-[46rem]"
+                />
+              </div>
             </div>
             <MapLegendNote>{CLIMA_FOOTNOTE}</MapLegendNote>
           </DashboardPanel>

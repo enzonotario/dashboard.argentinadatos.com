@@ -122,6 +122,104 @@ export function formatWind(
   return dir ?? '—'
 }
 
+const WIND_DIRECTION_ABBR: Record<string, string> = {
+  Norte: 'N',
+  Noreste: 'NE',
+  Este: 'E',
+  Sudeste: 'SE',
+  Sur: 'S',
+  Sudoeste: 'SO',
+  Oeste: 'O',
+  Noroeste: 'NO',
+  Calma: 'Calma',
+  'Direcciones Variables': 'Var',
+}
+
+export const CLIMA_OBSERVATION_SORT_OPTIONS = [
+  { id: 'estacion', label: 'Estación' },
+  { id: 'temperatura', label: 'Temperatura' },
+  { id: 'sensacionTermica', label: 'Sensación térmica' },
+  { id: 'humedad', label: 'Humedad' },
+  { id: 'viento', label: 'Viento' },
+] as const
+
+export type ClimaObservationSortId =
+  (typeof CLIMA_OBSERVATION_SORT_OPTIONS)[number]['id']
+
+const CLIMA_OBSERVATION_SORT_FALLBACK_LABEL: Record<string, string> = {
+  provincia: 'Provincia',
+  estadoCielo: 'Cielo',
+  presion: 'Presión',
+}
+
+export function climaObservationSortLabel(id: string): string {
+  const known = CLIMA_OBSERVATION_SORT_OPTIONS.find((option) => option.id === id)
+  return known?.label ?? CLIMA_OBSERVATION_SORT_FALLBACK_LABEL[id] ?? id
+}
+
+export function abbreviateWindDirection(
+  direction: string | null | undefined,
+): string | null {
+  const dir = direction?.trim()
+  if (!dir) return null
+  return WIND_DIRECTION_ABBR[dir] ?? dir
+}
+
+/** Compact wind text for the mobile observation list; omits missing parts. */
+export function formatObservationMobileWind(
+  direction: string | null | undefined,
+  speed: number | null | undefined,
+): string | null {
+  const dir = abbreviateWindDirection(direction)
+  const spd = finiteNumber(speed)
+  if (!dir && spd == null) return null
+  if (dir === 'Calma' || spd === 0) return 'Calma'
+  if (dir && spd != null) {
+    return `${dir} ${formatNumber(spd, { maximumFractionDigits: 0 })} km/h`
+  }
+  if (spd != null) return `${formatNumber(spd, { maximumFractionDigits: 0 })} km/h`
+  return dir
+}
+
+/** Line 2 of a mobile observation row: provincia · cielo, omitting blanks. */
+export function formatObservationMobilePlace(row: {
+  provincia: string | null
+  estadoCielo: string | null
+}): string | null {
+  const parts = [row.provincia?.trim(), row.estadoCielo?.trim()].filter(
+    (part): part is string => Boolean(part),
+  )
+  return parts.length > 0 ? parts.join(' · ') : null
+}
+
+/** Line 3 of a mobile observation row; omits missing metrics instead of dashes. */
+export function formatObservationMobileMetrics(row: {
+  sensacionTermica: number | null
+  humedad: number | null
+  vientoDireccion: string | null
+  vientoVelocidad: number | null
+  presion: number | null
+}): string | null {
+  const parts: string[] = []
+  const feelsLike = finiteNumber(row.sensacionTermica)
+  if (feelsLike != null) {
+    parts.push(`ST ${formatNumber(feelsLike, { maximumFractionDigits: 1 })}°`)
+  }
+  const humidity = finiteNumber(row.humedad)
+  if (humidity != null) {
+    parts.push(`Hum ${formatNumber(humidity, { maximumFractionDigits: 0 })} %`)
+  }
+  const wind = formatObservationMobileWind(row.vientoDireccion, row.vientoVelocidad)
+  if (wind) parts.push(`Viento ${wind}`)
+  const pressure = finiteNumber(row.presion)
+  if (pressure != null) {
+    parts.push(
+      `${formatNumber(pressure, { maximumFractionDigits: 1, useGrouping: false })} hPa`,
+    )
+  }
+  return parts.length > 0 ? parts.join(' · ') : null
+}
+
 export function formatDegreesWind(
   degrees: number | null | undefined,
   speed: number | null | undefined,
@@ -339,6 +437,49 @@ export function filterObservations(
     )
     return haystack.includes(needle)
   })
+}
+
+function compareBasic(a: unknown, b: unknown): number {
+  return a === b ? 0 : (a as number) > (b as number) ? 1 : -1
+}
+
+function observationSortValue(
+  row: ClimaEstadoRow,
+  id: string,
+): string | number | null {
+  if (id === 'viento') return finiteNumber(row.vientoVelocidad) ?? -1
+  if (id === 'estacion') return row.estacion
+  if (id === 'provincia') return row.provincia
+  if (id === 'estadoCielo') return row.estadoCielo
+  if (id === 'temperatura') return row.temperatura
+  if (id === 'sensacionTermica') return row.sensacionTermica
+  if (id === 'humedad') return row.humedad
+  if (id === 'presion') return row.presion
+  return null
+}
+
+/** Same accessors and compare order as the desktop observations table. */
+export function sortObservations(
+  rows: readonly ClimaEstadoRow[],
+  sorting: { id: string; desc: boolean } | undefined,
+): ClimaEstadoRow[] {
+  if (!sorting) return [...rows]
+  return rows
+    .map((row, index) => ({ row, index }))
+    .sort((left, right) => {
+      const a = observationSortValue(left.row, sorting.id)
+      const b = observationSortValue(right.row, sorting.id)
+      const cmp =
+        typeof a === 'string' || typeof b === 'string'
+          ? compareBasic(
+              String(a ?? '').toLowerCase(),
+              String(b ?? '').toLowerCase(),
+            )
+          : compareBasic(a, b)
+      if (cmp !== 0) return sorting.desc ? -cmp : cmp
+      return left.index - right.index
+    })
+    .map((item) => item.row)
 }
 
 export function filterStationOptions(

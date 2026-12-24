@@ -4,6 +4,7 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
+  type OnChangeFn,
   type SortingState,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowsDownUp } from '@phosphor-icons/react'
@@ -23,6 +24,9 @@ interface DashboardTableProps<T> {
   dense?: boolean
   /** Initial column sort; header arrow reflects this until the user re-sorts. */
   initialSorting?: SortingState
+  /** Controlled sort; when set, pair with `onSortingChange`. */
+  sorting?: SortingState
+  onSortingChange?: OnChangeFn<SortingState>
   onRowClick?: (row: T) => void
   isRowSelected?: (row: T) => boolean
 }
@@ -33,16 +37,20 @@ export function DashboardTable<T>({
   className,
   dense = true,
   initialSorting = [],
+  sorting: sortingProp,
+  onSortingChange,
   onRowClick,
   isRowSelected,
 }: DashboardTableProps<T>) {
-  const [sorting, setSorting] = useState<SortingState>(initialSorting)
+  const [uncontrolledSorting, setUncontrolledSorting] =
+    useState<SortingState>(initialSorting)
+  const sorting = sortingProp ?? uncontrolledSorting
 
   const table = useReactTable({
     data,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange: onSortingChange ?? setUncontrolledSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   })
