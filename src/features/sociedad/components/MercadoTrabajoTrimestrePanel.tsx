@@ -8,7 +8,7 @@ import {
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { useActividad, useDesempleo, useEmpleo } from '@/hooks/sociedad'
 import { formatNumber } from '@/lib/format'
-import { numericPoints } from '@/services/sociedad'
+import { laborSeriesSources, numericPoints } from '@/services/sociedad'
 import { displayScale } from '@/features/sociedad/lib/display'
 import {
   formatQuarterId,
@@ -122,8 +122,7 @@ export function MercadoTrabajoTrimestrePanel() {
       loading={loading}
       error={error}
       empty={!loading && !error && model.items.length === 0}
-      sourceName="datos.gob.ar"
-      sourceUrl={desempleo.data?.meta.apiUrl}
+      sources={laborSeriesSources(desempleo.data, empleo.data, actividad.data)}
       updatedAt={model.updatedAt}
       actions={
         <Link

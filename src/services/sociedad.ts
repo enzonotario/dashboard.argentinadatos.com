@@ -1,4 +1,6 @@
 import { SERIES_API_URL, seriesGet, type SeriesPoint } from '@/services/api'
+import { EPH_SOURCES, fetchEphTrabajoSeries } from '@/services/eph'
+import type { EphTrabajoSeriePunto } from '@/types/eph'
 import type { SeriesBundle, SeriesMeta, SeriesStats } from '@/types/sociedad'
 import { SeriesPointSchema } from '@/types/sociedad'
 
@@ -222,16 +224,111 @@ export function computeSalarioReal(
   }
 }
 
+/** First quarter taken from the ArgentinaDatos EPH series (2016-T2). */
+export const LABOR_SPLICE_DATE = '2016-04-01'
+const EPH_TOTAL_ID = '00'
+
+const LABOR_FIELDS = {
+  desempleo: 'desocupacion',
+  actividad: 'actividad',
+  empleo: 'empleo',
+} as const satisfies Partial<Record<SociedadSeriesKey, keyof EphTrabajoSeriePunto>>
+
+type LaborSeriesKey = keyof typeof LABOR_FIELDS
+
+let pendingEphTotal: Promise<EphTrabajoSeriePunto[]> | null = null
+
+/** Share one in-flight EPH download across the three labor fetchers. */
+function fetchSharedEphTotal(): Promise<EphTrabajoSeriePunto[]> {
+  pendingEphTotal ??= fetchEphTrabajoSeries()
+    .then((rows) => rows.filter((row) => row.aglomeradoId === EPH_TOTAL_ID))
+    .finally(() => {
+      pendingEphTotal = null
+    })
+  return pendingEphTotal
+}
+
+function quarterStart(year: number, quarter: number): string {
+  return `${year}-${String((quarter - 1) * 3 + 1).padStart(2, '0')}-01`
+}
+
+/** Percent to ratio without floating-point noise (8.3 → 0.083). */
+function percentToRatio(percent: number): number {
+  return Number((percent / 100).toPrecision(12))
+}
+
+async function fetchEphLaborPoints(key: LaborSeriesKey): Promise<SeriesPoint[]> {
+  const field = LABOR_FIELDS[key]
+  const byDate = new Map<string, SeriesPoint>()
+  for (const row of await fetchSharedEphTotal()) {
+    const date = quarterStart(row.anio, row.trimestre)
+    if (date < LABOR_SPLICE_DATE) continue
+    const percent = row[field]
+    byDate.set(date, {
+      date,
+      value: percent == null || !Number.isFinite(percent) ? null : percentToRatio(percent),
+    })
+  }
+  const points = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date))
+  if (!points.some((point) => point.value != null)) {
+    throw new Error(`Empty EPH labor series: ${key}`)
+  }
+  return validatePoints(points)
+}
+
+/**
+ * datos.gob.ar up to 2016-T1 and ArgentinaDatos EPH from 2016-T2 on.
+ * Falls back to whichever source is available.
+ */
+async function fetchLaborSeries(key: LaborSeriesKey): Promise<SeriesBundle> {
+  const [legacy, current] = await Promise.allSettled([
+    fetchSociedadSeries(key),
+    fetchEphLaborPoints(key),
+  ])
+  if (current.status === 'rejected') {
+    if (legacy.status === 'fulfilled') return legacy.value
+    throw new Error(`No labor series available: ${key}`, { cause: current.reason })
+  }
+  const history =
+    legacy.status === 'fulfilled'
+      ? legacy.value.points.filter((point) => point.date < LABOR_SPLICE_DATE)
+      : []
+  return {
+    meta: {
+      ...buildMeta(key),
+      agency: EPH_SOURCES.trabajoSeries.name,
+      apiUrl: EPH_SOURCES.trabajoSeries.url,
+    },
+    points: [...history, ...current.value],
+  }
+}
+
+/** Source badges for the labor bundles actually loaded. */
+export function laborSeriesSources(
+  ...bundles: Array<SeriesBundle | undefined>
+): Array<{ name: string; url: string }> {
+  const sources = new Map<string, { name: string; url: string }>()
+  for (const bundle of bundles) {
+    if (bundle && !sources.has(bundle.meta.agency)) {
+      sources.set(bundle.meta.agency, {
+        name: bundle.meta.agency,
+        url: bundle.meta.apiUrl,
+      })
+    }
+  }
+  return sources.size > 0 ? [...sources.values()] : [EPH_SOURCES.trabajoSeries]
+}
+
 export async function fetchDesempleo(): Promise<SeriesBundle> {
-  return fetchSociedadSeries('desempleo')
+  return fetchLaborSeries('desempleo')
 }
 
 export async function fetchActividad(): Promise<SeriesBundle> {
-  return fetchSociedadSeries('actividad')
+  return fetchLaborSeries('actividad')
 }
 
 export async function fetchEmpleo(): Promise<SeriesBundle> {
-  return fetchSociedadSeries('empleo')
+  return fetchLaborSeries('empleo')
 }
 
 export async function fetchPobrezaPersonas(): Promise<SeriesBundle> {

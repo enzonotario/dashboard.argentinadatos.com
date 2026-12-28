@@ -106,6 +106,8 @@ import {
 } from '@/services/actividad-emae'
 import { emaeDesestacionalizadaPoints } from '@/features/economia/lib/actividad-emae'
 import { API_BASE_URL, GEOREF_API_URL, SERIES_API_URL, seriesGet } from '@/services/api'
+import { EPH_ENDPOINTS } from '@/services/eph'
+import { toDocsUrl } from '@/lib/source-docs'
 import type { DolarCasa } from '@/types/economia'
 import type { SeriesBundle } from '@/types/sociedad'
 
@@ -187,6 +189,51 @@ function fromSociedadBundle(bundle: SeriesBundle): DatasetRow[] {
     fecha: p.date,
     valor: p.value,
   }))
+}
+
+type DatasetSource = Pick<DatasetDefinition, 'agency' | 'endpointUrl' | 'docsUrl'>
+
+const fetchedSources = new Map<string, DatasetSource>()
+
+/** Labor rate spliced from datos.gob.ar (up to 2016-T1) and ArgentinaDatos EPH. */
+function laborDataset(
+  id: string,
+  name: string,
+  description: string,
+  load: () => Promise<SeriesBundle>,
+): DatasetDefinition {
+  const endpointUrl = EPH_ENDPOINTS.trabajoSeries
+  return {
+    id,
+    name,
+    category: 'Sociedad',
+    description,
+    agency: 'ArgentinaDatos',
+    originalSource: 'INDEC EPH; hasta 1T 2016, serie histórica de datos.gob.ar',
+    endpointUrl,
+    frequency: 'Trimestral',
+    unit: 'fracción (0–1)',
+    coverage: 'Total aglomerados EPH',
+    docsUrl: toDocsUrl(endpointUrl),
+    chartable: true,
+    fetcher: async () => {
+      const bundle = await load()
+      const fallback = bundle.meta.apiUrl !== endpointUrl
+      fetchedSources.set(id, {
+        agency: fallback ? 'datos.gob.ar' : 'ArgentinaDatos',
+        endpointUrl: bundle.meta.apiUrl,
+        docsUrl: fallback ? DOCS.indec : toDocsUrl(endpointUrl),
+      })
+      return fromSociedadBundle(bundle)
+    },
+  }
+}
+
+/** Dataset definition with the source its latest fetch really used. */
+export function withFetchedSource(dataset: DatasetDefinition): DatasetDefinition {
+  const source = fetchedSources.get(dataset.id)
+  if (!source || source.agency === dataset.agency) return dataset
+  return { ...dataset, ...source, originalSource: 'INDEC EPH' }
 }
 
 function currentYear(): number {
@@ -953,51 +1000,24 @@ export const DATASETS: DatasetDefinition[] = [
   },
 
   // ── Sociedad ──────────────────────────────────────────────────────────
-  {
-    id: 'desempleo',
-    name: 'Desocupación',
-    category: 'Sociedad',
-    description: 'Tasa de desocupación total (EPH continua)',
-    agency: 'datos.gob.ar',
-    originalSource: 'INDEC EPH',
-    endpointUrl: seriesUrl(SOCIEDAD_SERIES.desempleo),
-    frequency: 'Trimestral',
-    unit: 'fracción (0–1)',
-    coverage: 'Total aglomerados EPH',
-    docsUrl: DOCS.indec,
-    chartable: true,
-    fetcher: async () => fromSociedadBundle(await fetchDesempleo()),
-  },
-  {
-    id: 'actividad-laboral',
-    name: 'Tasa de actividad',
-    category: 'Sociedad',
-    description: 'Tasa de actividad total (EPH continua)',
-    agency: 'datos.gob.ar',
-    originalSource: 'INDEC EPH',
-    endpointUrl: seriesUrl(SOCIEDAD_SERIES.actividad),
-    frequency: 'Trimestral',
-    unit: 'fracción (0–1)',
-    coverage: 'Total aglomerados EPH',
-    docsUrl: DOCS.indec,
-    chartable: true,
-    fetcher: async () => fromSociedadBundle(await fetchActividad()),
-  },
-  {
-    id: 'empleo',
-    name: 'Tasa de empleo',
-    category: 'Sociedad',
-    description: 'Tasa de empleo total (EPH continua)',
-    agency: 'datos.gob.ar',
-    originalSource: 'INDEC EPH',
-    endpointUrl: seriesUrl(SOCIEDAD_SERIES.empleo),
-    frequency: 'Trimestral',
-    unit: 'fracción (0–1)',
-    coverage: 'Total aglomerados EPH',
-    docsUrl: DOCS.indec,
-    chartable: true,
-    fetcher: async () => fromSociedadBundle(await fetchEmpleo()),
-  },
+  laborDataset(
+    'desempleo',
+    'Desocupación',
+    'Tasa de desocupación total (EPH continua)',
+    fetchDesempleo,
+  ),
+  laborDataset(
+    'actividad-laboral',
+    'Tasa de actividad',
+    'Tasa de actividad total (EPH continua)',
+    fetchActividad,
+  ),
+  laborDataset(
+    'empleo',
+    'Tasa de empleo',
+    'Tasa de empleo total (EPH continua)',
+    fetchEmpleo,
+  ),
   {
     id: 'pobreza-personas',
     name: 'Pobreza (personas)',

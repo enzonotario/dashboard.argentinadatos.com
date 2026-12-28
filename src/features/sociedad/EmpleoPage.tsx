@@ -2,20 +2,47 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { HistorialTable } from '@/components/tables/HistorialTable'
+import {
+  formatQuarter,
+  INDEC_FOOTNOTE,
+  quarterDate,
+} from '@/features/shared/quarterly-labor'
+import { ProvisionalNote } from '@/features/shared/QuarterlyLaborUi'
 import { DetailPageShell } from '@/features/sociedad/components/DetailPageShell'
 import { MercadoTrabajoSections } from '@/features/sociedad/components/MercadoTrabajoSections'
 import { displayScale } from '@/features/sociedad/lib/display'
+import { provisionalMarker } from '@/features/sociedad/lib/mercado-trabajo'
 import { filterByRange, type ChartRange } from '@/features/sociedad/lib/range'
 import { computeDetailStats, toDatedValues } from '@/features/sociedad/lib/stats'
 import { useActividad, useDesempleo, useEmpleo } from '@/hooks/sociedad'
+import { useMercadoTrabajoPerfil } from '@/hooks/sociedad/useMercadoTrabajo'
 import { formatDate, formatNumber } from '@/lib/format'
-import { numericPoints } from '@/services/sociedad'
+import { EPH_SOURCES } from '@/services/eph'
+import { LABOR_SPLICE_DATE, laborSeriesSources, numericPoints } from '@/services/sociedad'
+import type { SeriesBundle } from '@/types/sociedad'
+
+function usesEph(bundle: SeriesBundle | undefined): boolean {
+  return bundle?.meta.apiUrl === EPH_SOURCES.trabajoSeries.url
+}
+
+function sourceFootnote(bundles: SeriesBundle[]): string | null {
+  if (bundles.length === 0) return null
+  const eph = bundles.filter(usesEph)
+  if (eph.length === 0) return 'Fuente: datos.gob.ar, con datos de INDEC.'
+  const spliced = eph.some((bundle) =>
+    bundle.points.some((point) => point.date < LABOR_SPLICE_DATE),
+  )
+  return spliced
+    ? `${INDEC_FOOTNOTE} Hasta 1T 2016, serie histórica de datos.gob.ar.`
+    : INDEC_FOOTNOTE
+}
 
 export function EmpleoPage() {
   const [range, setRange] = useState<ChartRange>('5A')
   const desempleo = useDesempleo()
   const empleo = useEmpleo()
   const actividad = useActividad()
+  const perfil = useMercadoTrabajoPerfil().data
 
   const scale = displayScale(desempleo.data)
 
@@ -114,6 +141,25 @@ export function EmpleoPage() {
 
   const lastDate = stats.lastDate
 
+  const bundles = [desempleo.data, empleo.data, actividad.data].filter(
+    (bundle): bundle is SeriesBundle => bundle != null,
+  )
+  const source = laborSeriesSources(...bundles)[0]!
+  const footnote = sourceFootnote(bundles)
+  const hasEph = bundles.some(usesEph)
+
+  const provisionalPeriods = useMemo(() => {
+    if (!hasEph) return []
+    const visible = new Set(series.flatMap((s) => s.data.map((point) => point.date)))
+    return provisionalMarker(perfil).periods.filter((period) =>
+      visible.has(quarterDate(period)),
+    )
+  }, [hasEph, perfil, series])
+  const provisionalDates = useMemo(
+    () => provisionalPeriods.map(quarterDate),
+    [provisionalPeriods],
+  )
+
   return (
     <DetailPageShell
       title="Empleo"
@@ -123,8 +169,8 @@ export function EmpleoPage() {
       stats={stats}
       statsUnit="%"
       meta={{
-        agency: 'datos.gob.ar',
-        url: desempleo.data?.meta.apiUrl ?? 'https://apis.datos.gob.ar/series/api/',
+        agency: source.name,
+        url: source.url,
         frequency: 'Trimestral',
         unit: '%',
         lastDataDate: lastDate,
@@ -138,7 +184,27 @@ export function EmpleoPage() {
           : null
       }
       chartEmpty={!desempleo.isLoading && !desempleo.isError && desFiltered.length === 0}
-      chart={<TimeSeriesChart series={series} height={320} />}
+      chart={
+        <div className="flex min-w-0 flex-col gap-2">
+          <TimeSeriesChart
+            series={series}
+            height={320}
+            dateGranularity="quarter"
+            spacedQuarterLabels
+            provisionalDates={provisionalDates}
+          />
+          {provisionalPeriods.length > 0 ? (
+            <ProvisionalNote>
+              Datos provisorios: {provisionalPeriods.map(formatQuarter).join(', ')}.
+            </ProvisionalNote>
+          ) : null}
+          {footnote ? (
+            <p className="text-muted-foreground font-mono text-[10px] leading-snug">
+              {footnote}
+            </p>
+          ) : null}
+        </div>
+      }
       historial={
         <HistorialTable
           data={tableRows}

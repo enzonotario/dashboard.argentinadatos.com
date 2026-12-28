@@ -29,7 +29,7 @@ import {
   useSalarios,
 } from '@/hooks/sociedad'
 import { formatCompact, formatCurrency, formatDate, formatNumber } from '@/lib/format'
-import { numericPoints } from '@/services/sociedad'
+import { laborSeriesSources, numericPoints } from '@/services/sociedad'
 import type { SeriesBundle } from '@/types/sociedad'
 
 function FooterMeta({ date, frequency }: { date?: string | null; frequency: string }) {
@@ -60,6 +60,7 @@ export function SociedadDashboardPage() {
   const popKpi = kpiFromBundle(poblacion.data)
   const realKpi = kpiFromBundle(salarioReal.data)
   const indKpi = kpiFromBundle(lineaIndigencia.data)
+  const laborSources = laborSeriesSources(desempleo.data, empleo.data, actividad.data)
 
   const empleoSeries = useMemo(() => {
     const mapBundle = (id: string, name: string, bundle: SeriesBundle | undefined) => ({
@@ -253,9 +254,10 @@ export function SociedadDashboardPage() {
                   unit="%"
                   change={desKpi.change ?? undefined}
                   changeAsPercent={false}
+                  changeInvert
                   sparkline={sparkline(desempleo.data)}
                   footer={<FooterMeta frequency="Trimestral" date={desKpi.date} />}
-                  sources={[{ name: 'datos.gob.ar', url: desempleo.data?.meta.apiUrl }]}
+                  sources={laborSeriesSources(desempleo.data)}
                 />
               </DashboardCell>
               <DashboardCell span={4}>
@@ -269,7 +271,7 @@ export function SociedadDashboardPage() {
                   changeAsPercent={false}
                   sparkline={sparkline(empleo.data)}
                   footer={<FooterMeta frequency="Trimestral" date={empKpi.date} />}
-                  sources={[{ name: 'datos.gob.ar', url: empleo.data?.meta.apiUrl }]}
+                  sources={laborSeriesSources(empleo.data)}
                 />
               </DashboardCell>
               <DashboardCell span={4}>
@@ -283,7 +285,7 @@ export function SociedadDashboardPage() {
                   changeAsPercent={false}
                   sparkline={sparkline(actividad.data)}
                   footer={<FooterMeta frequency="Trimestral" date={actKpi.date} />}
-                  sources={[{ name: 'datos.gob.ar', url: actividad.data?.meta.apiUrl }]}
+                  sources={laborSeriesSources(actividad.data)}
                 />
               </DashboardCell>
             </DashboardRow>
@@ -298,8 +300,7 @@ export function SociedadDashboardPage() {
                 <DashboardPanel
                   title="Mercado laboral"
                   description="EPH continua — tasas"
-                  sourceName="datos.gob.ar"
-                  sourceUrl={desempleo.data?.meta.apiUrl}
+                  sources={laborSources}
                   updatedAt={desKpi.date ?? undefined}
                   loading={desempleo.isLoading || empleo.isLoading || actividad.isLoading}
                   error={
@@ -321,14 +322,19 @@ export function SociedadDashboardPage() {
                     </Link>
                   }
                 >
-                  <TimeSeriesChart series={empleoSeries} height={220} />
+                  <TimeSeriesChart
+                    series={empleoSeries}
+                    height={220}
+                    dateGranularity="quarter"
+                    spacedQuarterLabels
+                  />
                 </DashboardPanel>
               </DashboardCell>
               <DashboardCell span={5}>
                 <DashboardPanel
                   title="Empleo · historial"
                   description="Últimos trimestres"
-                  sourceName="datos.gob.ar"
+                  sources={laborSources}
                   updatedAt={desKpi.date ?? undefined}
                   loading={desempleo.isLoading}
                   error={desempleo.isError ? 'Error al cargar desocupación' : null}

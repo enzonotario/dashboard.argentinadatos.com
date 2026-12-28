@@ -6,7 +6,7 @@ import { DatasetDownloadButtons } from '@/features/datasets/components/DatasetDo
 import { DatasetMetaBlock } from '@/features/datasets/components/DatasetMetaBlock'
 import { EndpointCopy } from '@/features/datasets/components/EndpointCopy'
 import { PaginatedDashboardTable } from '@/features/datasets/components/PaginatedDashboardTable'
-import { getDataset, lastDataDate } from '@/features/datasets/catalog'
+import { getDataset, lastDataDate, withFetchedSource } from '@/features/datasets/catalog'
 import { useDatasetRows } from '@/features/datasets/hooks/useDataset'
 
 export function DatasetDetailPage({
@@ -17,8 +17,13 @@ export function DatasetDetailPage({
 } = {}) {
   const params = useParams({ strict: false }) as { dataset?: string }
   const datasetId = datasetIdProp ?? params.dataset ?? ''
-  const dataset = getDataset(datasetId)
-  const query = useDatasetRows(dataset)
+  const definition = getDataset(datasetId)
+  const query = useDatasetRows(definition)
+  const { dataUpdatedAt } = query
+  const dataset = useMemo(
+    () => (definition && dataUpdatedAt > 0 ? withFetchedSource(definition) : definition),
+    [definition, dataUpdatedAt],
+  )
 
   const lastDate = useMemo(
     () => (query.data ? lastDataDate(query.data) : null),

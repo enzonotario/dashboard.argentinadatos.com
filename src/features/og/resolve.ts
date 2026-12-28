@@ -18,7 +18,12 @@ import type {
   OgTile,
   OgTileSpec,
 } from '@/features/og/types'
-import { getDataset, listDatasets, type DatasetRow } from '@/features/datasets/catalog'
+import {
+  getDataset,
+  listDatasets,
+  withFetchedSource,
+  type DatasetRow,
+} from '@/features/datasets/catalog'
 import {
   emaeDesestacionalizadaPoints,
   emaeOriginalPoints,
@@ -885,6 +890,7 @@ async function resolveSociedad(
       : which === 'pobreza'
         ? 'Pobreza (personas)'
         : 'Población'
+  const source = which === 'desempleo' ? bundle.meta.agency : 'datos.gob.ar'
   const unit = which === 'poblacion' ? undefined : '%'
   const valueText =
     which === 'poblacion' ? formatCompact(kpi.value) : formatNumber(kpi.value)
@@ -907,7 +913,7 @@ async function resolveSociedad(
       unit,
       changeText,
       changeTone: tone,
-      source: 'datos.gob.ar',
+      source,
     }
   }
 
@@ -930,7 +936,7 @@ async function resolveSociedad(
     points,
     stroke:
       which === 'pobreza' ? '#fbbf24' : which === 'desempleo' ? '#fb7185' : '#67e8f9',
-    source: 'datos.gob.ar',
+    source,
   }
 }
 
@@ -1236,7 +1242,7 @@ async function resolveDatasetRoute(datasetId: string): Promise<OgTile[]> {
       changeTone: ch.tone,
       points,
       stroke: ACCENT_SPARK,
-      source: dataset.agency,
+      source: withFetchedSource(dataset).agency,
     },
   ]
 }

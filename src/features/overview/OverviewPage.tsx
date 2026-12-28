@@ -96,6 +96,7 @@ import {
   lastFechaValor,
   latestDolarQuotes,
 } from '@/services/economia'
+import { laborSeriesSources } from '@/services/sociedad'
 import type { BonoUsdRow, ChartRange, DolarQuoteRow } from '@/types/economia'
 import { INFLATION_RANGES } from '@/types/economia'
 import type { ProvinciaRankingRow } from '@/types/territorio'
@@ -1181,14 +1182,10 @@ export function OverviewPage() {
                   unit="%"
                   change={desKpi.change}
                   changeAsPercent={false}
+                  changeInvert
                   sparkline={sparkline(desempleo.data)}
                   footer={desKpi.date ? formatDate(desKpi.date) : '—'}
-                  sources={[
-                    {
-                      name: 'datos.gob.ar',
-                      url: desempleo.data?.meta.apiUrl,
-                    },
-                  ]}
+                  sources={laborSeriesSources(desempleo.data)}
                 />
               </DashboardCell>
               <DashboardCell span={3}>

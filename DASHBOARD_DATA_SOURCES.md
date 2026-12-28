@@ -142,7 +142,8 @@ No `openapi.json` was present in this dashboard worktree.
 
 | Indicator | Endpoint URL (exact) | Source agency | Frequency | Last data date observed | CORS ok? | Sample shape (TypeScript) |
 |-----------|----------------------|---------------|-----------|-------------------------|----------|---------------------------|
-| Unemployment (desocupación) | `https://apis.datos.gob.ar/series/api/series/?ids=42.3_EPH_PUNTUATAL_0_M_30&sort=desc` | INDEC EPH | Quarterly | `2026-04-01` → `0.079` (7.9%) | Yes | `SerieGobAr` |
+| Unemployment, employment and activity rates (spliced) | `https://api.argentinadatos.com/v1/eph/mercado-trabajo/series` (`aglomeradoId` `"00"`, from 2016-T2) | INDEC EPH / AD | Quarterly | `2026-T3` (provisional) → unemployment `8.3%`, employment `44.6%`, activity `48.6%` | Yes (`*`) | `{ aglomeradoId; periodo; anio; trimestre; actividad; empleo; desocupacion; ... }[]` (percent, converted to ratio) · dashboard `/sociedad/empleo`, `/sociedad`, Overview |
+| Unemployment, employment and activity history | `https://apis.datos.gob.ar/series/api/series/?ids=42.3_EPH_PUNTUATAL_0_M_30&sort=desc` · `44.2_ECTET_0_T_30` · `43.2_ECTAT_0_T_33` | INDEC EPH | Quarterly | used from `2003-01-01` to `2016-01-01` (nulls in 2015-T4 and 2016-T1) | Yes | `SerieGobAr` |
 | EPH labor market catalog | `https://api.argentinadatos.com/v1/eph/mercado-trabajo/perfil` | INDEC EPH / AD | Quarterly | 2026-T3 | Yes (`*`) | `{ ultimoPeriodo; periodosProvisorios: string[]; grupos; dimensiones: { ocupados; desocupados; informalidad }; notas }` · dashboard `/sociedad/empleo` |
 | EPH population and labor rates | `https://api.argentinadatos.com/v1/eph/mercado-trabajo/poblacion` | INDEC EPH / AD | Quarterly | 2026-T3 → `1224.2` thousand unemployed | Yes (`*`) | `{ periodo; ocupada; desocupada; subocupada; tasas: {...}; presion: {...} }[]` · dashboard `/sociedad/empleo` |
 | EPH labor rates by group | `https://api.argentinadatos.com/v1/eph/mercado-trabajo/grupos` | INDEC EPH / AD | Quarterly | 2026-T3 | Yes (`*`) | `{ periodo; grupo; actividad; empleo; desocupacion }[]` · dashboard `/sociedad/empleo` |
@@ -155,6 +156,8 @@ No `openapi.json` was present in this dashboard worktree.
 | Indigence **incidence** % (modern TOTAL) | — | INDEC | Semiannual | — | — | **Gap** in Series API (only discontinued / line series found) |
 | Population | `https://apis.datos.gob.ar/series/api/series/?ids=9.1_POB_2004_A_9&sort=desc` (annual) · `9.2_P_2004_T_9` (quarterly) | INDEC / SPE | Annual / quarterly | annual `2025-01-01` → `46_387_098`; quarterly `2026-04-01` | Yes | `SerieGobAr` |
 | Education / health indicators | — | — | — | — | — | **Gap** for Overview/Sociedad detail (no curated free series locked in this pass) |
+
+**Spliced labor rates:** `fetchDesempleo`, `fetchEmpleo` and `fetchActividad` (`src/services/sociedad.ts`) join datos.gob.ar up to 2016-T1 with ArgentinaDatos `/eph/mercado-trabajo/series` from 2016-T2, stored as ratios dated at quarter start. If the ArgentinaDatos request fails, the full datos.gob.ar series is used; if datos.gob.ar fails, only the ArgentinaDatos series from 2016-T2 is shown. Source badges follow the source actually used.
 
 ---
 
@@ -210,7 +213,7 @@ Approximate AD update cadence (from live dates + product knowledge): FX/risk/UVA
 | **1. KPIs** | Reserves | BCRA `Monetarias/1` | Series `92.1_RID_0_0_32` |
 | **2. Economy** | Inflation evolution | AD `inflacion` + `inflacionInteranual` | Series `148.3_INIVELNAL_DICI_M_26` |
 | **2. Economy** | FX evolution | AD `dolares/oficial` + `blue` (+ MEP `bolsa` / CCL `contadoconliqui`) | — |
-| **2. Economy** | Macro strip | EMAE `143.3_NO_PR_2004_A_31`, PIB `166.2_PPIB_0_0_3`, unemployment `42.3_EPH_...`, RIPTE `158.1_REPTE_0_0_5` | REM `finanzas/rem/ultimo` for expectations |
+| **2. Economy** | Macro strip | EMAE `143.3_NO_PR_2004_A_31`, PIB `166.2_PPIB_0_0_3`, unemployment AD `eph/mercado-trabajo/series` (history `42.3_EPH_...`), RIPTE `158.1_REPTE_0_0_5` | REM `finanzas/rem/ultimo` for expectations |
 | **3. Markets** | Sovereign / CER bonds | AD `finanzas/bonos-cer` | — |
 | **3. Markets** | Yield / rates curve proxy | AD `cauciones/ars` + `tasas/depositos30Dias` + `plazoFijo` | BCRA monetarias tasas (`7` BADLAR, `12` depósitos 30d) |
 | **3. Markets** | Historical country risk | AD `finanzas/indices/riesgo-pais` | — |
@@ -219,7 +222,7 @@ Approximate AD update cadence (from live dates + product knowledge): FX/risk/UVA
 | **4. Government** | Congress composition | AD `diputados/diputados` + `senado/bloques` / `senado/senadores` (filter active mandates) | — |
 | **4. Government** | Latest votes | AD `diputados/actas/{año}` + `senado/actas/{año}` (prefer year filter; full actas payloads are huge) | — |
 | **5. Society** | Poverty | Series `64.2_POBLACION_NUA_0_0_34_74` | households `63.2_HOGARES_PONUA_0_0_33_21` |
-| **5. Society** | Unemployment | Series `42.3_EPH_PUNTUATAL_0_M_30` | — |
+| **5. Society** | Unemployment | AD `eph/mercado-trabajo/series` from 2016-T2, spliced with Series `42.3_EPH_PUNTUATAL_0_M_30` before | Full Series `42.3_EPH_PUNTUATAL_0_M_30` |
 | **5. Society** | Population | Series `9.1_POB_2004_A_9` / `9.2_P_2004_T_9` | — |
 | **5. Society** | Social extras | Wage index `149.1_TL_INDIIOS_OCTU_0_21`, confidence `politica/indices/confianza-gobierno/ultimo` | — |
 
