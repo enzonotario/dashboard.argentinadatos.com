@@ -302,6 +302,7 @@ export function ExportacionesProvinciasPage() {
           panelKey="opex-kpi-principal"
         />
         <MapKpi
+          wrapText
           label={`Total · ${h1Label}`}
           loading={semestralQuery.isLoading}
           displayValue={

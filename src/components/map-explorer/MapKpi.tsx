@@ -17,6 +17,7 @@ export function MapKpi({
   panelKey,
   loading = false,
   className,
+  wrapText = false,
 }: {
   label: string
   /** Numeric value for MetricCard embeds. Ignored when `displayValue` is set and value is null. */
@@ -31,6 +32,8 @@ export function MapKpi({
   panelKey?: string
   loading?: boolean
   className?: string
+  /** Wrap long labels and footers instead of truncating them. */
+  wrapText?: boolean
 }) {
   if (
     !loading &&
@@ -49,6 +52,7 @@ export function MapKpi({
         sources={sources}
         panelKey={panelKey}
         className={cn('h-auto', className)}
+        wrapText={wrapText}
       />
     )
   }
@@ -61,7 +65,12 @@ export function MapKpi({
         className,
       )}
     >
-      <div className="text-muted-foreground truncate font-mono text-[10px] tracking-wider uppercase">
+      <div
+        className={cn(
+          'text-muted-foreground font-mono text-[10px] tracking-wider uppercase',
+          wrapText ? 'leading-snug' : 'truncate',
+        )}
+      >
         {label}
       </div>
       <div className="truncate font-mono text-sm tabular-nums">
@@ -71,7 +80,11 @@ export function MapKpi({
         <div
           className={cn(
             'text-muted-foreground mt-auto font-mono text-[10px]',
-            typeof footer === 'string' ? 'truncate' : 'space-y-0.5',
+            typeof footer === 'string'
+              ? wrapText
+                ? 'leading-snug'
+                : 'truncate'
+              : 'space-y-0.5',
           )}
           title={footerTitle ?? (typeof footer === 'string' ? footer : undefined)}
         >

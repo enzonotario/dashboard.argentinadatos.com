@@ -1,3 +1,4 @@
+import { formatPeriodLong } from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 import type {
   BalanzaPagosRow,
@@ -92,9 +93,7 @@ export function yearToChartDate(anio: number): string {
 
 export function formatQuarter(fecha: string | null | undefined): string {
   if (!fecha) return '—'
-  const match = /^(\d{4})-Q([1-4])$/.exec(fecha)
-  if (!match) return fecha
-  return `${match[2]}T ${match[1]}`
+  return /^\d{4}-Q[1-4]$/.test(fecha) ? formatPeriodLong(fecha, 'quarter') : fecha
 }
 
 export function formatQuarterLabel(

@@ -54,7 +54,7 @@ export function EjecucionDetalleSheet({
   cerRef,
   cerMap,
 }: EjecucionDetalleSheetProps) {
-  const partial = trimestreNote(trimestre ?? undefined)
+  const partial = trimestreNote(trimestre ?? undefined, anio)
 
   const kpis = useMemo(() => {
     if (!snapshot) return []

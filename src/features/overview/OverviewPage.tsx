@@ -65,7 +65,7 @@ import {
 } from '@/hooks/gobierno'
 import { useDesempleo, usePoblacion, usePobreza, useSalarioReal } from '@/hooks/sociedad'
 import { useProvinciasRanking } from '@/hooks/territorio'
-import { formatSeriesDate } from '@/lib/date-granularity'
+import { formatPeriodLong, formatSeriesDate, formatYear } from '@/lib/date-granularity'
 import { formatCompact, formatDate, formatMillionScale, formatNumber } from '@/lib/format'
 import {
   AHORRO_SOURCES,
@@ -96,7 +96,7 @@ import {
   lastFechaValor,
   latestDolarQuotes,
 } from '@/services/economia'
-import { laborSeriesSources } from '@/services/sociedad'
+import { laborSeriesSources, povertySeriesSources } from '@/services/sociedad'
 import type { BonoUsdRow, ChartRange, DolarQuoteRow } from '@/types/economia'
 import { INFLATION_RANGES } from '@/types/economia'
 import type { ProvinciaRankingRow } from '@/types/territorio'
@@ -1184,7 +1184,7 @@ export function OverviewPage() {
                   changeAsPercent={false}
                   changeInvert
                   sparkline={sparkline(desempleo.data)}
-                  footer={desKpi.date ? formatDate(desKpi.date) : '—'}
+                  footer={desKpi.date ? formatPeriodLong(desKpi.date, 'quarter') : '—'}
                   sources={laborSeriesSources(desempleo.data)}
                 />
               </DashboardCell>
@@ -1197,14 +1197,10 @@ export function OverviewPage() {
                   unit="%"
                   change={pobKpi.change}
                   changeAsPercent={false}
+                  changeInvert
                   sparkline={sparkline(pobreza.data)}
-                  footer={pobKpi.date ? formatDate(pobKpi.date) : '—'}
-                  sources={[
-                    {
-                      name: 'datos.gob.ar',
-                      url: pobreza.data?.meta.apiUrl,
-                    },
-                  ]}
+                  footer={pobKpi.date ? formatPeriodLong(pobKpi.date, 'semester') : '—'}
+                  sources={povertySeriesSources(pobreza.data)}
                 />
               </DashboardCell>
               <DashboardCell span={3}>
@@ -1239,7 +1235,7 @@ export function OverviewPage() {
                   changeAsPercent
                   changeAsRatio={false}
                   sparkline={sparkline(poblacion.data)}
-                  footer={popKpi.date ? formatDate(popKpi.date) : '—'}
+                  footer={popKpi.date ? formatYear(popKpi.date) : '—'}
                   sources={[
                     {
                       name: 'datos.gob.ar',

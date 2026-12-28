@@ -6,8 +6,11 @@ import echarts, { type EChartsOption } from '@/lib/echarts'
 import { useChartThemeTokens, useEChartsTheme, resolveCssColor } from '@/lib/chart-theme'
 import {
   detectDateGranularity,
+  fillPeriodDates,
   formatCategoryDate,
+  formatCategoryDateCompact,
   formatMonthYear,
+  isPeriodGranularity,
   type DateGranularity,
 } from '@/lib/date-granularity'
 import { escapeHtml, formatAxisCompact, formatNumber } from '@/lib/format'
@@ -138,6 +141,11 @@ interface TimeSeriesChartProps {
    * Default false keeps the standard coarse-date labels.
    */
   spacedQuarterLabels?: boolean
+  /**
+   * For quarterly or half-yearly series, insert the missing periods between
+   * observations so the line breaks there. Default false.
+   */
+  showPeriodGaps?: boolean
   /** Fired when a series point or bar is clicked. */
   onSeriesClick?: (seriesId: string, date: string) => void
 }
@@ -523,6 +531,7 @@ function TimeSeriesChartView({
   tooltipFormatter,
   provisionalDates,
   spacedQuarterLabels = false,
+  showPeriodGaps = false,
   onSeriesClick,
   mandatos,
   portraits,
@@ -652,9 +661,14 @@ function TimeSeriesChartView({
     const axisFmt = formatValue ?? formatAxisCompact
     const allDates = () =>
       Array.from(new Set(series.flatMap((s) => s.data.map((p) => p.date)))).sort()
-    const categories = unionDates
+    const observed = unionDates
       ? allDates()
       : (series[0]?.data.map((p) => p.date) ?? allDates())
+    const observedGranularity = resolveDateGranularity(observed, dateGranularity)
+    const categories =
+      showPeriodGaps && isPeriodGranularity(observedGranularity)
+        ? fillPeriodDates(observed, observedGranularity)
+        : observed
 
     const gridBottom = hasEndImages ? 44 : 28
     const plotHeight = Math.max(40, height - gridTop - gridBottom)
@@ -769,7 +783,7 @@ function TimeSeriesChartView({
       }
     }
 
-    const resolvedGranularity = resolveDateGranularity(categories, dateGranularity)
+    const resolvedGranularity = observedGranularity
     const coarseDateLabels = resolvedGranularity !== 'day'
     // Monthly series (day 01 or month-end, ~30-day spacing) read better as "ene 2024".
     const monthlyCategories = resolvedGranularity === 'month'
@@ -917,6 +931,7 @@ function TimeSeriesChartView({
                       value?: unknown
                       marker?: unknown
                     }
+                    if (showPeriodGaps && row.value == null) continue
                     const n = typeof row.value === 'number' ? row.value : Number(row.value)
                     if (!Number.isFinite(n) || typeof row.seriesName !== 'string') continue
                     if (!row.seriesName) continue
@@ -925,6 +940,7 @@ function TimeSeriesChartView({
                       `${marker}${escapeHtml(row.seriesName)}: ${escapeHtml(fmt(n))}`,
                     )
                   }
+                  if (showPeriodGaps && rows.length === 0) rows.push('Sin datos')
                   return `<div>${escapeHtml(header)}</div>${rows.join('<br/>')}`
                 },
               }
@@ -950,7 +966,7 @@ function TimeSeriesChartView({
                 alignMaxLabel: 'right' as const,
                 interval: (index: number) => spacedIndexes.has(index),
                 formatter: (value: string) =>
-                  formatCategoryDate(String(value), resolvedGranularity),
+                  formatCategoryDateCompact(String(value), resolvedGranularity),
               }
             : yearLabelIndexes
               ? {
@@ -968,7 +984,7 @@ function TimeSeriesChartView({
                       hideOverlap: false,
                       interval: (index: number) => coarseLabelIndexes.has(index),
                       formatter: (value: string) =>
-                        formatCategoryDate(String(value), resolvedGranularity),
+                        formatCategoryDateCompact(String(value), resolvedGranularity),
                     }
                   : monthlyCategories
                     ? { formatter: formatMonthCategory }
@@ -1171,6 +1187,7 @@ function TimeSeriesChartView({
     tooltipFormatter,
     provisionalDates,
     spacedQuarterLabels,
+    showPeriodGaps,
     height,
     hasEndImages,
     seriesEndImages,

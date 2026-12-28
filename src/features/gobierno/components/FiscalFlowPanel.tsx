@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { FiscalFlowChart } from '@/features/gobierno/components/FiscalFlowChart'
 import { useIngresosGastos } from '@/hooks/gobierno'
+import { formatPeriodLong } from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 import { CAPTURE_EXCLUDE_ATTR } from '@/lib/panel-capture'
 import { API_BASE_URL, SERIES_API_URL } from '@/services/api'
@@ -43,13 +44,7 @@ export function FiscalFlowPanel({
 
   const gdpQuartersLabel = useMemo(() => {
     if (!flow.data?.gdp.quarters.length) return '—'
-    return flow.data.gdp.quarters
-      .map((q) => {
-        const [y, m] = q.slice(0, 7).split('-')
-        const qi = Math.floor((Number(m) - 1) / 3) + 1
-        return `${y}-T${qi}`
-      })
-      .join(', ')
+    return flow.data.gdp.quarters.map((q) => formatPeriodLong(q, 'quarter')).join(', ')
   }, [flow.data])
 
   return (

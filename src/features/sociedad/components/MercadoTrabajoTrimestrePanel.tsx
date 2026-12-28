@@ -124,6 +124,7 @@ export function MercadoTrabajoTrimestrePanel() {
       empty={!loading && !error && model.items.length === 0}
       sources={laborSeriesSources(desempleo.data, empleo.data, actividad.data)}
       updatedAt={model.updatedAt}
+      updatedAtPeriod="quarter"
       actions={
         <Link
           to="/sociedad/empleo"

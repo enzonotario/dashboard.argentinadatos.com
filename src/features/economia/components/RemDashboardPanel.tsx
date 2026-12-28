@@ -3,8 +3,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { DashboardTable } from '@/components/tables/DashboardTable'
+import { PeriodCell } from '@/components/tables/PeriodCell'
 import { useRemCatalog, useRemMes, useRemUltimo } from '@/hooks/economia'
 import { CAPTURE_EXCLUDE_ATTR } from '@/lib/panel-capture'
+import { formatPeriodLong } from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 import {
   REM_IPC_INDICADOR,
@@ -23,12 +25,24 @@ interface RemDetailRow {
   indicador: string
   tipo: string
   periodo: string
+  quarterStart: string | null
   promedio: number | null
   mediana: number | null
   minimo: number | null
   maximo: number | null
   participantes: number | null
   unidad: string
+}
+
+function remQuarterStart(row: RemFila): string | null {
+  return row.periodoTipo === 'trimestral' && row.periodoDesde ? row.periodoDesde : null
+}
+
+function remPeriodLabel(row: RemFila): string {
+  const quarter = remQuarterStart(row)
+  return quarter
+    ? formatPeriodLong(quarter, 'quarter')
+    : `${row.periodo} · ${row.periodoTipo}`
 }
 
 function formatRem(value: number | null): string {
@@ -63,7 +77,7 @@ export function RemDashboardPanel() {
         title: remShortName(indicador),
         value: row.promedio,
         unidad: row.unidad ?? '',
-        periodo: `${row.periodo} · ${row.periodoTipo}`,
+        periodo: remPeriodLabel(row),
       }
     }).filter((item): item is NonNullable<typeof item> => item != null)
   }, [rows])
@@ -120,6 +134,7 @@ export function RemDashboardPanel() {
         indicador: remShortName(r.indicador),
         tipo: r.periodoTipo,
         periodo: r.periodo,
+        quarterStart: remQuarterStart(r),
         promedio: r.promedio ?? null,
         mediana: r.mediana ?? null,
         minimo: r.minimo ?? null,
@@ -133,7 +148,16 @@ export function RemDashboardPanel() {
     () => [
       { accessorKey: 'indicador', header: 'Indicador' },
       { accessorKey: 'tipo', header: 'Tipo' },
-      { accessorKey: 'periodo', header: 'Período' },
+      {
+        accessorKey: 'periodo',
+        header: 'Período',
+        cell: ({ row }) =>
+          row.original.quarterStart ? (
+            <PeriodCell value={row.original.quarterStart} period="quarter" />
+          ) : (
+            row.original.periodo
+          ),
+      },
       {
         accessorKey: 'promedio',
         header: 'Promedio',

@@ -9,6 +9,7 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { DataSourceBadge } from '@/components/metadata/DataSourceBadge'
 import { LastUpdated } from '@/components/metadata/LastUpdated'
+import type { PeriodGranularity } from '@/lib/date-granularity'
 import type { PanelSource } from '@/components/panels/DashboardPanel'
 import { downloadCsv } from '@/features/economia/lib/csv'
 
@@ -44,6 +45,8 @@ interface HistorialDialogProps {
   updatedAtShowTime?: boolean
   updatedAtPattern?: string
   updatedAtDates?: readonly string[]
+  /** Declared period of `updatedAt` for quarterly or half-yearly data. */
+  updatedAtPeriod?: PeriodGranularity
 }
 
 export function HistorialDialog({
@@ -60,6 +63,7 @@ export function HistorialDialog({
   updatedAtShowTime,
   updatedAtPattern,
   updatedAtDates,
+  updatedAtPeriod,
 }: HistorialDialogProps) {
   const [open, setOpen] = useState(false)
   const mobile = useIsMobile()
@@ -132,6 +136,7 @@ export function HistorialDialog({
               showTime={updatedAtShowTime}
               pattern={updatedAtPattern}
               dates={updatedAtDates}
+              period={updatedAtPeriod}
             />
           ) : null}
         </footer>

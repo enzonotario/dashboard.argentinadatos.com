@@ -150,6 +150,8 @@ export interface DatasetDefinition {
   chartable: boolean
   /** Numeric keys (besides fecha) preferred for the chart; defaults to `valor`. */
   chartKeys?: string[]
+  /** Break the chart line where quarterly or half-yearly periods are missing. */
+  showPeriodGaps?: boolean
   /** Extra source badges (e.g. ArgentinaDatos history + DolarApi live). */
   sources?: Array<{ name: string; url?: string }>
   fetcher: () => Promise<DatasetRow[]>
@@ -195,27 +197,47 @@ type DatasetSource = Pick<DatasetDefinition, 'agency' | 'endpointUrl' | 'docsUrl
 
 const fetchedSources = new Map<string, DatasetSource>()
 
-/** Labor rate spliced from datos.gob.ar (up to 2016-T1) and ArgentinaDatos EPH. */
-function laborDataset(
+interface SplicedDatasetSpec {
+  endpointUrl: string
+  frequency: string
+  historyEnd: string
+}
+
+const LABOR_DATASET: SplicedDatasetSpec = {
+  endpointUrl: EPH_ENDPOINTS.trabajoSeries,
+  frequency: 'Trimestral',
+  historyEnd: '1T 2016',
+}
+
+const POVERTY_DATASET: SplicedDatasetSpec = {
+  endpointUrl: EPH_ENDPOINTS.pobrezaSeries,
+  frequency: 'Semestral',
+  historyEnd: '1S 2016',
+}
+
+/** Rate spliced from datos.gob.ar history and ArgentinaDatos EPH. */
+function splicedDataset(
+  spec: SplicedDatasetSpec,
   id: string,
   name: string,
   description: string,
   load: () => Promise<SeriesBundle>,
 ): DatasetDefinition {
-  const endpointUrl = EPH_ENDPOINTS.trabajoSeries
+  const { endpointUrl } = spec
   return {
     id,
     name,
     category: 'Sociedad',
     description,
     agency: 'ArgentinaDatos',
-    originalSource: 'INDEC EPH; hasta 1T 2016, serie histórica de datos.gob.ar',
+    originalSource: `INDEC EPH; hasta ${spec.historyEnd}, serie histórica de datos.gob.ar`,
     endpointUrl,
-    frequency: 'Trimestral',
+    frequency: spec.frequency,
     unit: 'fracción (0–1)',
     coverage: 'Total aglomerados EPH',
     docsUrl: toDocsUrl(endpointUrl),
     chartable: true,
+    showPeriodGaps: true,
     fetcher: async () => {
       const bundle = await load()
       const fallback = bundle.meta.apiUrl !== endpointUrl
@@ -1000,54 +1022,41 @@ export const DATASETS: DatasetDefinition[] = [
   },
 
   // ── Sociedad ──────────────────────────────────────────────────────────
-  laborDataset(
+  splicedDataset(
+    LABOR_DATASET,
     'desempleo',
     'Desocupación',
     'Tasa de desocupación total (EPH continua)',
     fetchDesempleo,
   ),
-  laborDataset(
+  splicedDataset(
+    LABOR_DATASET,
     'actividad-laboral',
     'Tasa de actividad',
     'Tasa de actividad total (EPH continua)',
     fetchActividad,
   ),
-  laborDataset(
+  splicedDataset(
+    LABOR_DATASET,
     'empleo',
     'Tasa de empleo',
     'Tasa de empleo total (EPH continua)',
     fetchEmpleo,
   ),
-  {
-    id: 'pobreza-personas',
-    name: 'Pobreza (personas)',
-    category: 'Sociedad',
-    description: 'Incidencia de la pobreza en la población',
-    agency: 'datos.gob.ar',
-    originalSource: 'INDEC EPH',
-    endpointUrl: seriesUrl(SOCIEDAD_SERIES.pobrezaPersonas),
-    frequency: 'Semestral',
-    unit: 'fracción (0–1)',
-    coverage: 'Total aglomerados EPH',
-    docsUrl: DOCS.indec,
-    chartable: true,
-    fetcher: async () => fromSociedadBundle(await fetchPobrezaPersonas()),
-  },
-  {
-    id: 'pobreza-hogares',
-    name: 'Pobreza (hogares)',
-    category: 'Sociedad',
-    description: 'Incidencia de la pobreza en hogares',
-    agency: 'datos.gob.ar',
-    originalSource: 'INDEC EPH',
-    endpointUrl: seriesUrl(SOCIEDAD_SERIES.pobrezaHogares),
-    frequency: 'Semestral',
-    unit: 'fracción (0–1)',
-    coverage: 'Total aglomerados EPH',
-    docsUrl: DOCS.indec,
-    chartable: true,
-    fetcher: async () => fromSociedadBundle(await fetchPobrezaHogares()),
-  },
+  splicedDataset(
+    POVERTY_DATASET,
+    'pobreza-personas',
+    'Pobreza (personas)',
+    'Incidencia de la pobreza en la población',
+    fetchPobrezaPersonas,
+  ),
+  splicedDataset(
+    POVERTY_DATASET,
+    'pobreza-hogares',
+    'Pobreza (hogares)',
+    'Incidencia de la pobreza en hogares',
+    fetchPobrezaHogares,
+  ),
   {
     id: 'linea-pobreza',
     name: 'Línea de pobreza',

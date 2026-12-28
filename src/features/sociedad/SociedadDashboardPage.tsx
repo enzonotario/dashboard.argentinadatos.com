@@ -12,6 +12,7 @@ import {
 import { DashboardSection } from '@/components/layout/DashboardSection'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { ChangeCell, DashboardTable } from '@/components/tables/DashboardTable'
+import { PeriodCell } from '@/components/tables/PeriodCell'
 import { KpiSlot } from '@/features/sociedad/components/KpiSlot'
 import { MercadoTrabajoTrimestrePanel } from '@/features/sociedad/components/MercadoTrabajoTrimestrePanel'
 import { displayScale, kpiFromBundle, sparkline } from '@/features/sociedad/lib/display'
@@ -28,15 +29,28 @@ import {
   useSalarioReal,
   useSalarios,
 } from '@/hooks/sociedad'
+import { formatPeriodLong, formatYear, periodFromFrequency } from '@/lib/date-granularity'
 import { formatCompact, formatCurrency, formatDate, formatNumber } from '@/lib/format'
-import { laborSeriesSources, numericPoints } from '@/services/sociedad'
+import {
+  laborSeriesSources,
+  numericPoints,
+  povertySeriesSources,
+} from '@/services/sociedad'
 import type { SeriesBundle } from '@/types/sociedad'
 
 function FooterMeta({ date, frequency }: { date?: string | null; frequency: string }) {
+  const period = periodFromFrequency(frequency)
+  if (period && date) {
+    return (
+      <span className="text-muted-foreground font-mono text-[10px]" title={frequency}>
+        {formatPeriodLong(date, period)}
+      </span>
+    )
+  }
   return (
     <span className="text-muted-foreground font-mono text-[10px]">
       {frequency}
-      {date ? ` · ${formatDate(date)}` : ''}
+      {date ? ` · ${frequency === 'Anual' ? formatYear(date) : formatDate(date)}` : ''}
     </span>
   )
 }
@@ -61,6 +75,7 @@ export function SociedadDashboardPage() {
   const realKpi = kpiFromBundle(salarioReal.data)
   const indKpi = kpiFromBundle(lineaIndigencia.data)
   const laborSources = laborSeriesSources(desempleo.data, empleo.data, actividad.data)
+  const povertySources = povertySeriesSources(pobreza.data, pobrezaHogares.data)
 
   const empleoSeries = useMemo(() => {
     const mapBundle = (id: string, name: string, bundle: SeriesBundle | undefined) => ({
@@ -134,7 +149,9 @@ export function SociedadDashboardPage() {
       {
         accessorKey: 'fecha',
         header: 'Fecha',
-        cell: ({ getValue }) => formatDate(getValue<string>()),
+        cell: ({ getValue }) => (
+          <PeriodCell value={getValue<string>()} period="quarter" />
+        ),
       },
       {
         accessorKey: 'desocupacion',
@@ -195,7 +212,9 @@ export function SociedadDashboardPage() {
       {
         accessorKey: 'fecha',
         header: 'Fecha',
-        cell: ({ getValue }) => formatDate(getValue<string>()),
+        cell: ({ getValue }) => (
+          <PeriodCell value={getValue<string>()} period="semester" />
+        ),
       },
       {
         accessorKey: 'personas',
@@ -218,7 +237,7 @@ export function SociedadDashboardPage() {
         meta: { align: 'right', numeric: true },
         cell: ({ getValue }) => {
           const v = getValue<number | null>()
-          return v == null ? '—' : <ChangeCell value={v} asPercent={false} />
+          return v == null ? '—' : <ChangeCell value={v} asPercent={false} invert />
         },
       },
     ],
@@ -302,6 +321,7 @@ export function SociedadDashboardPage() {
                   description="EPH continua — tasas"
                   sources={laborSources}
                   updatedAt={desKpi.date ?? undefined}
+                  updatedAtPeriod="quarter"
                   loading={desempleo.isLoading || empleo.isLoading || actividad.isLoading}
                   error={
                     desempleo.isError && empleo.isError && actividad.isError
@@ -327,6 +347,7 @@ export function SociedadDashboardPage() {
                     height={220}
                     dateGranularity="quarter"
                     spacedQuarterLabels
+                    showPeriodGaps
                   />
                 </DashboardPanel>
               </DashboardCell>
@@ -336,6 +357,7 @@ export function SociedadDashboardPage() {
                   description="Últimos trimestres"
                   sources={laborSources}
                   updatedAt={desKpi.date ?? undefined}
+                  updatedAtPeriod="quarter"
                   loading={desempleo.isLoading}
                   error={desempleo.isError ? 'Error al cargar desocupación' : null}
                   empty={
@@ -371,9 +393,10 @@ export function SociedadDashboardPage() {
                   unit="%"
                   change={pobKpi.change ?? undefined}
                   changeAsPercent={false}
+                  changeInvert
                   sparkline={sparkline(pobreza.data)}
                   footer={<FooterMeta frequency="Semestral" date={pobKpi.date} />}
-                  sources={[{ name: 'datos.gob.ar', url: pobreza.data?.meta.apiUrl }]}
+                  sources={povertySeriesSources(pobreza.data)}
                 />
               </DashboardCell>
               <DashboardCell span={6}>
@@ -403,9 +426,9 @@ export function SociedadDashboardPage() {
                 <DashboardPanel
                   title="Pobreza"
                   description="Incidencia EPH — personas y hogares"
-                  sourceName="datos.gob.ar"
-                  sourceUrl={pobreza.data?.meta.apiUrl}
+                  sources={povertySources}
                   updatedAt={pobKpi.date ?? undefined}
+                  updatedAtPeriod="semester"
                   loading={pobreza.isLoading || pobrezaHogares.isLoading}
                   error={
                     pobreza.isError && pobrezaHogares.isError
@@ -425,22 +448,27 @@ export function SociedadDashboardPage() {
                       Detalle
                     </Link>
                   }
-                  footer={
-                    <span className="text-muted-foreground font-mono text-[10px]">
-                      Incidencia de indigencia %: sin serie nacional vigente (solo líneas
-                      en ARS)
-                    </span>
-                  }
                 >
-                  <TimeSeriesChart series={pobrezaSeries} height={220} />
+                  <TimeSeriesChart
+                    series={pobrezaSeries}
+                    height={220}
+                    dateGranularity="semester"
+                    spacedQuarterLabels
+                    showPeriodGaps
+                  />
+                  <p className="text-muted-foreground font-mono text-[10px]">
+                    Incidencia de indigencia %: sin serie nacional vigente (solo líneas en
+                    ARS)
+                  </p>
                 </DashboardPanel>
               </DashboardCell>
               <DashboardCell span={5}>
                 <DashboardPanel
                   title="Pobreza · historial"
                   description="Semestres recientes"
-                  sourceName="datos.gob.ar"
+                  sources={povertySources}
                   updatedAt={pobKpi.date ?? undefined}
+                  updatedAtPeriod="semester"
                   loading={pobreza.isLoading}
                   error={pobreza.isError ? 'Error al cargar pobreza' : null}
                   empty={
@@ -528,6 +556,7 @@ export function SociedadDashboardPage() {
                   description="Últimos valores disponibles"
                   sourceName="datos.gob.ar"
                   updatedAt={popKpi.date ?? undefined}
+                  updatedAtDates={poblacion.data?.points.map((p) => p.date)}
                   loading={poblacion.isLoading && ripte.isLoading}
                 >
                   <dl className="grid grid-cols-2 gap-2 p-1 font-mono text-xs">

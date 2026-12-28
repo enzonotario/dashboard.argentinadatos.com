@@ -9,7 +9,9 @@ import {
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowsDownUp } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
+import { PeriodCell } from '@/components/tables/PeriodCell'
 import { Button } from '@/components/ui/button'
+import type { PeriodGranularity } from '@/lib/date-granularity'
 import { cn } from '@/lib/utils'
 import { formatDate, formatNumber } from '@/lib/format'
 import type { DatasetRow } from '@/features/datasets/catalog'
@@ -17,9 +19,14 @@ import type { DatasetRow } from '@/features/datasets/catalog'
 interface PaginatedDashboardTableProps {
   rows: DatasetRow[]
   pageSize?: number
+  /** Declared period of the `fecha` column. */
+  period?: PeriodGranularity
 }
 
-function inferColumns(rows: DatasetRow[]): ColumnDef<DatasetRow, unknown>[] {
+function inferColumns(
+  rows: DatasetRow[],
+  period: PeriodGranularity | undefined,
+): ColumnDef<DatasetRow, unknown>[] {
   if (rows.length === 0) return []
   const keys = Object.keys(rows[0]!)
   return keys.map((key) => {
@@ -37,6 +44,7 @@ function inferColumns(rows: DatasetRow[]): ColumnDef<DatasetRow, unknown>[] {
         const v = getValue()
         if (v == null || v === '') return '—'
         if (looksLikeDate && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v)) {
+          if (period && key === 'fecha') return <PeriodCell value={v} period={period} />
           return formatDate(v)
         }
         if (typeof v === 'number') return formatNumber(v)
@@ -46,9 +54,9 @@ function inferColumns(rows: DatasetRow[]): ColumnDef<DatasetRow, unknown>[] {
   })
 }
 
-export function PaginatedDashboardTable({ rows, pageSize = 50 }: PaginatedDashboardTableProps) {
+export function PaginatedDashboardTable({ rows, pageSize = 50, period }: PaginatedDashboardTableProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'fecha', desc: true }])
-  const columns = useMemo(() => inferColumns(rows), [rows])
+  const columns = useMemo(() => inferColumns(rows, period), [rows, period])
 
   const table = useReactTable({
     data: rows,

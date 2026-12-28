@@ -28,6 +28,8 @@ export function EphSerieChart({ title, points }: EphSerieChartProps) {
           },
         ]}
         height={160}
+        dateGranularity={points[0]!.date.includes('-S') ? 'semester' : 'quarter'}
+        spacedQuarterLabels
         showLegend={false}
         formatValue={(value) => formatEphPercent(value)}
       />

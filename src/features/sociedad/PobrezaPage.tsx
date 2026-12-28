@@ -5,13 +5,21 @@ import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { HistorialDialog } from '@/components/panels/HistorialDialog'
 import { ChangeCell } from '@/components/tables/DashboardTable'
 import { HistorialTable } from '@/components/tables/HistorialTable'
+import { PeriodCell } from '@/components/tables/PeriodCell'
 import { DetailPageShell } from '@/features/sociedad/components/DetailPageShell'
 import { displayScale } from '@/features/sociedad/lib/display'
 import { filterByRange, type ChartRange } from '@/features/sociedad/lib/range'
+import { spliceFootnote } from '@/features/sociedad/lib/splice-footnote'
 import { computeDetailStats, toDatedValues } from '@/features/sociedad/lib/stats'
 import { useLineaIndigencia, useLineaPobreza, usePobreza } from '@/hooks/sociedad'
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format'
-import { numericPoints } from '@/services/sociedad'
+import { EPH_SOURCES } from '@/services/eph'
+import {
+  numericPoints,
+  POVERTY_SPLICE_DATE,
+  povertySeriesSources,
+} from '@/services/sociedad'
+import type { SeriesBundle } from '@/types/sociedad'
 
 export function PobrezaPage() {
   const [range, setRange] = useState<ChartRange>('MAX')
@@ -82,7 +90,9 @@ export function PobrezaPage() {
       {
         accessorKey: 'fecha',
         header: 'Fecha',
-        cell: ({ getValue }) => formatDate(getValue<string>()),
+        cell: ({ getValue }) => (
+          <PeriodCell value={getValue<string>()} period="semester" />
+        ),
       },
       {
         accessorKey: 'personas',
@@ -105,7 +115,7 @@ export function PobrezaPage() {
         meta: { align: 'right', numeric: true },
         cell: ({ getValue }) => {
           const v = getValue<number | null>()
-          return v == null ? '—' : <ChangeCell value={v} asPercent={false} />
+          return v == null ? '—' : <ChangeCell value={v} asPercent={false} invert />
         },
       },
     ],
@@ -151,6 +161,16 @@ export function PobrezaPage() {
     [],
   )
 
+  const bundles = [personas.data, hogares.data].filter(
+    (bundle): bundle is SeriesBundle => bundle != null,
+  )
+  const source = povertySeriesSources(...bundles)[0]!
+  const footnote = spliceFootnote(bundles, {
+    url: EPH_SOURCES.pobrezaSeries.url,
+    date: POVERTY_SPLICE_DATE,
+    historyEnd: '1S 2016',
+  })
+
   return (
     <DetailPageShell
       title="Pobreza"
@@ -160,8 +180,8 @@ export function PobrezaPage() {
       stats={stats}
       statsUnit="%"
       meta={{
-        agency: 'datos.gob.ar',
-        url: personas.data?.meta.apiUrl ?? 'https://apis.datos.gob.ar/series/api/',
+        agency: source.name,
+        url: source.url,
         frequency: 'Semestral',
         unit: '%',
         lastDataDate: stats.lastDate,
@@ -175,7 +195,22 @@ export function PobrezaPage() {
           : null
       }
       chartEmpty={!personas.isLoading && !personas.isError && persFiltered.length === 0}
-      chart={<TimeSeriesChart series={series} height={320} />}
+      chart={
+        <div className="flex min-w-0 flex-col gap-2">
+          <TimeSeriesChart
+            series={series}
+            height={320}
+            dateGranularity="semester"
+            spacedQuarterLabels
+            showPeriodGaps
+          />
+          {footnote ? (
+            <p className="text-muted-foreground font-mono text-[10px] leading-snug">
+              {footnote}
+            </p>
+          ) : null}
+        </div>
+      }
       historial={
         <HistorialTable
           data={tableRows}

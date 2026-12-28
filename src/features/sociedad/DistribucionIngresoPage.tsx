@@ -110,7 +110,7 @@ export function DistribucionIngresoPage() {
         value={selectedPeriodo ?? ''}
         onChange={(event) => setPeriodo(event.target.value)}
         aria-label="Período"
-        className="w-28"
+        className="w-40 normal-case"
         disabled={decilePeriodos.length === 0}
       >
         {[...decilePeriodos].reverse().map((item) => (
@@ -139,6 +139,7 @@ export function DistribucionIngresoPage() {
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <MapKpi
+          wrapText
           label={`Gini, ${latestLabel}`}
           loading={loadingKpi}
           displayValue={errorKpi ? 'Error al cargar' : formatGini(latest?.gini)}
@@ -151,6 +152,7 @@ export function DistribucionIngresoPage() {
           panelKey="ingresos-kpi-gini"
         />
         <MapKpi
+          wrapText
           label={`Brecha decil 10/1, ${latestLabel}`}
           loading={loadingKpi}
           displayValue={
@@ -161,6 +163,7 @@ export function DistribucionIngresoPage() {
           panelKey="ingresos-kpi-brecha"
         />
         <MapKpi
+          wrapText
           label={`Ingreso medio, ${latestLabel}`}
           loading={loadingKpi}
           displayValue={
@@ -171,6 +174,7 @@ export function DistribucionIngresoPage() {
           panelKey="ingresos-kpi-medio"
         />
         <MapKpi
+          wrapText
           label={`Ingreso mediano, ${latestLabel}`}
           loading={loadingKpi}
           displayValue={
@@ -203,12 +207,14 @@ export function DistribucionIngresoPage() {
           }
           sources={SOURCE_DESIGUALDAD}
           updatedAt={lastDataDate ?? undefined}
+          updatedAtPeriod="quarter"
         >
           <TimeSeriesChart
             series={giniChart}
             height={280}
             formatValue={formatGini}
             xAxisYearLabels
+            dateGranularity="quarter"
           />
           <MapLegendNote>
             Un valor más alto indica mayor desigualdad. INDEC publica el Gini

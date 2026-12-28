@@ -1,4 +1,5 @@
 import { isValid, parseISO } from 'date-fns'
+import { formatPeriodLong } from '@/lib/date-granularity'
 
 export interface DatedValue {
   date: string
@@ -14,9 +15,7 @@ export function quarterId(iso: string): string | null {
 }
 
 export function formatQuarterId(id: string): string {
-  const match = /^(\d{4})-Q([1-4])$/.exec(id)
-  if (!match) return id
-  return `${match[2]}T ${match[1]}`
+  return /^\d{4}-Q[1-4]$/.test(id) ? formatPeriodLong(id, 'quarter') : id
 }
 
 export function previousYearQuarter(id: string): string | null {

@@ -8,6 +8,7 @@ import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { DashboardPanel, type PanelSource } from '@/components/panels/DashboardPanel'
 import { HistorialDialog } from '@/components/panels/HistorialDialog'
+import { periodFromFrequency } from '@/lib/date-granularity'
 
 interface DetailPageShellProps {
   title: string
@@ -69,6 +70,7 @@ export function DetailPageShell({
   afterChart,
   extra,
 }: DetailPageShellProps) {
+  const period = periodFromFrequency(meta.frequency)
   const panelSources = sources ?? [{ name: meta.agency, url: meta.url }]
 
   return (
@@ -110,7 +112,7 @@ export function DetailPageShell({
         </div>
       </div>
 
-      {stats ? <SeriesStatsStrip stats={stats} unit={statsUnit} /> : null}
+      {stats ? <SeriesStatsStrip stats={stats} unit={statsUnit} period={period} /> : null}
 
       <DashboardPanel
         title={title}
@@ -124,6 +126,7 @@ export function DetailPageShell({
         updatedAtShowTime={updatedAtShowTime}
         updatedAtPattern={updatedAtPattern}
         updatedAtDates={stats?.dates}
+        updatedAtPeriod={period}
         contentClassName="p-2"
         actions={
           historial ? (
@@ -137,6 +140,7 @@ export function DetailPageShell({
               updatedAtShowTime={updatedAtShowTime}
               updatedAtPattern={updatedAtPattern}
               updatedAtDates={stats?.dates}
+              updatedAtPeriod={period}
             >
               {historial}
             </HistorialDialog>
@@ -157,6 +161,7 @@ export function DetailPageShell({
           updatedAtShowTime={updatedAtShowTime}
           updatedAtPattern={updatedAtPattern}
           updatedAtDates={stats?.dates}
+          updatedAtPeriod={period}
         >
           {table}
         </DashboardPanel>

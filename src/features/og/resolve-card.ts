@@ -1,3 +1,8 @@
+import {
+  formatPeriodLong,
+  periodFromFrequency,
+  type PeriodGranularity,
+} from '@/lib/date-granularity'
 import { formatDate, formatCompact, formatNumber, formatChange, formatCurrency, formatUsdTrade } from '@/lib/format'
 import { memoFetch } from '@/features/og/cache'
 import { specForRoute } from '@/features/og/og-specs'
@@ -144,6 +149,7 @@ import {
 import { fetchEphPobreza } from '@/services/eph'
 import {
   formatEphPercent,
+  formatPeriodo,
   provinciaPromedioDesdeAglomerados,
   totalUnidad,
 } from '@/features/territorio/lib/eph-mapa'
@@ -161,10 +167,12 @@ function clipLabel(label: string, max = 26): string {
   return label.length > max ? `${label.slice(0, max - 1)}…` : label
 }
 
-function periodLabel(points: OgSparkPoint[]): string {
+function periodLabel(points: OgSparkPoint[], period?: PeriodGranularity): string {
   if (points.length < 2) return ''
-  const first = formatDate(points[0]!.date)
-  const last = formatDate(points[points.length - 1]!.date)
+  const format = (date: string) =>
+    period ? formatPeriodLong(date, period) : formatDate(date)
+  const first = format(points[0]!.date)
+  const last = format(points[points.length - 1]!.date)
   return `${first} – ${last} · ${points.length} pts`
 }
 
@@ -217,6 +225,7 @@ function kpiFromTile(tile: OgTile): OgKpiBlock | undefined {
 function seriesFromTile(
   tile: OgTile,
   format: (n: number) => string = (n) => formatNumber(n),
+  period?: PeriodGranularity,
 ): OgCard | null {
   if (tile.kind === 'sparkline' && tile.points.length >= 2) {
     const mm = minMaxText(tile.points, format)
@@ -225,7 +234,7 @@ function seriesFromTile(
       kpi: kpiFromTile(tile)!,
       points: tile.points,
       stroke: tile.stroke ?? '#2563eb',
-      periodLabel: periodLabel(tile.points),
+      periodLabel: periodLabel(tile.points, period),
       ...mm,
     }
   }
@@ -331,7 +340,9 @@ async function resolveSeriesSelector(
       : selector === 'poblacion' || selector === 'fiscal-primario'
         ? formatCompact
         : (n: number) => formatNumber(n)
-  const card = seriesFromTile(tile, format)
+  const period =
+    selector === 'desempleo' ? 'quarter' : selector === 'pobreza' ? 'semester' : undefined
+  const card = seriesFromTile(tile, format, period)
   if (
     card?.kind === 'series' &&
     (selector === 'desempleo' || selector === 'pobreza') &&
@@ -1652,7 +1663,7 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
       kpi: {
         label: 'Pobreza 31 aglomerados',
         valueText: formatEphPercent(total?.ultimo.pobrezaPersonas ?? null),
-        caption: total?.ultimo.periodo,
+        caption: total ? formatPeriodo(total.ultimo.periodo) : undefined,
       },
       palette: 'greenToRed',
       regions: provinciaPromedioDesdeAglomerados(
@@ -1668,7 +1679,7 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         value: item.value ?? 0,
         note: formatEphPercent(item.value),
       })),
-      caption: `Pobreza (personas) · EPH ${total?.ultimo.periodo ?? ''}`.trim(),
+      caption: `Pobreza (personas) · EPH ${total ? formatPeriodo(total.ultimo.periodo) : ''}`.trim(),
     }
   }
 
@@ -1744,7 +1755,7 @@ function datasetNumericSeries(rows: DatasetRow[], chartKeys?: string[]): OgSpark
     .map((r) => ({ date: String(r.fecha), value: r[key] as number }))
 }
 
-function rowLabel(row: DatasetRow): string {
+function rowLabel(row: DatasetRow, period?: PeriodGranularity): string {
   for (const key of [
     'nombre',
     'ticker',
@@ -1758,7 +1769,7 @@ function rowLabel(row: DatasetRow): string {
     const value = row[key]
     if (typeof value === 'string' && value.trim()) return value
   }
-  return String(row.fecha)
+  return period ? formatPeriodLong(String(row.fecha), period) : String(row.fecha)
 }
 
 async function resolveDatasetSeries(
@@ -1797,7 +1808,7 @@ async function resolveDatasetSeries(
     },
     points,
     stroke: '#2563eb',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, periodFromFrequency(dataset.frequency)),
     ...mm,
   }
 }
@@ -1826,7 +1837,7 @@ async function resolveDatasetRanking(
   const items = ranked.slice(0, top).map((r) => {
     const value = r[numericKey] as number
     return {
-      label: clipLabel(rowLabel(r), 24),
+      label: clipLabel(rowLabel(r, periodFromFrequency(dataset.frequency)), 24),
       value: Math.abs(value) || 0.0001,
       note: formatNumber(value),
     }

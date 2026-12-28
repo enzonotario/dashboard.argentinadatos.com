@@ -890,7 +890,7 @@ async function resolveSociedad(
       : which === 'pobreza'
         ? 'Pobreza (personas)'
         : 'Población'
-  const source = which === 'desempleo' ? bundle.meta.agency : 'datos.gob.ar'
+  const source = which === 'poblacion' ? 'datos.gob.ar' : bundle.meta.agency
   const unit = which === 'poblacion' ? undefined : '%'
   const valueText =
     which === 'poblacion' ? formatCompact(kpi.value) : formatNumber(kpi.value)

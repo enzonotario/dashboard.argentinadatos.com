@@ -150,14 +150,16 @@ No `openapi.json` was present in this dashboard worktree.
 | EPH employed profile | `https://api.argentinadatos.com/v1/eph/mercado-trabajo/ocupados` | INDEC EPH / AD | Quarterly | 2026-T3 | Yes (`*`) | `{ periodo; dimension; categoria; participacion; tasa }[]` · dashboard `/sociedad/empleo` |
 | EPH unemployed profile | `https://api.argentinadatos.com/v1/eph/mercado-trabajo/desocupados` | INDEC EPH / AD | Quarterly | 2026-T3 | Yes (`*`) | `{ periodo; dimension; categoria; participacion; tasa }[]` · dashboard `/sociedad/empleo` |
 | EPH labor informality | `https://api.argentinadatos.com/v1/eph/mercado-trabajo/informalidad` | INDEC EPH / AD | Quarterly | 2026-T3 → `44.1%` | Yes (`*`) | `{ periodo; tasaInformalidad; tasasPorCategoria: {...}; distribucion: {...}; ... }[]` · dashboard `/sociedad/empleo` |
-| Poverty (population %) | `https://apis.datos.gob.ar/series/api/series/?ids=64.2_POBLACION_NUA_0_0_34_74&sort=desc` | INDEC EPH | Semiannual | `2026-07-01` → `0.323` (32.3%) | Yes | `SerieGobAr` |
-| Poverty (households %) | `https://apis.datos.gob.ar/series/api/series/?ids=63.2_HOGARES_PONUA_0_0_33_21&sort=desc` | INDEC EPH | Semiannual | `2026-07-01` → `0.244` | Yes | `SerieGobAr` |
+| Poverty, population and households (spliced) | `https://api.argentinadatos.com/v1/eph/pobreza/series` (`aglomeradoId` `"00"`, from 2016-S2) | INDEC EPH / AD | Semiannual | `2026-S1` → population `32.3%`, households `24.4%` | Yes (`*`) | `{ aglomeradoId; periodo; anio; semestre; pobrezaPersonas; pobrezaHogares; ... }[]` (percent, converted to ratio) · dashboard `/sociedad/pobreza`, `/sociedad`, Overview |
+| Poverty history (population and households) | `https://apis.datos.gob.ar/series/api/series/?ids=64.2_POBLACION_NUA_0_0_34_74&sort=desc` · `63.2_HOGARES_PONUA_0_0_33_21` | INDEC EPH | Semiannual | used from 2003-S1 to 2016-S1 after shifting dates back one semester (no data 2007-S1 to 2016-S1) | Yes | `SerieGobAr` |
 | Poverty / indigency **lines** (ARS) | `...ids=150.1_LA_POBREZA_0_D_13` · `150.1_LA_INDICIA_0_D_16` | INDEC | Monthly | lines through `2026-08-01` | Yes | `SerieGobAr` |
 | Indigence **incidence** % (modern TOTAL) | — | INDEC | Semiannual | — | — | **Gap** in Series API (only discontinued / line series found) |
 | Population | `https://apis.datos.gob.ar/series/api/series/?ids=9.1_POB_2004_A_9&sort=desc` (annual) · `9.2_P_2004_T_9` (quarterly) | INDEC / SPE | Annual / quarterly | annual `2025-01-01` → `46_387_098`; quarterly `2026-04-01` | Yes | `SerieGobAr` |
 | Education / health indicators | — | — | — | — | — | **Gap** for Overview/Sociedad detail (no curated free series locked in this pass) |
 
 **Spliced labor rates:** `fetchDesempleo`, `fetchEmpleo` and `fetchActividad` (`src/services/sociedad.ts`) join datos.gob.ar up to 2016-T1 with ArgentinaDatos `/eph/mercado-trabajo/series` from 2016-T2, stored as ratios dated at quarter start. If the ArgentinaDatos request fails, the full datos.gob.ar series is used; if datos.gob.ar fails, only the ArgentinaDatos series from 2016-T2 is shown. Source badges follow the source actually used.
+
+**Spliced poverty rates:** `fetchPobrezaPersonas` and `fetchPobrezaHogares` (`src/services/sociedad.ts`) join datos.gob.ar up to 2016-S1 with ArgentinaDatos `/eph/pobreza/series` from 2016-S2, stored as ratios dated at semester start. datos.gob.ar dates every poverty value one semester late, so its points are always shifted back one semester, including in the fallback. The 2007-S1 to 2016-S1 gap is kept empty: the single datos.gob.ar value that lands on 2016-S1 is INDEC's 2016-T2 quarterly reading. Fallbacks and source badges work as for the labor rates.
 
 ---
 
@@ -221,7 +223,7 @@ Approximate AD update cadence (from live dates + product knowledge): FX/risk/UVA
 | **4. Government** | Budget execution | Series IMIG `452.3_RESULTADO_RIO_0_M_18_54` + `378.9_RESULTADO_017_0_M_18_90` | — |
 | **4. Government** | Congress composition | AD `diputados/diputados` + `senado/bloques` / `senado/senadores` (filter active mandates) | — |
 | **4. Government** | Latest votes | AD `diputados/actas/{año}` + `senado/actas/{año}` (prefer year filter; full actas payloads are huge) | — |
-| **5. Society** | Poverty | Series `64.2_POBLACION_NUA_0_0_34_74` | households `63.2_HOGARES_PONUA_0_0_33_21` |
+| **5. Society** | Poverty | AD `eph/pobreza/series` from 2016-S2, spliced with Series `64.2_POBLACION_NUA_0_0_34_74` and `63.2_HOGARES_PONUA_0_0_33_21` before | Full Series `64.2_POBLACION_NUA_0_0_34_74` / `63.2_HOGARES_PONUA_0_0_33_21`, shifted back one semester |
 | **5. Society** | Unemployment | AD `eph/mercado-trabajo/series` from 2016-T2, spliced with Series `42.3_EPH_PUNTUATAL_0_M_30` before | Full Series `42.3_EPH_PUNTUATAL_0_M_30` |
 | **5. Society** | Population | Series `9.1_POB_2004_A_9` / `9.2_P_2004_T_9` | — |
 | **5. Society** | Social extras | Wage index `149.1_TL_INDIIOS_OCTU_0_21`, confidence `politica/indices/confianza-gobierno/ultimo` | — |

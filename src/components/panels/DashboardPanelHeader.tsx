@@ -83,7 +83,12 @@ export function DashboardPanelHeader({
           ) : null}
         </div>
         {description ? (
-          <p className="text-muted-foreground mt-0.5 truncate text-[10px]">
+          <p
+            className={cn(
+              'text-muted-foreground mt-0.5 text-[10px]',
+              /° (trimestre|semestre) /.test(description) ? 'leading-snug' : 'truncate',
+            )}
+          >
             <GlossaryText text={description} />
           </p>
         ) : null}

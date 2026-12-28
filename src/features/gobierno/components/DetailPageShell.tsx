@@ -5,7 +5,7 @@ import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { Button } from '@/components/ui/button'
 import { downloadCsv } from '@/features/gobierno/lib/csv'
 import type { DataSourceMeta } from '@/types/economia'
-import { formatFrequencyDate } from '@/lib/date-granularity'
+import { formatFrequencyDate, periodFromFrequency } from '@/lib/date-granularity'
 
 interface DetailPageShellProps {
   title: string
@@ -96,6 +96,7 @@ export function DetailPageShell({
         empty={chartEmpty}
         sources={panelSources}
         updatedAt={meta.lastDataDate ?? undefined}
+        updatedAtPeriod={periodFromFrequency(meta.frequency)}
         contentClassName="p-2"
         actions={
           historial ? (
@@ -105,6 +106,7 @@ export function DetailPageShell({
               csvRows={csvRows}
               sources={panelSources}
               updatedAt={meta.lastDataDate ?? undefined}
+              updatedAtPeriod={periodFromFrequency(meta.frequency)}
             >
               {historial}
             </HistorialDialog>

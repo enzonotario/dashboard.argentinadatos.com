@@ -1,3 +1,4 @@
+import { formatPeriodLong } from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 import type {
   CategoriaFiscal,
@@ -316,7 +317,10 @@ export function unidadLabel(
   return 'Pesos nominales'
 }
 
-export function trimestreNote(trimestre: number | undefined): string | null {
-  if (trimestre == null || trimestre >= 4) return null
-  return `acumulado al ${trimestre} trimestre`
+export function trimestreNote(
+  trimestre: number | undefined,
+  anio: number | null | undefined,
+): string | null {
+  if (trimestre == null || trimestre >= 4 || anio == null) return null
+  return `acumulado al ${formatPeriodLong(`${anio}-T${trimestre}`, 'quarter')}`
 }

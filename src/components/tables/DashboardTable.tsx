@@ -147,10 +147,14 @@ export function ChangeCell({
   value,
   asPercent = true,
   asRatio = false,
+  invert = false,
 }: {
   value: number
   asPercent?: boolean
   asRatio?: boolean
+  invert?: boolean
 }) {
-  return <MetricChange value={value} asPercent={asPercent} asRatio={asRatio} />
+  return (
+    <MetricChange value={value} asPercent={asPercent} asRatio={asRatio} invert={invert} />
+  )
 }

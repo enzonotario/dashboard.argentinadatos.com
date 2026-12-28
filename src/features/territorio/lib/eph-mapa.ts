@@ -1,4 +1,5 @@
 import type { ChoroplethPalette, ChoroplethScale } from '@/lib/choropleth'
+import { formatPeriodLong } from '@/lib/date-granularity'
 import type {
   EphPobrezaSeriePunto,
   EphPobrezaUnidad,
@@ -302,10 +303,8 @@ export function defaultPeriodoParam(
 
 export function formatPeriodo(periodo: string | null | undefined): string {
   if (!periodo) return '—'
-  const semestre = /^(\d{4})-S([12])$/.exec(periodo)
-  if (semestre) return `${semestre[2]}.º semestre ${semestre[1]}`
-  const trimestre = /^(\d{4})-T([1-4])$/.exec(periodo)
-  if (trimestre) return `${trimestre[2]}.º trimestre ${trimestre[1]}`
+  if (/^\d{4}-S[12]$/.test(periodo)) return formatPeriodLong(periodo, 'semester')
+  if (/^\d{4}-T[1-4]$/.test(periodo)) return formatPeriodLong(periodo, 'quarter')
   return periodo
 }
 

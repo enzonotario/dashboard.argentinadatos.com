@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { HistorialTable } from '@/components/tables/HistorialTable'
+import { PeriodCell } from '@/components/tables/PeriodCell'
 import { DetailPageShell } from '@/features/sociedad/components/DetailPageShell'
 import { filterByRange, type ChartRange } from '@/features/sociedad/lib/range'
 import { computeDetailStats, toDatedValues } from '@/features/sociedad/lib/stats'
@@ -65,7 +66,12 @@ export function PoblacionPage() {
       {
         accessorKey: 'fecha',
         header: 'Fecha',
-        cell: ({ getValue }) => formatDate(getValue<string>()),
+        cell: ({ getValue }) =>
+          mode === 'trimestral' ? (
+            <PeriodCell value={getValue<string>()} period="quarter" />
+          ) : (
+            formatDate(getValue<string>())
+          ),
       },
       {
         accessorKey: 'valor',
@@ -95,7 +101,7 @@ export function PoblacionPage() {
         },
       },
     ],
-    [],
+    [mode],
   )
 
   const salariosSeries = useMemo(() => {
@@ -152,7 +158,11 @@ export function PoblacionPage() {
               </button>
             ))}
           </div>
-          <TimeSeriesChart series={series} height={300} />
+          <TimeSeriesChart
+            series={series}
+            height={300}
+            dateGranularity={mode === 'trimestral' ? 'quarter' : 'auto'}
+          />
         </div>
       }
       historial={

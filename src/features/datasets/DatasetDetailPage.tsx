@@ -8,6 +8,7 @@ import { EndpointCopy } from '@/features/datasets/components/EndpointCopy'
 import { PaginatedDashboardTable } from '@/features/datasets/components/PaginatedDashboardTable'
 import { getDataset, lastDataDate, withFetchedSource } from '@/features/datasets/catalog'
 import { useDatasetRows } from '@/features/datasets/hooks/useDataset'
+import { periodFromFrequency } from '@/lib/date-granularity'
 
 export function DatasetDetailPage({
   datasetId: datasetIdProp,
@@ -82,6 +83,8 @@ export function DatasetDetailPage({
     )
   }
 
+  const period = periodFromFrequency(dataset.frequency)
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -133,11 +136,18 @@ export function DatasetDetailPage({
           empty={!query.isLoading && !query.isError && chartSeries.every((s) => s.data.length === 0)}
           sources={panelSources}
           updatedAt={liveStamp ?? lastDate ?? undefined}
+        updatedAtPeriod={liveStamp ? undefined : period}
           updatedAtLabel={liveStamp ? 'act.' : undefined}
           updatedAtPattern={liveStamp ? 'dd/MM HH:mm' : undefined}
           contentClassName="p-2"
         >
-          <TimeSeriesChart series={chartSeries} height={320} showLegend={chartSeries.length > 1} />
+          <TimeSeriesChart
+            series={chartSeries}
+            height={320}
+            showLegend={chartSeries.length > 1}
+            dateGranularity={period ?? 'auto'}
+            showPeriodGaps={dataset.showPeriodGaps}
+          />
         </DashboardPanel>
       ) : null}
 
@@ -149,11 +159,12 @@ export function DatasetDetailPage({
         empty={!query.isLoading && !query.isError && (query.data?.length ?? 0) === 0}
         sources={panelSources}
         updatedAt={liveStamp ?? lastDate ?? undefined}
+        updatedAtPeriod={liveStamp ? undefined : period}
         updatedAtLabel={liveStamp ? 'act.' : undefined}
         updatedAtPattern={liveStamp ? 'dd/MM HH:mm' : undefined}
         contentClassName="p-0"
       >
-        <PaginatedDashboardTable rows={query.data ?? []} />
+        <PaginatedDashboardTable rows={query.data ?? []} period={period} />
       </DashboardPanel>
     </div>
   )

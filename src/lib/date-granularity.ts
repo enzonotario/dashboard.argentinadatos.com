@@ -1,6 +1,9 @@
 import { formatDate } from '@/lib/format'
 
-export type DateGranularity = 'day' | 'month' | 'quarter' | 'year'
+export type DateGranularity = 'day' | 'month' | 'quarter' | 'semester' | 'year'
+
+/** Granularities shown as a named period of the year. */
+export type PeriodGranularity = Extract<DateGranularity, 'quarter' | 'semester'>
 
 const MONTH_SHORT = [
   'ene',
@@ -20,6 +23,7 @@ const MONTH_SHORT = [
 const DAY_MS = 86_400_000
 const DATE_ONLY_RE = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/
 const HAS_TIME_RE = /T\d{2}:\d{2}/
+const PERIOD_ID_RE = /^(\d{4})-([TQS])([1-4])$/
 
 interface Ymd {
   y: number
@@ -96,6 +100,14 @@ export function detectDateGranularity(dates: readonly string[]): DateGranularity
   if (median == null) return 'month'
 
   if (median >= 300) return 'year'
+  if (
+    allStart &&
+    median >= 170 &&
+    median <= 195 &&
+    points.every((p) => p.m === 1 || p.m === 7)
+  ) {
+    return 'semester'
+  }
   if (median >= 70 && median < 120) {
     const useMonthEnd = allEnd && !allStart
     const allQuarter = points.every((p) => quarterIndex(p, useMonthEnd) != null)
@@ -117,12 +129,65 @@ export function formatMonthYear(value: string): string {
   return label ? `${label} ${parsed.y}` : value
 }
 
-export function formatQuarterYear(value: string): string {
+export function isPeriodGranularity(
+  granularity: DateGranularity | null | undefined,
+): granularity is PeriodGranularity {
+  return granularity === 'quarter' || granularity === 'semester'
+}
+
+const PERIOD_NAMES: Record<PeriodGranularity, { long: string; short: string }> = {
+  quarter: { long: 'trimestre', short: 'T' },
+  semester: { long: 'semestre', short: 'S' },
+}
+
+/** Year and period number of an ISO date or a period id (`2026-T2`, `2026-Q2`, `2026-S1`). */
+function periodOf(
+  value: string,
+  granularity: PeriodGranularity,
+): { year: number; index: number } | null {
+  const id = PERIOD_ID_RE.exec(value)
+  if (id) {
+    const isSemester = id[2] === 'S'
+    const index = Number(id[3])
+    if (isSemester !== (granularity === 'semester')) return null
+    if (isSemester && index > 2) return null
+    return { year: Number(id[1]), index }
+  }
   const parsed = parseYmd(value)
-  if (!parsed) return value
+  if (!parsed) return null
+  if (granularity === 'semester') {
+    return { year: parsed.y, index: parsed.m <= 6 ? 1 : 2 }
+  }
   const useMonthEnd = isMonthEnd(parsed) && !isMonthStart(parsed)
-  const q = quarterIndex(parsed, useMonthEnd) ?? Math.ceil(parsed.m / 3)
-  return `${q}T ${parsed.y}`
+  return {
+    year: parsed.y,
+    index: quarterIndex(parsed, useMonthEnd) ?? Math.ceil(parsed.m / 3),
+  }
+}
+
+/** Long period label: "2° trimestre 2026", "1° semestre 2026". */
+export function formatPeriodLong(value: string, granularity: PeriodGranularity): string {
+  const period = periodOf(value, granularity)
+  if (!period) return value
+  return `${period.index}° ${PERIOD_NAMES[granularity].long} ${period.year}`
+}
+
+/** Compact period label for axis ticks and tight cells: "2T 2026", "1S 2026". */
+export function formatPeriodCompact(
+  value: string,
+  granularity: PeriodGranularity,
+): string {
+  const period = periodOf(value, granularity)
+  if (!period) return value
+  return `${period.index}${PERIOD_NAMES[granularity].short} ${period.year}`
+}
+
+export function formatQuarterYear(value: string): string {
+  return formatPeriodLong(value, 'quarter')
+}
+
+export function formatSemesterYear(value: string): string {
+  return formatPeriodLong(value, 'semester')
 }
 
 export function formatYear(value: string): string {
@@ -130,18 +195,50 @@ export function formatYear(value: string): string {
   return parsed ? String(parsed.y) : value.slice(0, 4)
 }
 
-/** Axis/tooltip label for a category date at the given granularity. */
+/** Text label for a category date at the given granularity. */
 export function formatCategoryDate(value: string, granularity: DateGranularity): string {
   switch (granularity) {
     case 'month':
       return formatMonthYear(value)
     case 'quarter':
-      return formatQuarterYear(value)
+    case 'semester':
+      return formatPeriodLong(value, granularity)
     case 'year':
       return formatYear(value)
     default:
       return value
   }
+}
+
+/** Short label for chart axis ticks at the given granularity. */
+export function formatCategoryDateCompact(
+  value: string,
+  granularity: DateGranularity,
+): string {
+  return isPeriodGranularity(granularity)
+    ? formatPeriodCompact(value, granularity)
+    : formatCategoryDate(value, granularity)
+}
+
+/** Every period start between the first and last date, keeping the given dates. */
+export function fillPeriodDates(
+  dates: readonly string[],
+  granularity: PeriodGranularity,
+): string[] {
+  const sorted = uniqueSortedDates(dates)
+  const first = sorted[0] ? parseYmd(sorted[0]) : null
+  const lastDate = sorted.at(-1)
+  const last = lastDate ? parseYmd(lastDate) : null
+  if (!first || !last) return [...dates]
+  const step = granularity === 'quarter' ? 3 : 6
+  const start = first.y * 12 + first.m - 1
+  const end = last.y * 12 + last.m - 1
+  const filled = new Set(sorted)
+  for (let month = start; month <= end; month += step) {
+    const year = Math.floor(month / 12)
+    filled.add(`${year}-${String((month % 12) + 1).padStart(2, '0')}-01`)
+  }
+  return [...filled].sort()
 }
 
 function hasClockTime(value: string | Date): boolean {
@@ -152,7 +249,7 @@ function hasClockTime(value: string | Date): boolean {
 }
 
 /**
- * Format an observation date. When `dates` is a monthly/quarterly/annual series,
+ * Format an observation date. When `dates` is a monthly, quarterly, half-yearly or annual series,
  * drop the day. Real timestamps (with time) stay on the default date format.
  */
 export function formatSeriesDate(
@@ -177,8 +274,17 @@ export function granularityFromFrequency(
   const normalized = frequency.trim().toLowerCase()
   if (normalized === 'mensual') return 'month'
   if (normalized === 'trimestral') return 'quarter'
+  if (normalized === 'semestral') return 'semester'
   if (normalized === 'anual') return 'year'
   return null
+}
+
+/** Quarter or semester declared by a frequency string, if any. */
+export function periodFromFrequency(
+  frequency: string | null | undefined,
+): PeriodGranularity | undefined {
+  const granularity = granularityFromFrequency(frequency)
+  return isPeriodGranularity(granularity) ? granularity : undefined
 }
 
 export function formatFrequencyDate(
@@ -187,8 +293,12 @@ export function formatFrequencyDate(
   dates?: readonly string[] | null,
 ): string {
   if (!value) return '—'
-  if (dates && dates.length > 0) return formatSeriesDate(value, dates)
   const granularity = granularityFromFrequency(frequency)
+  // A declared quarter or semester wins over detection on a short date list.
+  if (isPeriodGranularity(granularity) && !hasClockTime(value)) {
+    return formatPeriodLong(value, granularity)
+  }
+  if (dates && dates.length > 0) return formatSeriesDate(value, dates)
   if (granularity && granularity !== 'day' && !hasClockTime(value)) {
     return formatCategoryDate(value, granularity)
   }

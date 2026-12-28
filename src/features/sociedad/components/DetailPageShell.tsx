@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { HistorialDialog } from '@/components/panels/HistorialDialog'
+import { periodFromFrequency } from '@/lib/date-granularity'
 import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { DownloadCsvButton } from '@/features/sociedad/components/DownloadCsvButton'
@@ -57,6 +58,7 @@ export function DetailPageShell({
   historialTitle = 'Historial',
   extra,
 }: DetailPageShellProps) {
+  const period = periodFromFrequency(meta.frequency)
   return (
     <div className="space-y-3">
       <div className="flex flex-col-reverse gap-3">
@@ -96,7 +98,7 @@ export function DetailPageShell({
         </div>
       </div>
 
-      {stats ? <SeriesStatsStrip stats={stats} unit={statsUnit} /> : null}
+      {stats ? <SeriesStatsStrip stats={stats} unit={statsUnit} period={period} /> : null}
 
       <DashboardPanel
         title={title}
@@ -108,6 +110,7 @@ export function DetailPageShell({
         sourceUrl={meta.url}
         updatedAt={meta.lastDataDate ?? undefined}
         updatedAtDates={stats?.dates}
+        updatedAtPeriod={period}
         contentClassName="p-2"
         actions={
           historial ? (
@@ -119,6 +122,7 @@ export function DetailPageShell({
               sourceUrl={meta.url}
               updatedAt={meta.lastDataDate ?? undefined}
               updatedAtDates={stats?.dates}
+              updatedAtPeriod={period}
             >
               {historial}
             </HistorialDialog>
@@ -135,6 +139,7 @@ export function DetailPageShell({
           sourceUrl={meta.url}
           updatedAt={meta.lastDataDate ?? undefined}
           updatedAtDates={stats?.dates}
+          updatedAtPeriod={period}
         >
           {table}
         </DashboardPanel>

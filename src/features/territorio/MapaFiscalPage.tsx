@@ -149,7 +149,7 @@ export function MapaFiscalPage() {
     selection.selectedId ??
     ''
 
-  const partial = trimestreNote(year?.trimestre)
+  const partial = trimestreNote(year?.trimestre, anio)
   const loading = yearsLoading
   const error = yearsError ? 'No se pudo cargar la ejecución provincial' : null
 
@@ -402,7 +402,7 @@ export function MapaFiscalPage() {
           {indexQuery.data?.actualizado
             ? ` Actualizado: ${formatDate(indexQuery.data.actualizado)}.`
             : ''}
-          {partial ? ` ${anio}: ${partial}.` : ''}
+          {partial ? ` Dato ${partial}.` : ''}
         </MapLegendNote>
       }
       detail={

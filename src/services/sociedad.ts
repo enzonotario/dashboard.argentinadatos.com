@@ -1,6 +1,10 @@
 import { SERIES_API_URL, seriesGet, type SeriesPoint } from '@/services/api'
-import { EPH_SOURCES, fetchEphTrabajoSeries } from '@/services/eph'
-import type { EphTrabajoSeriePunto } from '@/types/eph'
+import {
+  EPH_SOURCES,
+  fetchEphPobrezaSeries,
+  fetchEphTrabajoSeries,
+} from '@/services/eph'
+import type { EphPobrezaSeriePunto, EphTrabajoSeriePunto } from '@/types/eph'
 import type { SeriesBundle, SeriesMeta, SeriesStats } from '@/types/sociedad'
 import { SeriesPointSchema } from '@/types/sociedad'
 
@@ -226,7 +230,78 @@ export function computeSalarioReal(
 
 /** First quarter taken from the ArgentinaDatos EPH series (2016-T2). */
 export const LABOR_SPLICE_DATE = '2016-04-01'
+/** First semester taken from the ArgentinaDatos EPH series (2016-S2). */
+export const POVERTY_SPLICE_DATE = '2016-07-01'
+/** First semester of the period without official poverty figures (2007-S1). */
+const POVERTY_GAP_START = '2007-01-01'
 const EPH_TOTAL_ID = '00'
+
+type SeriesSource = { name: string; url: string }
+
+interface EphSplice<Row> {
+  spliceDate: string
+  source: SeriesSource
+  load: () => Promise<Row[]>
+  dateOf: (row: Row) => string
+  /** Normalizes datos.gob.ar points before splicing or falling back to them. */
+  normalizeLegacy?: (points: SeriesPoint[]) => SeriesPoint[]
+}
+
+/** Share one in-flight EPH download across the fetchers of the same dataset. */
+function sharedEphTotal<Row extends { aglomeradoId: string }>(
+  fetchRows: () => Promise<Row[]>,
+): () => Promise<Row[]> {
+  let pending: Promise<Row[]> | null = null
+  return () => {
+    pending ??= fetchRows()
+      .then((rows) => rows.filter((row) => row.aglomeradoId === EPH_TOTAL_ID))
+      .finally(() => {
+        pending = null
+      })
+    return pending
+  }
+}
+
+/** First day of the `index`-th period of the year. */
+function periodStart(year: number, index: number, months: number): string {
+  return `${year}-${String((index - 1) * months + 1).padStart(2, '0')}-01`
+}
+
+/** Drop floating-point noise (0.2689999999999999 → 0.269). */
+function cleanRatio(value: number): number {
+  return Number(value.toPrecision(12))
+}
+
+/**
+ * datos.gob.ar dates poverty one semester late, so move every point back.
+ * The 2007-S1 to 2016-S1 gap stays empty: the only value dated there is a
+ * single-quarter reading, not a semester.
+ */
+function shiftPovertyHistory(points: SeriesPoint[]): SeriesPoint[] {
+  return points.map((point) => {
+    const year = Number(point.date.slice(0, 4))
+    const secondHalf = Number(point.date.slice(5, 7)) >= 7
+    const date = secondHalf ? periodStart(year, 1, 6) : periodStart(year - 1, 2, 6)
+    const inGap = date >= POVERTY_GAP_START && date < POVERTY_SPLICE_DATE
+    const value = inGap || point.value == null ? null : cleanRatio(point.value)
+    return { date, value }
+  })
+}
+
+const LABOR_SPLICE: EphSplice<EphTrabajoSeriePunto> = {
+  spliceDate: LABOR_SPLICE_DATE,
+  source: EPH_SOURCES.trabajoSeries,
+  load: sharedEphTotal(fetchEphTrabajoSeries),
+  dateOf: (row) => periodStart(row.anio, row.trimestre, 3),
+}
+
+const POVERTY_SPLICE: EphSplice<EphPobrezaSeriePunto> = {
+  spliceDate: POVERTY_SPLICE_DATE,
+  source: EPH_SOURCES.pobrezaSeries,
+  load: sharedEphTotal(fetchEphPobrezaSeries),
+  dateOf: (row) => periodStart(row.anio, row.semestre, 6),
+  normalizeLegacy: shiftPovertyHistory,
+}
 
 const LABOR_FIELDS = {
   desempleo: 'desocupacion',
@@ -234,80 +309,89 @@ const LABOR_FIELDS = {
   empleo: 'empleo',
 } as const satisfies Partial<Record<SociedadSeriesKey, keyof EphTrabajoSeriePunto>>
 
-type LaborSeriesKey = keyof typeof LABOR_FIELDS
+const POVERTY_FIELDS = {
+  pobrezaPersonas: 'pobrezaPersonas',
+  pobrezaHogares: 'pobrezaHogares',
+} as const satisfies Partial<Record<SociedadSeriesKey, keyof EphPobrezaSeriePunto>>
 
-let pendingEphTotal: Promise<EphTrabajoSeriePunto[]> | null = null
-
-/** Share one in-flight EPH download across the three labor fetchers. */
-function fetchSharedEphTotal(): Promise<EphTrabajoSeriePunto[]> {
-  pendingEphTotal ??= fetchEphTrabajoSeries()
-    .then((rows) => rows.filter((row) => row.aglomeradoId === EPH_TOTAL_ID))
-    .finally(() => {
-      pendingEphTotal = null
-    })
-  return pendingEphTotal
-}
-
-function quarterStart(year: number, quarter: number): string {
-  return `${year}-${String((quarter - 1) * 3 + 1).padStart(2, '0')}-01`
-}
-
-/** Percent to ratio without floating-point noise (8.3 → 0.083). */
-function percentToRatio(percent: number): number {
-  return Number((percent / 100).toPrecision(12))
-}
-
-async function fetchEphLaborPoints(key: LaborSeriesKey): Promise<SeriesPoint[]> {
-  const field = LABOR_FIELDS[key]
+async function fetchEphPoints<Row>(
+  key: SociedadSeriesKey,
+  splice: EphSplice<Row>,
+  percentOf: (row: Row) => number | null,
+): Promise<SeriesPoint[]> {
   const byDate = new Map<string, SeriesPoint>()
-  for (const row of await fetchSharedEphTotal()) {
-    const date = quarterStart(row.anio, row.trimestre)
-    if (date < LABOR_SPLICE_DATE) continue
-    const percent = row[field]
+  for (const row of await splice.load()) {
+    const date = splice.dateOf(row)
+    if (date < splice.spliceDate) continue
+    const percent = percentOf(row)
     byDate.set(date, {
       date,
-      value: percent == null || !Number.isFinite(percent) ? null : percentToRatio(percent),
+      value:
+        percent == null || !Number.isFinite(percent) ? null : cleanRatio(percent / 100),
     })
   }
   const points = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date))
   if (!points.some((point) => point.value != null)) {
-    throw new Error(`Empty EPH labor series: ${key}`)
+    throw new Error(`Empty EPH series: ${key}`)
   }
   return validatePoints(points)
 }
 
+async function fetchLegacySeries<Row>(
+  key: SociedadSeriesKey,
+  splice: EphSplice<Row>,
+): Promise<SeriesBundle> {
+  const bundle = await fetchSociedadSeries(key)
+  return splice.normalizeLegacy
+    ? { ...bundle, points: splice.normalizeLegacy(bundle.points) }
+    : bundle
+}
+
 /**
- * datos.gob.ar up to 2016-T1 and ArgentinaDatos EPH from 2016-T2 on.
+ * datos.gob.ar before `spliceDate` and ArgentinaDatos EPH from then on.
  * Falls back to whichever source is available.
  */
-async function fetchLaborSeries(key: LaborSeriesKey): Promise<SeriesBundle> {
+async function fetchSplicedSeries<Row>(
+  key: SociedadSeriesKey,
+  splice: EphSplice<Row>,
+  percentOf: (row: Row) => number | null,
+): Promise<SeriesBundle> {
   const [legacy, current] = await Promise.allSettled([
-    fetchSociedadSeries(key),
-    fetchEphLaborPoints(key),
+    fetchLegacySeries(key, splice),
+    fetchEphPoints(key, splice, percentOf),
   ])
   if (current.status === 'rejected') {
     if (legacy.status === 'fulfilled') return legacy.value
-    throw new Error(`No labor series available: ${key}`, { cause: current.reason })
+    throw new Error(`No series available: ${key}`, { cause: current.reason })
   }
   const history =
     legacy.status === 'fulfilled'
-      ? legacy.value.points.filter((point) => point.date < LABOR_SPLICE_DATE)
+      ? legacy.value.points.filter((point) => point.date < splice.spliceDate)
       : []
   return {
     meta: {
       ...buildMeta(key),
-      agency: EPH_SOURCES.trabajoSeries.name,
-      apiUrl: EPH_SOURCES.trabajoSeries.url,
+      agency: splice.source.name,
+      apiUrl: splice.source.url,
     },
     points: [...history, ...current.value],
   }
 }
 
-/** Source badges for the labor bundles actually loaded. */
-export function laborSeriesSources(
-  ...bundles: Array<SeriesBundle | undefined>
-): Array<{ name: string; url: string }> {
-  const sources = new Map<string, { name: string; url: string }>()
+function fetchLaborSeries(key: keyof typeof LABOR_FIELDS): Promise<SeriesBundle> {
+  return fetchSplicedSeries(key, LABOR_SPLICE, (row) => row[LABOR_FIELDS[key]])
+}
+
+function fetchPovertySeries(key: keyof typeof POVERTY_FIELDS): Promise<SeriesBundle> {
+  return fetchSplicedSeries(key, POVERTY_SPLICE, (row) => row[POVERTY_FIELDS[key]])
+}
+
+/** Source badges for the spliced bundles actually loaded. */
+function splicedSources(
+  fallback: SeriesSource,
+  bundles: Array<SeriesBundle | undefined>,
+): SeriesSource[] {
+  const sources = new Map<string, SeriesSource>()
   for (const bundle of bundles) {
     if (bundle && !sources.has(bundle.meta.agency)) {
       sources.set(bundle.meta.agency, {
@@ -316,7 +400,19 @@ export function laborSeriesSources(
       })
     }
   }
-  return sources.size > 0 ? [...sources.values()] : [EPH_SOURCES.trabajoSeries]
+  return sources.size > 0 ? [...sources.values()] : [fallback]
+}
+
+export function laborSeriesSources(
+  ...bundles: Array<SeriesBundle | undefined>
+): SeriesSource[] {
+  return splicedSources(LABOR_SPLICE.source, bundles)
+}
+
+export function povertySeriesSources(
+  ...bundles: Array<SeriesBundle | undefined>
+): SeriesSource[] {
+  return splicedSources(POVERTY_SPLICE.source, bundles)
 }
 
 export async function fetchDesempleo(): Promise<SeriesBundle> {
@@ -332,11 +428,11 @@ export async function fetchEmpleo(): Promise<SeriesBundle> {
 }
 
 export async function fetchPobrezaPersonas(): Promise<SeriesBundle> {
-  return fetchSociedadSeries('pobrezaPersonas')
+  return fetchPovertySeries('pobrezaPersonas')
 }
 
 export async function fetchPobrezaHogares(): Promise<SeriesBundle> {
-  return fetchSociedadSeries('pobrezaHogares')
+  return fetchPovertySeries('pobrezaHogares')
 }
 
 export async function fetchLineaPobreza(): Promise<SeriesBundle> {

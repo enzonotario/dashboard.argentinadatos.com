@@ -1,10 +1,16 @@
 import type { SeriesStats } from '@/types/economia'
-import { formatSeriesDate } from '@/lib/date-granularity'
+import {
+  formatPeriodLong,
+  formatSeriesDate,
+  type PeriodGranularity,
+} from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 
 interface SeriesStatsStripProps {
   stats: SeriesStats
   unit?: string
+  /** Declared period of the series behind `stats`. */
+  period?: PeriodGranularity
   /** Format deltas as percent points when series is already %. */
   deltaAsAbsolute?: boolean
 }
@@ -23,6 +29,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 export function SeriesStatsStrip({
   stats,
   unit,
+  period,
   deltaAsAbsolute = true,
 }: SeriesStatsStripProps) {
   const fmt = (v: number | null) =>
@@ -38,7 +45,13 @@ export function SeriesStatsStrip({
       <Stat label="Último" value={fmt(stats.last)} />
       <Stat
         label="Fecha"
-        value={stats.lastDate ? formatSeriesDate(stats.lastDate, stats.dates) : '—'}
+        value={
+          !stats.lastDate
+            ? '—'
+            : period
+              ? formatPeriodLong(stats.lastDate, period)
+              : formatSeriesDate(stats.lastDate, stats.dates)
+        }
       />
       <Stat label="Δ 1M" value={fmtDelta(stats.delta1M)} />
       <Stat label="Δ 1A" value={fmtDelta(stats.delta1A)} />

@@ -1,3 +1,4 @@
+import { formatPeriodLong } from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 import type {
   EphIngresosDecilRow,
@@ -16,9 +17,7 @@ export const INGRESOS_TIPOS = [
 
 export function formatPeriodo(periodo: string | null | undefined): string {
   if (!periodo) return '—'
-  const match = /^(\d{4})-T([1-4])$/.exec(periodo)
-  if (!match) return periodo
-  return `T${match[2]} ${match[1]}`
+  return /^\d{4}-T[1-4]$/.test(periodo) ? formatPeriodLong(periodo, 'quarter') : periodo
 }
 
 export function periodoToChartDate(periodo: string): string {

@@ -2,39 +2,25 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { HistorialTable } from '@/components/tables/HistorialTable'
-import {
-  formatQuarter,
-  INDEC_FOOTNOTE,
-  quarterDate,
-} from '@/features/shared/quarterly-labor'
+import { PeriodCell } from '@/components/tables/PeriodCell'
+import { formatQuarter, quarterDate } from '@/features/shared/quarterly-labor'
 import { ProvisionalNote } from '@/features/shared/QuarterlyLaborUi'
 import { DetailPageShell } from '@/features/sociedad/components/DetailPageShell'
 import { MercadoTrabajoSections } from '@/features/sociedad/components/MercadoTrabajoSections'
 import { displayScale } from '@/features/sociedad/lib/display'
 import { provisionalMarker } from '@/features/sociedad/lib/mercado-trabajo'
 import { filterByRange, type ChartRange } from '@/features/sociedad/lib/range'
+import { spliceFootnote } from '@/features/sociedad/lib/splice-footnote'
 import { computeDetailStats, toDatedValues } from '@/features/sociedad/lib/stats'
 import { useActividad, useDesempleo, useEmpleo } from '@/hooks/sociedad'
 import { useMercadoTrabajoPerfil } from '@/hooks/sociedad/useMercadoTrabajo'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatNumber } from '@/lib/format'
 import { EPH_SOURCES } from '@/services/eph'
 import { LABOR_SPLICE_DATE, laborSeriesSources, numericPoints } from '@/services/sociedad'
 import type { SeriesBundle } from '@/types/sociedad'
 
 function usesEph(bundle: SeriesBundle | undefined): boolean {
   return bundle?.meta.apiUrl === EPH_SOURCES.trabajoSeries.url
-}
-
-function sourceFootnote(bundles: SeriesBundle[]): string | null {
-  if (bundles.length === 0) return null
-  const eph = bundles.filter(usesEph)
-  if (eph.length === 0) return 'Fuente: datos.gob.ar, con datos de INDEC.'
-  const spliced = eph.some((bundle) =>
-    bundle.points.some((point) => point.date < LABOR_SPLICE_DATE),
-  )
-  return spliced
-    ? `${INDEC_FOOTNOTE} Hasta 1T 2016, serie histórica de datos.gob.ar.`
-    : INDEC_FOOTNOTE
 }
 
 export function EmpleoPage() {
@@ -109,7 +95,9 @@ export function EmpleoPage() {
       {
         accessorKey: 'fecha',
         header: 'Fecha',
-        cell: ({ getValue }) => formatDate(getValue<string>()),
+        cell: ({ getValue }) => (
+          <PeriodCell value={getValue<string>()} period="quarter" />
+        ),
       },
       {
         accessorKey: 'desocupacion',
@@ -145,7 +133,11 @@ export function EmpleoPage() {
     (bundle): bundle is SeriesBundle => bundle != null,
   )
   const source = laborSeriesSources(...bundles)[0]!
-  const footnote = sourceFootnote(bundles)
+  const footnote = spliceFootnote(bundles, {
+    url: EPH_SOURCES.trabajoSeries.url,
+    date: LABOR_SPLICE_DATE,
+    historyEnd: '1T 2016',
+  })
   const hasEph = bundles.some(usesEph)
 
   const provisionalPeriods = useMemo(() => {
@@ -191,6 +183,7 @@ export function EmpleoPage() {
             height={320}
             dateGranularity="quarter"
             spacedQuarterLabels
+            showPeriodGaps
             provisionalDates={provisionalDates}
           />
           {provisionalPeriods.length > 0 ? (

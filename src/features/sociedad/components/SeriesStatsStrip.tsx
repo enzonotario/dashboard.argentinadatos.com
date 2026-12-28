@@ -1,10 +1,16 @@
 import type { DetailStats } from '@/features/sociedad/lib/stats'
-import { formatSeriesDate } from '@/lib/date-granularity'
+import {
+  formatPeriodLong,
+  formatSeriesDate,
+  type PeriodGranularity,
+} from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 
 interface SeriesStatsStripProps {
   stats: DetailStats
   unit?: string
+  /** Declared period of the series behind `stats`. */
+  period?: PeriodGranularity
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -18,7 +24,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   )
 }
 
-export function SeriesStatsStrip({ stats, unit }: SeriesStatsStripProps) {
+export function SeriesStatsStrip({ stats, unit, period }: SeriesStatsStripProps) {
   const fmt = (v: number | null) =>
     v == null ? '—' : `${formatNumber(v)}${unit ? ` ${unit}` : ''}`
   const fmtDelta = (v: number | null) => {
@@ -32,7 +38,13 @@ export function SeriesStatsStrip({ stats, unit }: SeriesStatsStripProps) {
       <Stat label="Último" value={fmt(stats.last)} />
       <Stat
         label="Fecha"
-        value={stats.lastDate ? formatSeriesDate(stats.lastDate, stats.dates) : '—'}
+        value={
+          !stats.lastDate
+            ? '—'
+            : period
+              ? formatPeriodLong(stats.lastDate, period)
+              : formatSeriesDate(stats.lastDate, stats.dates)
+        }
       />
       <Stat label="Δ prev." value={fmtDelta(stats.deltaPrev)} />
       <Stat label="Δ 1A" value={fmtDelta(stats.delta1A)} />

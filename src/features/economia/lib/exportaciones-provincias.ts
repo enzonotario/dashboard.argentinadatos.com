@@ -1,3 +1,4 @@
+import { formatPeriodLong } from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 import type {
   ComercioExteriorProvinciaAnual,
@@ -145,9 +146,8 @@ export function formatYearLabel(anio: number, provisorio: boolean): string {
 }
 
 export function formatSemesterLabel(periodo: string, provisorio: boolean): string {
-  const match = /^(\d{4})-S([12])$/.exec(periodo)
-  const label = match
-    ? `${match[2] === '1' ? '1.er' : '2.º'} semestre ${match[1]}`
+  const label = /^\d{4}-S[12]$/.test(periodo)
+    ? formatPeriodLong(periodo, 'semester')
     : periodo
   return provisorio ? `${label} (provisorio)` : label
 }

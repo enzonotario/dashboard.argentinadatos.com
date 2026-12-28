@@ -2,6 +2,7 @@ import type {
   TimeSeriesPoint,
   TimeSeriesTooltipItem,
 } from '@/components/charts/TimeSeriesChart'
+import { formatPeriodLong } from '@/lib/date-granularity'
 import { escapeHtml, formatNumber, formatPp } from '@/lib/format'
 
 export const YOY_LABEL = 'vs. mismo trimestre del año anterior'
@@ -12,8 +13,7 @@ const PERIOD_RE = /^(\d{4})-T([1-4])$/
 
 export function formatQuarter(period: string | null | undefined): string {
   if (!period) return '—'
-  const match = PERIOD_RE.exec(period)
-  return match ? `${match[2]}T ${match[1]}` : period
+  return PERIOD_RE.test(period) ? formatPeriodLong(period, 'quarter') : period
 }
 
 /** Same quarter of the previous year. */

@@ -229,6 +229,7 @@ export function BalanzaPagosPage() {
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
         <MapKpi
+          wrapText
           label={`Cuenta corriente, ${formatQuarter(latestBopFecha)}`}
           loading={bopLoading}
           displayValue={
@@ -248,6 +249,7 @@ export function BalanzaPagosPage() {
           panelKey="balanza-kpi-cuenta-corriente"
         />
         <MapKpi
+          wrapText
           label={`Bienes, ${formatQuarter(latestBopFecha)}`}
           loading={bopLoading}
           displayValue={
@@ -264,6 +266,7 @@ export function BalanzaPagosPage() {
           panelKey="balanza-kpi-bienes"
         />
         <MapKpi
+          wrapText
           label={`Variación de reservas, ${formatQuarter(latestBopFecha)}`}
           loading={bopLoading}
           displayValue={
@@ -283,6 +286,7 @@ export function BalanzaPagosPage() {
           panelKey="balanza-kpi-reservas"
         />
         <MapKpi
+          wrapText
           label={`Deuda externa bruta, ${formatQuarter(latestDeudaFecha)}`}
           loading={deudaLoading}
           displayValue={
@@ -301,6 +305,7 @@ export function BalanzaPagosPage() {
           panelKey="balanza-kpi-deuda"
         />
         <MapKpi
+          wrapText
           label={`PII neta, ${formatQuarter(latestPiiFecha)}`}
           loading={piiLoading}
           displayValue={
@@ -344,6 +349,7 @@ export function BalanzaPagosPage() {
             }
             sources={SOURCE_BOP}
             updatedAt={lastDataDate ?? undefined}
+            updatedAtPeriod="quarter"
             actions={
               <MapSegmentedToggle
                 label="Período"
@@ -359,6 +365,7 @@ export function BalanzaPagosPage() {
             <TimeSeriesChart
               series={cuentaChart}
               height={320}
+              dateGranularity={period === 'anual' ? 'year' : 'quarter'}
               formatValue={formatUsdMillions}
               yAxisFormatter={formatUsdMillionsAxis}
               xAxisYearLabels
@@ -438,6 +445,7 @@ export function BalanzaPagosPage() {
           >
             <TimeSeriesChart
               series={deudaChart}
+              dateGranularity="quarter"
               height={300}
               formatValue={formatUsdMillions}
               yAxisFormatter={formatUsdMillionsAxis}
@@ -500,6 +508,7 @@ export function BalanzaPagosPage() {
             piiChart.every((series) => series.data.length === 0)
           }
           sources={SOURCE_PII}
+          updatedAtPeriod="quarter"
           updatedAt={
             latestPiiFecha
               ? `${latestPiiFecha.slice(0, 4)}-${
@@ -516,6 +525,7 @@ export function BalanzaPagosPage() {
         >
           <TimeSeriesChart
             series={piiChart}
+            dateGranularity="quarter"
             height={300}
             formatValue={formatUsdMillions}
             yAxisFormatter={formatUsdMillionsAxis}

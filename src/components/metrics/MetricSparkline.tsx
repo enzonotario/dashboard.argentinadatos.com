@@ -2,6 +2,12 @@ import ReactEChartsCore from 'echarts-for-react/lib/core'
 import { useMemo } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
 import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
+import {
+  detectDateGranularity,
+  formatPeriodLong,
+  isPeriodGranularity,
+  type PeriodGranularity,
+} from '@/lib/date-granularity'
 import { formatDate, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -27,7 +33,7 @@ function hasIntradayTime(date: string): boolean {
   return h !== 0 || m !== 0 || s !== 0
 }
 
-type SparkGranularity = 'intraday' | 'daily' | 'monthly' | 'yearly'
+type SparkGranularity = 'intraday' | 'daily' | 'monthly' | 'yearly' | PeriodGranularity
 
 const DAY_MS = 86_400_000
 
@@ -46,6 +52,8 @@ function inferGranularity(points: SparkPoint[]): SparkGranularity {
   gaps.sort((a, b) => a - b)
   const median = gaps[Math.floor(gaps.length / 2)]!
   if (median >= 300) return 'yearly'
+  const period = detectDateGranularity(points.map((p) => p.date.slice(0, 10)))
+  if (isPeriodGranularity(period)) return period
   if (median >= 25) return 'monthly'
   return 'daily'
 }
@@ -59,6 +67,9 @@ function formatSparkDate(date: string, granularity: SparkGranularity): string {
         : formatDate(date, 'dd/MM/yyyy')
     case 'monthly':
       return formatDate(date, 'MM/yyyy')
+    case 'quarter':
+    case 'semester':
+      return formatPeriodLong(date, granularity)
     case 'yearly':
       return formatDate(date, 'yyyy')
     default:
