@@ -3,6 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { TimeSeriesChart } from '@/components/charts/TimeSeriesChart'
 import { HistorialTable } from '@/components/tables/HistorialTable'
 import { DetailPageShell } from '@/features/sociedad/components/DetailPageShell'
+import { MercadoTrabajoSections } from '@/features/sociedad/components/MercadoTrabajoSections'
 import { displayScale } from '@/features/sociedad/lib/display'
 import { filterByRange, type ChartRange } from '@/features/sociedad/lib/range'
 import { computeDetailStats, toDatedValues } from '@/features/sociedad/lib/stats'
@@ -145,6 +146,7 @@ export function EmpleoPage() {
           initialSorting={[{ id: 'fecha', desc: true }]}
         />
       }
+      extra={<MercadoTrabajoSections range={range} />}
     />
   )
 }

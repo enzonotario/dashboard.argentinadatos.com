@@ -133,6 +133,11 @@ export {
 } from '@/hooks/economia/use-mercado-cambios'
 export { useRigiProyectos, useRigiEvaluacion } from '@/hooks/economia/use-rigi'
 export {
+  useGeneracionIngresoMeta,
+  useGeneracionIngresoPuestos,
+  useGeneracionIngresoIngresos,
+} from '@/hooks/economia/use-generacion-ingreso'
+export {
   useEnergiaDemanda,
   useEnergiaGeneracion,
   useEnergiaRegiones,

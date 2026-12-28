@@ -10,3 +10,11 @@ export {
   useEphIngresosDeciles,
   useEphIngresosDesigualdad,
 } from '@/hooks/sociedad/useEphIngresos'
+export {
+  useMercadoTrabajoPerfil,
+  useMercadoTrabajoPoblacion,
+  useMercadoTrabajoGrupos,
+  useMercadoTrabajoOcupados,
+  useMercadoTrabajoDesocupados,
+  useMercadoTrabajoInformalidad,
+} from '@/hooks/sociedad/useMercadoTrabajo'

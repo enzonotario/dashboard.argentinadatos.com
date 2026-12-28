@@ -24,6 +24,8 @@ interface HistorialTableProps<T> {
   /** Initial column sort; header arrow reflects this until the user re-sorts. */
   initialSorting?: SortingState
   pageSize?: number
+  /** Render rows as stacked cards below the `md` breakpoint. */
+  mobileCards?: boolean
 }
 
 export function HistorialTable<T>({
@@ -32,6 +34,7 @@ export function HistorialTable<T>({
   className,
   initialSorting = [],
   pageSize = 50,
+  mobileCards = false,
 }: HistorialTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting)
 
@@ -56,7 +59,43 @@ export function HistorialTable<T>({
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
       <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-collapse text-left text-xs">
+        {mobileCards ? (
+          <ul className="md:hidden">
+            {table.getRowModel().rows.map((row) => {
+              const [first, ...rest] = row.getVisibleCells()
+              return (
+                <li key={row.id} className="border-border/60 border-b px-3 py-2 text-xs">
+                  {first ? (
+                    <div className="mb-1 font-medium">
+                      {flexRender(first.column.columnDef.cell, first.getContext())}
+                    </div>
+                  ) : null}
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
+                    {rest.map((cell) => {
+                      const header = cell.column.columnDef.header
+                      return (
+                        <div key={cell.id} className="min-w-0">
+                          <dt className="text-muted-foreground font-mono text-[9px] uppercase">
+                            {typeof header === 'string' ? header : cell.column.id}
+                          </dt>
+                          <dd className="font-mono tabular-nums">
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </dd>
+                        </div>
+                      )
+                    })}
+                  </dl>
+                </li>
+              )
+            })}
+          </ul>
+        ) : null}
+        <table
+          className={cn(
+            'w-full border-collapse text-left text-xs',
+            mobileCards && 'hidden md:table',
+          )}
+        >
           <thead className="bg-popover sticky top-0 z-10">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id} className="border-b">

@@ -1,4 +1,5 @@
 import ReactEChartsCore from 'echarts-for-react/lib/core'
+import type { CustomSeriesOption } from 'echarts/charts'
 import type { EChartsType } from 'echarts/core'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import echarts, { type EChartsOption } from '@/lib/echarts'
@@ -130,6 +131,13 @@ interface TimeSeriesChartProps {
    * Only series with a numeric value at `date` are passed.
    */
   tooltipFormatter?: (date: string, items: TimeSeriesTooltipItem[]) => string
+  /** Category dates shaded as provisional data. */
+  provisionalDates?: readonly string[]
+  /**
+   * Space quarter x-axis labels evenly so they never overlap on narrow charts.
+   * Default false keeps the standard coarse-date labels.
+   */
+  spacedQuarterLabels?: boolean
   /** Fired when a series point or bar is clicked. */
   onSeriesClick?: (seriesId: string, date: string) => void
 }
@@ -513,6 +521,8 @@ function TimeSeriesChartView({
   seriesEndImageSpread = true,
   presidentialBands: _presidentialBands = false,
   tooltipFormatter,
+  provisionalDates,
+  spacedQuarterLabels = false,
   onSeriesClick,
   mandatos,
   portraits,
@@ -775,6 +785,14 @@ function TimeSeriesChartView({
       !yearLabelIndexes && !monthLabelIndexes && coarseDateLabels
         ? monthAxisShownIndexes(categories, plotWidth)
         : null
+    let spacedIndexes: Set<number> | null = null
+    if (spacedQuarterLabels && categories.length > 0) {
+      const labelPx = 80
+      const maxLabels = Math.max(2, Math.floor(plotWidth / labelPx))
+      const step = Math.max(1, Math.ceil(categories.length / maxLabels))
+      spacedIndexes = new Set<number>()
+      for (let i = categories.length - 1; i >= 0; i -= step) spacedIndexes.add(i)
+    }
     const bandMarkArea =
       mandatos.length > 0
         ? presidentialBandsMarkArea(mandatos, categories, {
@@ -784,6 +802,48 @@ function TimeSeriesChartView({
             plotWidth,
           })
         : undefined
+
+    const provisionalSet = new Set(provisionalDates ?? [])
+    const provisionalIndexes = categories.flatMap((date, index) =>
+      provisionalSet.has(date) ? [index] : [],
+    )
+    const firstProvisional = provisionalIndexes[0]
+    const renderProvisional: NonNullable<CustomSeriesOption['renderItem']> = (
+      params,
+      api,
+    ) => {
+      const index = provisionalIndexes[params.dataIndex]
+      if (index == null) return null
+      const grid = params.coordSys as unknown as {
+        x: number
+        y: number
+        width: number
+        height: number
+      }
+      const center = api.coord([index, 0])[0] ?? grid.x
+      const size = api.size?.([1, 0])
+      const band = Array.isArray(size) ? Number(size[0]) : 8
+      const left = Math.max(grid.x, center - band / 2)
+      const right = Math.min(grid.x + grid.width, center + band / 2)
+      const children: object[] = [
+        {
+          type: 'rect',
+          shape: { x: left, y: grid.y, width: right - left, height: grid.height },
+          style: { fill: tokens.muted, opacity: 0.14 },
+        },
+      ]
+      if (index === firstProvisional) {
+        children.push({
+          type: 'line',
+          shape: { x1: left, y1: grid.y, x2: left, y2: grid.y + grid.height },
+          style: { stroke: tokens.muted, lineWidth: 1, lineDash: [3, 3] },
+        })
+      }
+      return {
+        type: 'group',
+        children,
+      } as ReturnType<NonNullable<CustomSeriesOption['renderItem']>>
+    }
 
     return {
       animation: false,
@@ -832,6 +892,7 @@ function TimeSeriesChartView({
                     seriesName?: unknown
                     value?: unknown
                   }
+                  if (row.value == null) continue
                   const n = typeof row.value === 'number' ? row.value : Number(row.value)
                   if (!Number.isFinite(n) || typeof row.seriesName !== 'string') continue
                   if (!row.seriesName) continue
@@ -883,27 +944,35 @@ function TimeSeriesChartView({
           fontSize: 10,
           fontFamily: 'IBM Plex Mono, monospace',
           hideOverlap: true,
-          ...(yearLabelIndexes
+          ...(spacedIndexes
             ? {
-                interval: (index: number) => yearLabelIndexes.has(index),
-                formatter: (value: string) => String(value).slice(0, 4),
+                alignMinLabel: 'left' as const,
+                alignMaxLabel: 'right' as const,
+                interval: (index: number) => spacedIndexes.has(index),
+                formatter: (value: string) =>
+                  formatCategoryDate(String(value), resolvedGranularity),
               }
-            : monthLabelIndexes
+            : yearLabelIndexes
               ? {
-                  hideOverlap: false,
-                  interval: (index: number) => monthLabelIndexes.has(index),
-                  formatter: formatMonthCategory,
+                  interval: (index: number) => yearLabelIndexes.has(index),
+                  formatter: (value: string) => String(value).slice(0, 4),
                 }
-              : coarseLabelIndexes
+              : monthLabelIndexes
                 ? {
                     hideOverlap: false,
-                    interval: (index: number) => coarseLabelIndexes.has(index),
-                    formatter: (value: string) =>
-                      formatCategoryDate(String(value), resolvedGranularity),
+                    interval: (index: number) => monthLabelIndexes.has(index),
+                    formatter: formatMonthCategory,
                   }
-                : monthlyCategories
-                  ? { formatter: formatMonthCategory }
-                  : {}),
+                : coarseLabelIndexes
+                  ? {
+                      hideOverlap: false,
+                      interval: (index: number) => coarseLabelIndexes.has(index),
+                      formatter: (value: string) =>
+                        formatCategoryDate(String(value), resolvedGranularity),
+                    }
+                  : monthlyCategories
+                    ? { formatter: formatMonthCategory }
+                    : {}),
         },
         axisLine: { lineStyle: { color: tokens.border } },
         axisTick: { show: false },
@@ -1049,6 +1118,23 @@ function TimeSeriesChartView({
           markPoint,
         }
       }),
+      ...(provisionalIndexes.length > 0
+        ? [
+            {
+              id: '__provisional__',
+              name: '',
+              type: 'custom' as const,
+              coordinateSystem: 'cartesian2d' as const,
+              data: provisionalIndexes.map((index) => [index]),
+              encode: { x: 0 },
+              silent: true,
+              clip: true,
+              tooltip: { show: false },
+              z: 10,
+              renderItem: renderProvisional,
+            },
+          ]
+        : []),
       ...(bandMarkArea
         ? [
             {
@@ -1083,6 +1169,8 @@ function TimeSeriesChartView({
     xAxisMonthLabels,
     dateGranularity,
     tooltipFormatter,
+    provisionalDates,
+    spacedQuarterLabels,
     height,
     hasEndImages,
     seriesEndImages,

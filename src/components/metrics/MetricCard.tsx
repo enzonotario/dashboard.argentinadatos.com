@@ -62,6 +62,13 @@ interface MetricCardProps {
   /** @deprecated Prefer `sources` — kept for explicit override of capture footer names. */
   sourceNames?: string[]
   disableShare?: boolean
+  /**
+   * Wrap long labels and footers and move the change below the value.
+   * Default false keeps the compact single-line layout.
+   */
+  wrapText?: boolean
+  /** Preformatted change text (e.g. one fixed decimal). */
+  changeFormatted?: string
 }
 
 export function MetricCard({
@@ -88,6 +95,8 @@ export function MetricCard({
   sources,
   sourceNames: sourceNamesProp,
   disableShare = false,
+  wrapText = false,
+  changeFormatted,
 }: MetricCardProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const [embedOpen, setEmbedOpen] = useState(false)
@@ -138,10 +147,20 @@ export function MetricCard({
         className,
       )}
     >
-      <div className="flex min-w-0 items-center justify-between gap-1">
+      <div
+        className={cn(
+          'flex min-w-0 items-center justify-between gap-1',
+          wrapText && 'items-start',
+        )}
+      >
         <div className="flex min-w-0 items-center gap-1.5">
           {leading}
-          <div className="text-muted-foreground truncate font-mono text-[10px] tracking-wider uppercase">
+          <div
+            className={cn(
+              'text-muted-foreground truncate font-mono text-[10px] tracking-wider uppercase',
+              wrapText && 'leading-snug whitespace-normal',
+            )}
+          >
             <GlossaryText text={label} />
           </div>
         </div>
@@ -157,7 +176,12 @@ export function MetricCard({
           {shareDisabled ? null : <PanelMoreButton handlers={handlers} />}
         </div>
       </div>
-      <div className="flex min-w-0 items-end justify-between gap-2">
+      <div
+        className={cn(
+          'flex min-w-0 items-end justify-between gap-2',
+          wrapText && 'flex-col items-start',
+        )}
+      >
         <MetricValue
           value={value}
           format={format}
@@ -166,7 +190,12 @@ export function MetricCard({
           className={stale ? 'text-muted-foreground' : undefined}
         />
         {typeof change === 'number' && !stale ? (
-          <div className="flex shrink-0 flex-col items-end gap-0.5">
+          <div
+            className={cn(
+              'flex shrink-0 flex-col items-end gap-0.5',
+              wrapText && 'max-w-full shrink flex-row flex-wrap items-center gap-x-1.5',
+            )}
+          >
             <div className="flex items-center gap-1">
               {typeof changePoints === 'number' ? (
                 <MetricChange
@@ -182,10 +211,16 @@ export function MetricCard({
                 asRatio={changeAsRatio}
                 invert={changeInvert}
                 suffix={changeSuffix}
+                formatted={changeFormatted}
               />
             </div>
             {changeLabel ? (
-              <span className="text-muted-foreground font-mono text-[9px] whitespace-nowrap">
+              <span
+                className={cn(
+                  'text-muted-foreground font-mono text-[9px] whitespace-nowrap',
+                  wrapText && 'leading-snug whitespace-normal',
+                )}
+              >
                 {changeLabel}
               </span>
             ) : null}
@@ -198,15 +233,23 @@ export function MetricCard({
         </div>
       ) : null}
       {showFooter ? (
-        <div className="mt-auto flex min-w-0 shrink-0 items-center gap-1.5">
+        <div
+          className={cn(
+            'mt-auto flex min-w-0 shrink-0 items-center gap-1.5',
+            wrapText && 'flex-col items-start',
+          )}
+        >
           {footer ? (
             <div
-              className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-[10px] whitespace-nowrap"
+              className={cn(
+                'text-muted-foreground min-w-0 flex-1 truncate font-mono text-[10px] whitespace-nowrap',
+                wrapText && 'leading-snug whitespace-normal',
+              )}
               title={footerTitle ?? (typeof footer === 'string' ? footer : undefined)}
             >
               {footer}
             </div>
-          ) : (
+          ) : wrapText ? null : (
             <div className="min-w-0 flex-1" />
           )}
           {badgeSources.length > 0 ? (

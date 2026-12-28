@@ -189,6 +189,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/puestos-trabajo',
+    load: () =>
+      import('@/features/economia/PuestosTrabajoPage').then((m) => ({
+        default: m.PuestosTrabajoPage,
+      })),
+  },
+  {
     path: '/economia/balanza-pagos',
     load: () =>
       import('@/features/economia/BalanzaPagosPage').then((m) => ({

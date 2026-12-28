@@ -177,6 +177,17 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'emisivo',
     'mapa',
   ],
+  '/economia/puestos-trabajo': [
+    'empleo',
+    'asalariados',
+    'registrados',
+    'informalidad',
+    'participacion salarial',
+    'generacion del ingreso',
+    'valor agregado',
+    'sectores',
+    'indec',
+  ],
   '/economia/rigi': [
     'rigi',
     'grandes inversiones',
@@ -291,7 +302,15 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'apuestas',
     'presidente',
   ],
-  '/sociedad/empleo': ['desempleo', 'desocupacion', 'trabajo'],
+  '/sociedad/empleo': [
+    'desempleo',
+    'desocupacion',
+    'trabajo',
+    'informalidad',
+    'subocupacion',
+    'mercado de trabajo',
+    'eph',
+  ],
   '/sociedad/pobreza': ['indigencia'],
   '/sociedad/distribucion-ingreso': [
     'gini',
@@ -1130,6 +1149,30 @@ function registerBlocks(): SearchEntry[] {
       keywords: ['turismo', 'via', 'aerea', 'terrestre'],
     },
   ])
+  add('card', '/economia/puestos-trabajo', 'Puestos de trabajo', [
+    { title: 'Puestos de trabajo', panelKey: 'puestos-kpi-total' },
+    { title: 'Asalariados registrados', panelKey: 'puestos-kpi-registrados' },
+    { title: 'Asalariados no registrados', panelKey: 'puestos-kpi-no-registrados' },
+    { title: 'No asalariados', panelKey: 'puestos-kpi-no-asalariados' },
+    {
+      title: 'Participación salarial en el valor agregado',
+      panelKey: 'puestos-kpi-participacion-salarial',
+    },
+  ])
+  add('panel', '/economia/puestos-trabajo', 'Puestos de trabajo', [
+    { title: 'Puestos de trabajo por tipo', panelKey: 'puestos-serie-tipo' },
+    {
+      title: 'Participación salarial',
+      panelKey: 'puestos-participacion-salarial',
+      keywords: ['valor agregado', 'remuneracion'],
+    },
+    {
+      title: 'Ranking de sectores',
+      panelKey: 'puestos-ranking-sectores',
+      keywords: ['sector', 'no registrados'],
+    },
+    { title: 'Detalle de sectores', panelKey: 'puestos-detalle-sectores' },
+  ])
   add('card', '/economia/rigi', 'RIGI', [
     { title: 'Proyectos aprobados', panelKey: 'rigi-kpi-aprobados' },
     { title: 'Inversión aprobada', panelKey: 'rigi-kpi-inversion' },
@@ -1665,7 +1708,39 @@ function registerBlocks(): SearchEntry[] {
     'Salarios',
     'Indicadores sociales',
   ])
-  add('panel', '/sociedad/empleo', 'Empleo', ['Empleo'])
+  add('card', '/sociedad/empleo', 'Empleo', [
+    { title: 'Personas desocupadas', panelKey: 'empleo-kpi-desocupadas' },
+    { title: 'Personas ocupadas', panelKey: 'empleo-kpi-ocupadas' },
+    { title: 'Tasa de informalidad', panelKey: 'empleo-kpi-informalidad' },
+    { title: 'Subocupación', panelKey: 'empleo-kpi-subocupacion' },
+  ])
+  add('panel', '/sociedad/empleo', 'Empleo', [
+    'Empleo',
+    {
+      title: 'Desocupación por grupo',
+      panelKey: 'empleo-desocupacion-grupos',
+      keywords: ['sexo', 'edad', 'mujeres', 'varones'],
+    },
+    {
+      title: 'Evolución de la desocupación por sexo y edad',
+      panelKey: 'empleo-desocupacion-grupos-serie',
+    },
+    { title: 'Evolución de la informalidad', panelKey: 'empleo-informalidad-serie' },
+    {
+      title: 'Informalidad por categoría ocupacional',
+      panelKey: 'empleo-informalidad-categorias',
+    },
+    {
+      title: 'Perfil de las personas ocupadas',
+      panelKey: 'empleo-perfil-ocupados',
+      keywords: ['rama', 'nivel educativo', 'calificacion'],
+    },
+    {
+      title: 'Perfil de las personas desocupadas',
+      panelKey: 'empleo-perfil-desocupados',
+      keywords: ['busqueda de empleo'],
+    },
+  ])
   add('panel', '/sociedad/pobreza', 'Pobreza', [
     'Pobreza',
     'Líneas de pobreza e indigencia',
