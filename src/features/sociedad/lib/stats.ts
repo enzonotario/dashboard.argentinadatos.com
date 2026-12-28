@@ -1,4 +1,4 @@
-import { subMonths, subYears } from 'date-fns'
+import { format, subYears } from 'date-fns'
 import { parsePointDate } from '@/features/sociedad/lib/range'
 
 export interface DatedValue {
@@ -9,30 +9,32 @@ export interface DatedValue {
 export interface DetailStats {
   last: number | null
   lastDate: string | null
-  delta1M: number | null
+  /** Change against the previous published point. */
+  deltaPrev: number | null
+  /** Change against the point one year before the last one. */
   delta1A: number | null
   min: number | null
   max: number | null
   dates?: string[]
 }
 
-function findNear(points: DatedValue[], target: Date): DatedValue | null {
-  if (points.length === 0) return null
-  const targetKey = target.toISOString().slice(0, 10)
+/** Latest point on or before the target date, if any. */
+function findAtOrBefore(points: DatedValue[], target: Date): DatedValue | null {
+  const targetKey = format(target, 'yyyy-MM-dd')
   let best: DatedValue | null = null
   for (const p of points) {
     if (p.date <= targetKey) best = p
     else break
   }
-  return best ?? points[0] ?? null
+  return best
 }
 
-export function computeDetailStats(points: DatedValue[], now = new Date()): DetailStats {
+export function computeDetailStats(points: DatedValue[]): DetailStats {
   if (points.length === 0) {
     return {
       last: null,
       lastDate: null,
-      delta1M: null,
+      deltaPrev: null,
       delta1A: null,
       min: null,
       max: null,
@@ -41,12 +43,13 @@ export function computeDetailStats(points: DatedValue[], now = new Date()): Deta
   }
   const last = points[points.length - 1]!
   const values = points.map((p) => p.value)
-  const ref1M = findNear(points, subMonths(now, 1))
-  const ref1A = findNear(points, subYears(now, 1))
+  const previous = points[points.length - 2] ?? null
+  const lastDate = parsePointDate(last.date)
+  const ref1A = lastDate ? findAtOrBefore(points, subYears(lastDate, 1)) : null
   return {
     last: last.value,
     lastDate: last.date,
-    delta1M: ref1M ? last.value - ref1M.value : null,
+    deltaPrev: previous ? last.value - previous.value : null,
     delta1A: ref1A ? last.value - ref1A.value : null,
     min: Math.min(...values),
     max: Math.max(...values),

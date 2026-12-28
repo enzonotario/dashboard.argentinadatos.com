@@ -34,7 +34,7 @@ export function SeriesStatsStrip({ stats, unit }: SeriesStatsStripProps) {
         label="Fecha"
         value={stats.lastDate ? formatSeriesDate(stats.lastDate, stats.dates) : '—'}
       />
-      <Stat label="Δ prev." value={fmtDelta(stats.delta1M)} />
+      <Stat label="Δ prev." value={fmtDelta(stats.deltaPrev)} />
       <Stat label="Δ 1A" value={fmtDelta(stats.delta1A)} />
       <Stat label="Mín" value={fmt(stats.min)} />
       <Stat label="Máx" value={fmt(stats.max)} />
