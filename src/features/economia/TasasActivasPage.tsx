@@ -509,6 +509,11 @@ export function TasasActivasPage() {
           unit: '% TNA',
           lastDataDate: lastUpdated,
         }}
+        dates={
+          personalesStats.lastDate || adelantosEmpStats.lastDate
+            ? undefined
+            : monthlyDates
+        }
       />
       <p className="text-muted-foreground font-mono text-[10px]">
         {BCRA_SERIES_FOOTNOTE}

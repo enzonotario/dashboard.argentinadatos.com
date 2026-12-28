@@ -37,6 +37,7 @@ export function ConfianzaGobiernoPanel() {
       sourceName={query.data?.source.name}
       sourceUrl={query.data?.source.url}
       updatedAt={query.data?.updatedAt}
+      updatedAtPeriod="month"
       tabs={TABS}
       activeTab={modo}
       onTabChange={(id) => setModo(id as ConfianzaModo)}

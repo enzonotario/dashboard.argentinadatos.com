@@ -1,4 +1,4 @@
-import { formatPeriodLong, periodFromFrequency } from '@/lib/date-granularity'
+import { formatCategoryDate, labelFromFrequency } from '@/lib/date-granularity'
 import { formatDate, formatDateTime } from '@/lib/format'
 import type { DatasetDefinition } from '@/features/datasets/catalog'
 
@@ -11,7 +11,7 @@ interface DatasetMetaBlockProps {
 }
 
 export function DatasetMetaBlock({ dataset, lastDataDate, fetchedAt }: DatasetMetaBlockProps) {
-  const period = periodFromFrequency(dataset.frequency)
+  const period = labelFromFrequency(dataset.frequency)
   return (
     <dl className="text-muted-foreground grid gap-2 font-mono text-[10px] sm:grid-cols-2 lg:grid-cols-3">
       <MetaItem label="Agencia" value={dataset.agency} />
@@ -26,7 +26,7 @@ export function DatasetMetaBlock({ dataset, lastDataDate, fetchedAt }: DatasetMe
           !lastDataDate
             ? '—'
             : period
-              ? formatPeriodLong(lastDataDate, period)
+              ? formatCategoryDate(lastDataDate, period)
               : formatDate(lastDataDate)
         }
       />

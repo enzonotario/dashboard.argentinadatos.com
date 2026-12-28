@@ -6,7 +6,7 @@ import { DashboardTable } from '@/components/tables/DashboardTable'
 import { PeriodCell } from '@/components/tables/PeriodCell'
 import { useRemCatalog, useRemMes, useRemUltimo } from '@/hooks/economia'
 import { CAPTURE_EXCLUDE_ATTR } from '@/lib/panel-capture'
-import { formatPeriodLong } from '@/lib/date-granularity'
+import { formatMonthYear, formatPeriodLong } from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 import {
   REM_IPC_INDICADOR,
@@ -202,7 +202,7 @@ export function RemDashboardPanel() {
       panelKey={REM_DASHBOARD_PANEL_KEY}
       description={
         informe
-          ? `Informe ${informe}${fecha ? ` · ${fecha}` : ''}`
+          ? `Informe ${informe}${fecha ? ` · ${formatMonthYear(fecha)}` : ''}`
           : 'Expectativas de mercado del último informe o de un mes histórico'
       }
       loading={active.isLoading || catalog.isLoading}
@@ -211,6 +211,7 @@ export function RemDashboardPanel() {
       sourceName={active.data?.source.name}
       sourceUrl={active.data?.source.url}
       updatedAt={fecha ?? undefined}
+      updatedAtPeriod="month"
       actions={
         <label
           className="text-muted-foreground flex items-center gap-1.5 font-mono text-[10px] uppercase"

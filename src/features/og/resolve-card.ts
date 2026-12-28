@@ -1,7 +1,8 @@
 import {
-  formatPeriodLong,
-  periodFromFrequency,
-  type PeriodGranularity,
+  formatCategoryDate,
+  formatMonthYear,
+  labelFromFrequency,
+  type LabelGranularity,
 } from '@/lib/date-granularity'
 import { formatDate, formatCompact, formatNumber, formatChange, formatCurrency, formatUsdTrade } from '@/lib/format'
 import { memoFetch } from '@/features/og/cache'
@@ -167,10 +168,10 @@ function clipLabel(label: string, max = 26): string {
   return label.length > max ? `${label.slice(0, max - 1)}…` : label
 }
 
-function periodLabel(points: OgSparkPoint[], period?: PeriodGranularity): string {
+function periodLabel(points: OgSparkPoint[], period?: LabelGranularity): string {
   if (points.length < 2) return ''
   const format = (date: string) =>
-    period ? formatPeriodLong(date, period) : formatDate(date)
+    period ? formatCategoryDate(date, period) : formatDate(date)
   const first = format(points[0]!.date)
   const last = format(points[points.length - 1]!.date)
   return `${first} – ${last} · ${points.length} pts`
@@ -225,7 +226,7 @@ function kpiFromTile(tile: OgTile): OgKpiBlock | undefined {
 function seriesFromTile(
   tile: OgTile,
   format: (n: number) => string = (n) => formatNumber(n),
-  period?: PeriodGranularity,
+  period?: LabelGranularity,
 ): OgCard | null {
   if (tile.kind === 'sparkline' && tile.points.length >= 2) {
     const mm = minMaxText(tile.points, format)
@@ -298,6 +299,17 @@ const SERIES_METRIC: Record<
   badlar: 'badlar',
 }
 
+/** Declared period of the OG series that are not daily. */
+const SERIES_PERIOD: Partial<Record<OgSeriesSelector, LabelGranularity>> = {
+  'inflacion-mensual': 'month',
+  'inflacion-yoy': 'month',
+  'emae-yoy': 'month',
+  'fiscal-primario': 'month',
+  desempleo: 'quarter',
+  pobreza: 'semester',
+  poblacion: 'year',
+}
+
 async function resolveSeriesSelector(
   selector: OgSeriesSelector,
   points: number,
@@ -340,8 +352,7 @@ async function resolveSeriesSelector(
       : selector === 'poblacion' || selector === 'fiscal-primario'
         ? formatCompact
         : (n: number) => formatNumber(n)
-  const period =
-    selector === 'desempleo' ? 'quarter' : selector === 'pobreza' ? 'semester' : undefined
+  const period = SERIES_PERIOD[selector]
   const card = seriesFromTile(tile, format, period)
   if (
     card?.kind === 'series' &&
@@ -375,7 +386,7 @@ async function resolveConfianza(n: number): Promise<OgCard | null> {
     },
     points: pts,
     stroke: '#a855f7',
-    periodLabel: periodLabel(pts),
+    periodLabel: periodLabel(pts, 'month'),
     ...mm,
   }
 }
@@ -417,7 +428,7 @@ async function resolveRemIpc(n: number): Promise<OgCard | null> {
     },
     points: sliced,
     stroke: '#d97706',
-    periodLabel: `REM · ${periodLabel(sliced)}`,
+    periodLabel: `REM · ${periodLabel(sliced, 'month')}`,
     ...mm,
   }
 }
@@ -524,7 +535,7 @@ async function resolveIpcVm(n: number): Promise<OgCard | null> {
     },
     points,
     stroke: '#8b5cf6',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'month'),
     ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
@@ -561,7 +572,7 @@ async function resolveAlimentosVm(n: number): Promise<OgCard | null> {
     },
     points,
     stroke: '#16a34a',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'month'),
     ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
@@ -587,7 +598,7 @@ async function resolveCanastasCbt(n: number): Promise<OgCard | null> {
     },
     points,
     stroke: '#d97706',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'month'),
     ...minMaxText(points, (v) => formatCurrency(v)),
   }
 }
@@ -608,11 +619,11 @@ async function resolveConsumoReales(n: number): Promise<OgCard | null> {
       unit: 'índice 2017=100',
       changeText: yoy == null ? undefined : formatSignedPct(yoy),
       changeTone: yoy == null ? 'flat' : yoy > 0 ? 'up' : yoy < 0 ? 'down' : 'flat',
-      caption: last.fecha.slice(0, 7),
+      caption: formatMonthYear(last.fecha),
     },
     points,
     stroke: '#2563eb',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'month'),
     ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
@@ -635,7 +646,7 @@ async function resolveIpiManufactureroYoy(n: number): Promise<OgCard | null> {
   return {
     kind: 'series',
     kpi: {
-      label: `IPI manufacturero · ${last.fecha}`,
+      label: `IPI manufacturero · ${formatMonthYear(last.fecha)}`,
       valueText: yoy == null ? '—' : formatSignedPct(yoy),
       changeText: yoy == null ? undefined : formatSignedPct(yoy),
       changeTone: yoy == null ? 'flat' : yoy > 0 ? 'up' : yoy < 0 ? 'down' : 'flat',
@@ -643,7 +654,7 @@ async function resolveIpiManufactureroYoy(n: number): Promise<OgCard | null> {
     },
     points,
     stroke: '#0f766e',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'month'),
     ...minMaxText(points, (v) => formatSignedPct(v)),
   }
 }
@@ -664,7 +675,7 @@ async function resolveSipmIpimYoy(n: number): Promise<OgCard | null> {
   return {
     kind: 'series',
     kpi: {
-      label: `IPIM · ${last.fecha}`,
+      label: `IPIM · ${formatMonthYear(last.fecha)}`,
       valueText: yoy == null ? '—' : formatSignedPct(yoy),
       changeText: yoy == null ? undefined : formatSignedPct(yoy),
       changeTone: yoy == null ? 'flat' : yoy > 0 ? 'up' : yoy < 0 ? 'down' : 'flat',
@@ -672,7 +683,7 @@ async function resolveSipmIpimYoy(n: number): Promise<OgCard | null> {
     },
     points,
     stroke: '#0f766e',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'month'),
     ...minMaxText(points, (v) => formatSignedPct(v)),
   }
 }
@@ -705,7 +716,7 @@ async function resolvePbgProvincias(n: number): Promise<OgCard | null> {
     },
     points,
     stroke: '#0f766e',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'year'),
     ...minMaxText(points, (v) =>
       v.toLocaleString('es-AR', { maximumFractionDigits: 1 }),
     ),
@@ -742,7 +753,7 @@ async function resolveExportacionesProvincias(n: number): Promise<OgCard | null>
     },
     points,
     stroke: '#2563eb',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'year'),
     ...minMaxText(points, (v) => formatUsdTrade(v)),
   }
 }
@@ -777,7 +788,7 @@ async function resolveComercioExteriorExportaciones(n: number): Promise<OgCard |
     },
     points,
     stroke: '#2563eb',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'year'),
     ...minMaxText(points, (v) => formatUsdTrade(v)),
   }
 }
@@ -824,7 +835,7 @@ async function resolveSalarioReal(n: number): Promise<OgCard | null> {
     },
     points,
     stroke: '#0f766e',
-    periodLabel: periodLabel(points),
+    periodLabel: periodLabel(points, 'month'),
     ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
@@ -869,13 +880,17 @@ async function resolveMultiSeries(
     }
     if (!series.length) return null
     if (series.length === 1) {
-      return seriesFromTile(mensual?.kind === 'sparkline' ? mensual : yoy!)
+      return seriesFromTile(
+        mensual?.kind === 'sparkline' ? mensual : yoy!,
+        undefined,
+        'month',
+      )
     }
     return {
       kind: 'multiSeries',
       kpi: mensual ? kpiFromTile(mensual) : undefined,
       series,
-      periodLabel: periodLabel(series[0]!.points),
+      periodLabel: periodLabel(series[0]!.points, 'month'),
     }
   }
 
@@ -1755,7 +1770,7 @@ function datasetNumericSeries(rows: DatasetRow[], chartKeys?: string[]): OgSpark
     .map((r) => ({ date: String(r.fecha), value: r[key] as number }))
 }
 
-function rowLabel(row: DatasetRow, period?: PeriodGranularity): string {
+function rowLabel(row: DatasetRow, period?: LabelGranularity): string {
   for (const key of [
     'nombre',
     'ticker',
@@ -1769,7 +1784,7 @@ function rowLabel(row: DatasetRow, period?: PeriodGranularity): string {
     const value = row[key]
     if (typeof value === 'string' && value.trim()) return value
   }
-  return period ? formatPeriodLong(String(row.fecha), period) : String(row.fecha)
+  return period ? formatCategoryDate(String(row.fecha), period) : String(row.fecha)
 }
 
 async function resolveDatasetSeries(
@@ -1808,7 +1823,7 @@ async function resolveDatasetSeries(
     },
     points,
     stroke: '#2563eb',
-    periodLabel: periodLabel(points, periodFromFrequency(dataset.frequency)),
+    periodLabel: periodLabel(points, labelFromFrequency(dataset.frequency)),
     ...mm,
   }
 }
@@ -1837,7 +1852,7 @@ async function resolveDatasetRanking(
   const items = ranked.slice(0, top).map((r) => {
     const value = r[numericKey] as number
     return {
-      label: clipLabel(rowLabel(r, periodFromFrequency(dataset.frequency)), 24),
+      label: clipLabel(rowLabel(r, labelFromFrequency(dataset.frequency)), 24),
       value: Math.abs(value) || 0.0001,
       note: formatNumber(value),
     }

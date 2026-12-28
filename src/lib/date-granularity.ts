@@ -5,6 +5,9 @@ export type DateGranularity = 'day' | 'month' | 'quarter' | 'semester' | 'year'
 /** Granularities shown as a named period of the year. */
 export type PeriodGranularity = Extract<DateGranularity, 'quarter' | 'semester'>
 
+/** Declared granularity whose observation dates are shown without a day. */
+export type LabelGranularity = Exclude<DateGranularity, 'day'>
+
 const MONTH_SHORT = [
   'ene',
   'feb',
@@ -272,11 +275,19 @@ export function granularityFromFrequency(
 ): DateGranularity | null {
   if (!frequency) return null
   const normalized = frequency.trim().toLowerCase()
-  if (normalized === 'mensual') return 'month'
+  if (normalized === 'r/p1m' || /^mensual(?: \(.+\))?$/.test(normalized)) return 'month'
   if (normalized === 'trimestral') return 'quarter'
   if (normalized === 'semestral') return 'semester'
-  if (normalized === 'anual') return 'year'
+  if (/^anual(?: \(.+\))?$/.test(normalized)) return 'year'
   return null
+}
+
+/** Month, quarter, semester or year declared by a frequency string, if any. */
+export function labelFromFrequency(
+  frequency: string | null | undefined,
+): LabelGranularity | undefined {
+  const granularity = granularityFromFrequency(frequency)
+  return granularity && granularity !== 'day' ? granularity : undefined
 }
 
 /** Quarter or semester declared by a frequency string, if any. */
@@ -293,14 +304,9 @@ export function formatFrequencyDate(
   dates?: readonly string[] | null,
 ): string {
   if (!value) return '—'
-  const granularity = granularityFromFrequency(frequency)
-  // A declared quarter or semester wins over detection on a short date list.
-  if (isPeriodGranularity(granularity) && !hasClockTime(value)) {
-    return formatPeriodLong(value, granularity)
-  }
+  const granularity = labelFromFrequency(frequency)
+  // A declared frequency wins over detection on the date list.
+  if (granularity && !hasClockTime(value)) return formatCategoryDate(value, granularity)
   if (dates && dates.length > 0) return formatSeriesDate(value, dates)
-  if (granularity && granularity !== 'day' && !hasClockTime(value)) {
-    return formatCategoryDate(value, granularity)
-  }
   return formatDate(value)
 }

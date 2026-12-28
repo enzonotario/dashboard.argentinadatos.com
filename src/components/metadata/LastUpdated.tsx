@@ -1,7 +1,7 @@
 import {
-  formatPeriodLong,
+  formatCategoryDate,
   formatSeriesDate,
-  type PeriodGranularity,
+  type LabelGranularity,
 } from '@/lib/date-granularity'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -15,8 +15,8 @@ interface LastUpdatedProps {
   label?: string
   /** Series observation dates; monthly series render as month + year. */
   dates?: readonly string[]
-  /** Declared period of `date`, shown as "2° trimestre 2026". */
-  period?: PeriodGranularity
+  /** Declared period of `date`, shown as "sep 2026", "2° trimestre 2026" or "2026". */
+  period?: LabelGranularity
 }
 
 export function LastUpdated({
@@ -33,7 +33,7 @@ export function LastUpdated({
     : showTime
       ? formatDateTime(date)
       : period && typeof date === 'string'
-        ? formatPeriodLong(date, period)
+        ? formatCategoryDate(date, period)
         : formatSeriesDate(date, dates)
 
   return (

@@ -12,7 +12,7 @@ import { filterByRange, type ChartRange } from '@/features/sociedad/lib/range'
 import { spliceFootnote } from '@/features/sociedad/lib/splice-footnote'
 import { computeDetailStats, toDatedValues } from '@/features/sociedad/lib/stats'
 import { useLineaIndigencia, useLineaPobreza, usePobreza } from '@/hooks/sociedad'
-import { formatCurrency, formatDate, formatNumber } from '@/lib/format'
+import { formatCurrency, formatNumber } from '@/lib/format'
 import { EPH_SOURCES } from '@/services/eph'
 import {
   numericPoints,
@@ -140,7 +140,7 @@ export function PobrezaPage() {
       {
         accessorKey: 'fecha',
         header: 'Fecha',
-        cell: ({ getValue }) => formatDate(getValue<string>()),
+        cell: ({ getValue }) => <PeriodCell value={getValue<string>()} period="month" />,
       },
       {
         accessorKey: 'pobreza',
@@ -232,6 +232,7 @@ export function PobrezaPage() {
             updatedAt={
               numericPoints(lineaPobreza.data?.points ?? []).at(-1)?.date ?? undefined
             }
+            updatedAtPeriod="month"
             loading={lineaPobreza.isLoading || lineaIndigencia.isLoading}
             error={
               lineaPobreza.isError && lineaIndigencia.isError
@@ -257,6 +258,7 @@ export function PobrezaPage() {
                 updatedAt={
                   numericPoints(lineaPobreza.data?.points ?? []).at(-1)?.date ?? undefined
                 }
+                updatedAtPeriod="month"
               >
                 <HistorialTable
                   data={lineasTable}

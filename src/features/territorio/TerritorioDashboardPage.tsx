@@ -17,7 +17,8 @@ import { ProvinceDetailPanel } from '@/features/territorio/components/ProvinceDe
 import { TerritorioPoblacionDetalleSheet } from '@/features/territorio/components/TerritorioPoblacionDetalleSheet'
 import { provinceShortName } from '@/features/territorio/lib/ejecucion-provincial'
 import { useProvinciasRanking } from '@/hooks/territorio'
-import { formatCompact, formatDate, formatNumber } from '@/lib/format'
+import { formatYear } from '@/lib/date-granularity'
+import { formatCompact, formatNumber } from '@/lib/format'
 import { PROVINCIAS_GEOJSON_SOURCE } from '@/services/territorio'
 import type { ProvinciaRankingRow } from '@/types/territorio'
 
@@ -164,7 +165,7 @@ export function TerritorioDashboardPage() {
                         : formatCompact(totalPop)}
                   </div>
                   <div className="text-muted-foreground mt-auto truncate font-mono text-[10px]">
-                    Anual · {lastDate ? formatDate(lastDate) : '—'}
+                    Anual · {lastDate ? formatYear(lastDate) : '—'}
                   </div>
                 </div>
               </DashboardCell>
@@ -216,6 +217,7 @@ export function TerritorioDashboardPage() {
                   sourceName="datos.gob.ar"
                   sourceUrl="https://apis.datos.gob.ar/georef/api/provincias"
                   updatedAt={lastDate ?? undefined}
+                  updatedAtPeriod="year"
                   loading={ranking.isLoading}
                   error={
                     ranking.isError ? 'No se pudo cargar población provincial' : null
@@ -255,6 +257,7 @@ export function TerritorioDashboardPage() {
                   description={selected?.nombre ?? 'Sin selección'}
                   sourceName="Georef"
                   updatedAt={selected?.poblacionFecha ?? undefined}
+                  updatedAtPeriod="year"
                   contentClassName="min-h-0 overflow-auto"
                 >
                   <ProvinceDetailPanel province={selected} />
@@ -269,6 +272,7 @@ export function TerritorioDashboardPage() {
                   description="24 jurisdicciones"
                   sourceName="datos.gob.ar"
                   updatedAt={lastDate ?? undefined}
+                  updatedAtPeriod="year"
                   loading={ranking.isLoading}
                   error={ranking.isError ? 'Error al cargar ranking' : null}
                   empty={!ranking.isLoading && !ranking.isError && rows.length === 0}

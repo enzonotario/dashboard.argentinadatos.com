@@ -9,7 +9,7 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { DataSourceBadge } from '@/components/metadata/DataSourceBadge'
 import { LastUpdated } from '@/components/metadata/LastUpdated'
-import type { PeriodGranularity } from '@/lib/date-granularity'
+import type { LabelGranularity } from '@/lib/date-granularity'
 import type { PanelSource } from '@/components/panels/DashboardPanel'
 import { downloadCsv } from '@/features/economia/lib/csv'
 
@@ -45,8 +45,8 @@ interface HistorialDialogProps {
   updatedAtShowTime?: boolean
   updatedAtPattern?: string
   updatedAtDates?: readonly string[]
-  /** Declared period of `updatedAt` for quarterly or half-yearly data. */
-  updatedAtPeriod?: PeriodGranularity
+  /** Declared period of `updatedAt`: month, quarter, semester or year. */
+  updatedAtPeriod?: LabelGranularity
 }
 
 export function HistorialDialog({

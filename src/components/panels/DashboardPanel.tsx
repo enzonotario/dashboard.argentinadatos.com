@@ -13,7 +13,7 @@ import {
 } from '@/components/panels/PanelShareMenu'
 import { DataSourceBadge } from '@/components/metadata/DataSourceBadge'
 import { LastUpdated } from '@/components/metadata/LastUpdated'
-import type { PeriodGranularity } from '@/lib/date-granularity'
+import type { LabelGranularity } from '@/lib/date-granularity'
 import { EmbedDialog } from '@/features/embed/EmbedDialog'
 import { embedPathFromLocation } from '@/features/embed/embed-url'
 import { useEmbedMode } from '@/features/embed/EmbedModeContext'
@@ -52,8 +52,8 @@ interface DashboardPanelProps {
   updatedAtPattern?: string
   /** Observation dates of the series behind `updatedAt` (monthly → "nov 2026"). */
   updatedAtDates?: readonly string[]
-  /** Declared period of `updatedAt` for quarterly or half-yearly data. */
-  updatedAtPeriod?: PeriodGranularity
+  /** Declared period of `updatedAt`: month, quarter, semester or year. */
+  updatedAtPeriod?: LabelGranularity
   footer?: ReactNode
   /**
    * Stable embed key. Defaults to a slug of `title`; set explicitly when two

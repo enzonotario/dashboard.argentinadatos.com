@@ -11,7 +11,7 @@ import { ArrowDown, ArrowUp, ArrowsDownUp } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { PeriodCell } from '@/components/tables/PeriodCell'
 import { Button } from '@/components/ui/button'
-import type { PeriodGranularity } from '@/lib/date-granularity'
+import type { LabelGranularity } from '@/lib/date-granularity'
 import { cn } from '@/lib/utils'
 import { formatDate, formatNumber } from '@/lib/format'
 import type { DatasetRow } from '@/features/datasets/catalog'
@@ -20,12 +20,12 @@ interface PaginatedDashboardTableProps {
   rows: DatasetRow[]
   pageSize?: number
   /** Declared period of the `fecha` column. */
-  period?: PeriodGranularity
+  period?: LabelGranularity
 }
 
 function inferColumns(
   rows: DatasetRow[],
-  period: PeriodGranularity | undefined,
+  period: LabelGranularity | undefined,
 ): ColumnDef<DatasetRow, unknown>[] {
   if (rows.length === 0) return []
   const keys = Object.keys(rows[0]!)

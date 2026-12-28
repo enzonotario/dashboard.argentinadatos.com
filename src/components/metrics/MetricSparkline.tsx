@@ -4,6 +4,7 @@ import echarts, { type EChartsOption } from '@/lib/echarts'
 import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import {
   detectDateGranularity,
+  formatMonthYear,
   formatPeriodLong,
   isPeriodGranularity,
   type PeriodGranularity,
@@ -39,7 +40,7 @@ const DAY_MS = 86_400_000
 
 /**
  * Infer the series frequency from the median gap between points so the
- * tooltip shows only meaningful date parts (e.g. MM/yyyy for monthly data).
+ * tooltip shows only meaningful date parts (e.g. "sep 2026" for monthly data).
  */
 function inferGranularity(points: SparkPoint[]): SparkGranularity {
   if (points.some((p) => p.date && hasIntradayTime(p.date))) return 'intraday'
@@ -66,7 +67,7 @@ function formatSparkDate(date: string, granularity: SparkGranularity): string {
         ? formatDate(date, 'dd/MM HH:mm')
         : formatDate(date, 'dd/MM/yyyy')
     case 'monthly':
-      return formatDate(date, 'MM/yyyy')
+      return formatMonthYear(date)
     case 'quarter':
     case 'semester':
       return formatPeriodLong(date, granularity)

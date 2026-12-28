@@ -65,7 +65,12 @@ import {
 } from '@/hooks/gobierno'
 import { useDesempleo, usePoblacion, usePobreza, useSalarioReal } from '@/hooks/sociedad'
 import { useProvinciasRanking } from '@/hooks/territorio'
-import { formatPeriodLong, formatSeriesDate, formatYear } from '@/lib/date-granularity'
+import {
+  formatMonthYear,
+  formatPeriodLong,
+  formatSeriesDate,
+  formatYear,
+} from '@/lib/date-granularity'
 import { formatCompact, formatDate, formatMillionScale, formatNumber } from '@/lib/format'
 import {
   AHORRO_SOURCES,
@@ -1114,6 +1119,7 @@ export function OverviewPage() {
                   sourceName="datos.gob.ar"
                   sourceUrl={fiscal.data?.source.url}
                   updatedAt={fiscal.data?.updatedAt}
+                  updatedAtPeriod="month"
                   actions={<DetailLink to="/gobierno/presupuesto" />}
                 >
                   {fiscal.data ? (
@@ -1214,7 +1220,7 @@ export function OverviewPage() {
                   changeAsPercent
                   changeAsRatio={false}
                   sparkline={sparkline(salarioReal.data)}
-                  footer={realKpi.date ? formatDate(realKpi.date) : '—'}
+                  footer={realKpi.date ? formatMonthYear(realKpi.date) : '—'}
                   sources={[
                     {
                       name: 'datos.gob.ar',
@@ -1268,6 +1274,7 @@ export function OverviewPage() {
                   }
                   sourceName="datos.gob.ar"
                   updatedAt={topProvincias[0]?.poblacionFecha ?? undefined}
+                  updatedAtPeriod="year"
                   contentClassName="min-h-0 overflow-auto"
                   actions={<DetailLink to="/territorio" />}
                 >

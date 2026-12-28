@@ -14,7 +14,12 @@ import { Button } from '@/components/ui/button'
 import { FiscalFlowSummary } from '@/features/gobierno/components/FiscalFlowSummary'
 import { downloadCsv } from '@/features/gobierno/lib/csv'
 import { useResultadoFiscal } from '@/hooks/gobierno'
-import { formatCompact, formatDate, formatNumber } from '@/lib/format'
+import {
+  formatFrequencyDate,
+  formatMonthYear,
+  labelFromFrequency,
+} from '@/lib/date-granularity'
+import { formatCompact, formatNumber } from '@/lib/format'
 import { FISCAL_LABEL, FISCAL_SERIES, GOBIERNO_SOURCES } from '@/services/gobierno'
 
 interface FiscalRow {
@@ -91,7 +96,9 @@ export function PresupuestoPage() {
         accessorKey: 'date',
         header: 'Fecha',
         cell: ({ getValue }) => (
-          <span className="font-mono tabular-nums">{formatDate(getValue<string>())}</span>
+          <span className="font-mono tabular-nums">
+            {formatMonthYear(getValue<string>())}
+          </span>
         ),
       },
       {
@@ -158,6 +165,7 @@ export function PresupuestoPage() {
               sourceName={GOBIERNO_SOURCES.fiscal.name}
               sourceUrl={GOBIERNO_SOURCES.fiscal.url}
               updatedAt={fiscal.data?.updatedAt}
+              updatedAtPeriod="month"
               actions={
                 <Button
                   variant="ghost"
@@ -191,13 +199,13 @@ export function PresupuestoPage() {
                     <span>
                       Último primario:{' '}
                       {fiscal.data.lastPrimario
-                        ? `${formatCompact(fiscal.data.lastPrimario.value)} M$ (${formatDate(fiscal.data.lastPrimario.date)})`
+                        ? `${formatCompact(fiscal.data.lastPrimario.value)} M$ (${formatMonthYear(fiscal.data.lastPrimario.date)})`
                         : '—'}
                     </span>
                     <span>
                       Último financiero:{' '}
                       {fiscal.data.lastFinanciero
-                        ? `${formatCompact(fiscal.data.lastFinanciero.value)} M$ (${formatDate(fiscal.data.lastFinanciero.date)})`
+                        ? `${formatCompact(fiscal.data.lastFinanciero.value)} M$ (${formatMonthYear(fiscal.data.lastFinanciero.date)})`
                         : '—'}
                     </span>
                   </div>
@@ -219,6 +227,7 @@ export function PresupuestoPage() {
               sourceName={GOBIERNO_SOURCES.fiscal.name}
               sourceUrl={GOBIERNO_SOURCES.fiscal.url}
               updatedAt={fiscal.data?.updatedAt}
+              updatedAtPeriod="month"
             >
               <div className="max-h-[420px] overflow-auto">
                 <DashboardTable
@@ -238,6 +247,7 @@ export function PresupuestoPage() {
               empty={!fiscal.isLoading && !fiscal.isError && !meta}
               sourceName={meta?.source ?? GOBIERNO_SOURCES.fiscal.name}
               updatedAt={meta?.endDate}
+              updatedAtPeriod={labelFromFrequency(meta?.frequency)}
             >
               {meta ? (
                 <dl className="space-y-2 font-mono text-[11px]">
@@ -256,8 +266,8 @@ export function PresupuestoPage() {
                   <div>
                     <dt className="text-muted-foreground text-[10px] uppercase">Cobertura</dt>
                     <dd>
-                      {meta.startDate ? formatDate(meta.startDate) : '—'} →{' '}
-                      {meta.endDate ? formatDate(meta.endDate) : '—'}
+                      {formatFrequencyDate(meta.startDate, meta.frequency)} →{' '}
+                      {formatFrequencyDate(meta.endDate, meta.frequency)}
                     </dd>
                   </div>
                   <div>

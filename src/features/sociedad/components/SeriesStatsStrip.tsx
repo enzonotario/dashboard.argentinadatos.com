@@ -1,8 +1,8 @@
 import type { DetailStats } from '@/features/sociedad/lib/stats'
 import {
-  formatPeriodLong,
+  formatCategoryDate,
   formatSeriesDate,
-  type PeriodGranularity,
+  type LabelGranularity,
 } from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 
@@ -10,7 +10,7 @@ interface SeriesStatsStripProps {
   stats: DetailStats
   unit?: string
   /** Declared period of the series behind `stats`. */
-  period?: PeriodGranularity
+  period?: LabelGranularity
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -42,7 +42,7 @@ export function SeriesStatsStrip({ stats, unit, period }: SeriesStatsStripProps)
           !stats.lastDate
             ? '—'
             : period
-              ? formatPeriodLong(stats.lastDate, period)
+              ? formatCategoryDate(stats.lastDate, period)
               : formatSeriesDate(stats.lastDate, stats.dates)
         }
       />

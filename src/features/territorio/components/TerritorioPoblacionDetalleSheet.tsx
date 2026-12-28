@@ -5,7 +5,8 @@ import {
   MapLegendNote,
   MapUnitDetailSheet,
 } from '@/components/map-explorer'
-import { formatCompact, formatDate, formatNumber } from '@/lib/format'
+import { formatYear } from '@/lib/date-granularity'
+import { formatCompact, formatNumber } from '@/lib/format'
 import { provinciaSeriesApiUrl } from '@/services/territorio'
 import type { ProvinciaRankingRow } from '@/types/territorio'
 
@@ -60,7 +61,7 @@ export function TerritorioPoblacionDetalleSheet({
             />
             <MapDetailKpi
               label="Fecha"
-              value={province.poblacionFecha ? formatDate(province.poblacionFecha) : '—'}
+              value={province.poblacionFecha ? formatYear(province.poblacionFecha) : '—'}
             />
           </MapDetailKpiGrid>
           <p className="text-muted-foreground font-mono text-[11px]">

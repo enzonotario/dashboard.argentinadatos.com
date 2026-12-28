@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { HistorialDialog } from '@/components/panels/HistorialDialog'
-import { periodFromFrequency } from '@/lib/date-granularity'
+import { labelFromFrequency } from '@/lib/date-granularity'
 import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { DownloadCsvButton } from '@/features/sociedad/components/DownloadCsvButton'
@@ -58,7 +58,7 @@ export function DetailPageShell({
   historialTitle = 'Historial',
   extra,
 }: DetailPageShellProps) {
-  const period = periodFromFrequency(meta.frequency)
+  const period = labelFromFrequency(meta.frequency)
   return (
     <div className="space-y-3">
       <div className="flex flex-col-reverse gap-3">

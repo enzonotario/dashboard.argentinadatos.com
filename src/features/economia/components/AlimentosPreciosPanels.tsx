@@ -264,6 +264,7 @@ export function AlimentosPreciosPanels({
         emptyMessage="Sin precios para esta región"
         sources={SOURCE_SERIES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtPeriod="month"
       >
         <div className="grid min-w-0 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
           <RankingList title="Más subieron" rows={ranking.top} />
@@ -283,6 +284,7 @@ export function AlimentosPreciosPanels({
         emptyMessage="Sin precios para esta región"
         sources={SOURCE_SERIES}
         updatedAt={lastFecha ?? undefined}
+        updatedAtPeriod="month"
         contentClassName="min-w-0"
       >
         <div className="mb-2 flex min-w-0 flex-wrap items-center gap-2">
@@ -341,6 +343,7 @@ export function AlimentosPreciosPanels({
           emptyMessage="Sin serie de precios para este producto"
           sources={SOURCE_SERIES}
           updatedAt={lastFecha ?? undefined}
+          updatedAtPeriod="month"
         >
           <div className="mb-2 flex min-w-0 flex-wrap items-center gap-2">
             <select
@@ -408,6 +411,7 @@ export function AlimentosPreciosPanels({
           }
           sources={SOURCE_SERIES}
           updatedAt={lastFecha ?? undefined}
+          updatedAtPeriod="month"
         >
           <HorizontalBarChart
             items={comparacionBars}

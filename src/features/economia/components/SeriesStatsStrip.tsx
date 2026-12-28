@@ -1,8 +1,8 @@
 import type { SeriesStats } from '@/types/economia'
 import {
-  formatPeriodLong,
+  formatCategoryDate,
   formatSeriesDate,
-  type PeriodGranularity,
+  type LabelGranularity,
 } from '@/lib/date-granularity'
 import { formatNumber } from '@/lib/format'
 
@@ -10,7 +10,7 @@ interface SeriesStatsStripProps {
   stats: SeriesStats
   unit?: string
   /** Declared period of the series behind `stats`. */
-  period?: PeriodGranularity
+  period?: LabelGranularity
   /** Format deltas as percent points when series is already %. */
   deltaAsAbsolute?: boolean
 }
@@ -49,7 +49,7 @@ export function SeriesStatsStrip({
           !stats.lastDate
             ? '—'
             : period
-              ? formatPeriodLong(stats.lastDate, period)
+              ? formatCategoryDate(stats.lastDate, period)
               : formatSeriesDate(stats.lastDate, stats.dates)
         }
       />

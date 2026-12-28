@@ -8,7 +8,7 @@ import { GlossaryText } from '@/components/dashboard/GlossaryText'
 import { SegmentedTabs } from '@/components/dashboard/SegmentedTabs'
 import { DashboardPanel, type PanelSource } from '@/components/panels/DashboardPanel'
 import { HistorialDialog } from '@/components/panels/HistorialDialog'
-import { periodFromFrequency } from '@/lib/date-granularity'
+import { labelFromFrequency } from '@/lib/date-granularity'
 
 interface DetailPageShellProps {
   title: string
@@ -70,7 +70,7 @@ export function DetailPageShell({
   afterChart,
   extra,
 }: DetailPageShellProps) {
-  const period = periodFromFrequency(meta.frequency)
+  const period = labelFromFrequency(meta.frequency)
   const panelSources = sources ?? [{ name: meta.agency, url: meta.url }]
 
   return (

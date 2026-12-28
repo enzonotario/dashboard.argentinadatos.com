@@ -7,7 +7,7 @@ import { DetailPageShell } from '@/features/sociedad/components/DetailPageShell'
 import { filterByRange, type ChartRange } from '@/features/sociedad/lib/range'
 import { computeDetailStats, toDatedValues } from '@/features/sociedad/lib/stats'
 import { usePoblacion, useRipte, useSalarioReal, useSalarios } from '@/hooks/sociedad'
-import { formatCompact, formatDate, formatNumber } from '@/lib/format'
+import { formatCompact, formatNumber } from '@/lib/format'
 import { numericPoints } from '@/services/sociedad'
 
 export function PoblacionPage() {
@@ -66,12 +66,12 @@ export function PoblacionPage() {
       {
         accessorKey: 'fecha',
         header: 'Fecha',
-        cell: ({ getValue }) =>
-          mode === 'trimestral' ? (
-            <PeriodCell value={getValue<string>()} period="quarter" />
-          ) : (
-            formatDate(getValue<string>())
-          ),
+        cell: ({ getValue }) => (
+          <PeriodCell
+            value={getValue<string>()}
+            period={mode === 'trimestral' ? 'quarter' : 'year'}
+          />
+        ),
       },
       {
         accessorKey: 'valor',
@@ -161,7 +161,7 @@ export function PoblacionPage() {
           <TimeSeriesChart
             series={series}
             height={300}
-            dateGranularity={mode === 'trimestral' ? 'quarter' : 'auto'}
+            dateGranularity={mode === 'trimestral' ? 'quarter' : 'year'}
           />
         </div>
       }

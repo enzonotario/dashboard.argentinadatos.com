@@ -1,4 +1,5 @@
-import { formatCompact, formatDate, formatNumber } from '@/lib/format'
+import { formatYear } from '@/lib/date-granularity'
+import { formatCompact, formatNumber } from '@/lib/format'
 import type { ProvinciaRankingRow } from '@/types/territorio'
 import { provinciaSeriesApiUrl } from '@/services/territorio'
 
@@ -53,7 +54,7 @@ export function ProvinceDetailPanel({ province }: ProvinceDetailPanelProps) {
             Fecha dato
           </dt>
           <dd className="tabular-nums">
-            {province.poblacionFecha ? formatDate(province.poblacionFecha) : '—'}
+            {province.poblacionFecha ? formatYear(province.poblacionFecha) : '—'}
           </dd>
         </div>
         <div className="border-border col-span-2 rounded-sm border p-2">

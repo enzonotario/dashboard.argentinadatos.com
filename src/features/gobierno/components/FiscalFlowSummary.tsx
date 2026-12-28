@@ -30,6 +30,7 @@ export function FiscalFlowSummary({ className }: FiscalFlowSummaryProps) {
       sourceName="datos.gob.ar"
       sourceUrl="https://apis.datos.gob.ar/series/api/series/"
       updatedAt={flow.data?.updatedAt}
+      updatedAtPeriod="month"
       actions={
         <Link
           to="/gobierno/ingresos-gastos"

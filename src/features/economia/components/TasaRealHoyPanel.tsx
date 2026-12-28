@@ -130,7 +130,12 @@ export function TasaRealHoyPanel({ actions }: TasaRealHoyPanelProps) {
     )
     dates.sort()
 
-    return { items, reference, updatedAt: dates.at(-1) }
+    const updatedAt = dates.at(-1)
+    // Only the inflation inputs are monthly; the account rate is a daily snapshot.
+    const updatedAtPeriod =
+      updatedAt && updatedAt !== cuenta?.fecha ? ('month' as const) : undefined
+
+    return { items, reference, updatedAt, updatedAtPeriod }
   }, [
     plazoFijoQ.data,
     cuentasArsQ.data,
@@ -156,6 +161,7 @@ export function TasaRealHoyPanel({ actions }: TasaRealHoyPanelProps) {
       sourceName="ArgentinaDatos"
       sourceUrl={AHORRO_ENDPOINTS.plazoFijo}
       updatedAt={model.updatedAt}
+      updatedAtPeriod={model.updatedAtPeriod}
       actions={
         actions !== undefined ? (
           actions

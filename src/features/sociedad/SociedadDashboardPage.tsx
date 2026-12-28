@@ -29,8 +29,12 @@ import {
   useSalarioReal,
   useSalarios,
 } from '@/hooks/sociedad'
-import { formatPeriodLong, formatYear, periodFromFrequency } from '@/lib/date-granularity'
-import { formatCompact, formatCurrency, formatDate, formatNumber } from '@/lib/format'
+import {
+  formatFrequencyDate,
+  formatPeriodLong,
+  periodFromFrequency,
+} from '@/lib/date-granularity'
+import { formatCompact, formatCurrency, formatNumber } from '@/lib/format'
 import {
   laborSeriesSources,
   numericPoints,
@@ -50,7 +54,7 @@ function FooterMeta({ date, frequency }: { date?: string | null; frequency: stri
   return (
     <span className="text-muted-foreground font-mono text-[10px]">
       {frequency}
-      {date ? ` · ${frequency === 'Anual' ? formatYear(date) : formatDate(date)}` : ''}
+      {date ? ` · ${formatFrequencyDate(date, frequency)}` : ''}
     </span>
   )
 }
@@ -535,6 +539,7 @@ export function SociedadDashboardPage() {
                   sourceName="datos.gob.ar"
                   sourceUrl={salarios.data?.meta.apiUrl}
                   updatedAt={realKpi.date ?? undefined}
+                  updatedAtPeriod="month"
                   loading={salarios.isLoading || salarioReal.isLoading}
                   error={
                     salarios.isError && salarioReal.isError

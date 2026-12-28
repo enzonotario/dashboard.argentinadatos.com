@@ -157,6 +157,7 @@ export function RemInflacionExpectativasPanel() {
       sourceName={query.data?.source.name}
       sourceUrl={query.data?.source.url}
       updatedAt={query.data?.updatedAt ?? undefined}
+      updatedAtPeriod="month"
     >
       {series.some((s) => s.data.length > 0) ? (
         <TimeSeriesChart series={series} height={360} unionDates yMin={0} />

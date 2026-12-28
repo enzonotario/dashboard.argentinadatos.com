@@ -8,7 +8,7 @@ import { EndpointCopy } from '@/features/datasets/components/EndpointCopy'
 import { PaginatedDashboardTable } from '@/features/datasets/components/PaginatedDashboardTable'
 import { getDataset, lastDataDate, withFetchedSource } from '@/features/datasets/catalog'
 import { useDatasetRows } from '@/features/datasets/hooks/useDataset'
-import { periodFromFrequency } from '@/lib/date-granularity'
+import { labelFromFrequency } from '@/lib/date-granularity'
 
 export function DatasetDetailPage({
   datasetId: datasetIdProp,
@@ -83,7 +83,7 @@ export function DatasetDetailPage({
     )
   }
 
-  const period = periodFromFrequency(dataset.frequency)
+  const period = labelFromFrequency(dataset.frequency)
 
   return (
     <div className="space-y-3">

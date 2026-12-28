@@ -25,6 +25,7 @@ import {
   useSenadoBloques,
   useUltimasVotaciones,
 } from '@/hooks/gobierno'
+import { formatMonthYear } from '@/lib/date-granularity'
 import { formatCompact, formatDate } from '@/lib/format'
 import { isPersonLabel } from '@/lib/personas'
 import { GOBIERNO_SOURCES, joinBloqueNames, topBloques } from '@/services/gobierno'
@@ -52,7 +53,7 @@ export function GobiernoDashboardPage() {
   const fiscalFooter = fiscal.isError
     ? 'Error fiscal'
     : lastPrimario
-      ? `${formatDate(lastPrimario.date)} · ${fiscal.data?.label}`
+      ? `${formatMonthYear(lastPrimario.date)} · ${fiscal.data?.label}`
       : 'Sin datos'
 
   const fiscalSeries = fiscal.data
@@ -291,6 +292,7 @@ export function GobiernoDashboardPage() {
                   sourceName={fiscal.data?.source.name}
                   sourceUrl={fiscal.data?.source.url}
                   updatedAt={fiscal.data?.updatedAt}
+                  updatedAtPeriod="month"
                   actions={
                     <Link
                       to="/gobierno/presupuesto"

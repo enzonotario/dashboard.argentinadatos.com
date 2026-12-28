@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { ProvinceDetailPanel } from '@/features/territorio/components/ProvinceDetailPanel'
 import { downloadCsv } from '@/features/territorio/lib/csv'
 import { useProvinciasRanking } from '@/hooks/territorio'
-import { formatDate, formatNumber } from '@/lib/format'
+import { formatYear } from '@/lib/date-granularity'
+import { formatNumber } from '@/lib/format'
 import type { ProvinciaRankingRow } from '@/types/territorio'
 
 export function ProvinciasPage() {
@@ -69,7 +70,7 @@ export function ProvinciasPage() {
         header: 'Fecha',
         cell: ({ getValue }) => {
           const v = getValue<string | null>()
-          return v ? formatDate(v) : '—'
+          return v ? formatYear(v) : '—'
         },
       },
       {
@@ -114,7 +115,7 @@ export function ProvinciasPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground font-mono text-[10px]">
           Agencia: Georef AR + Ministerio de Obras Públicas · Frecuencia: anual · Último
-          dato: {lastDate ? formatDate(lastDate) : '—'}
+          dato: {lastDate ? formatYear(lastDate) : '—'}
         </p>
         <div className="flex gap-2">
           <Button
@@ -145,6 +146,7 @@ export function ProvinciasPage() {
             description="Métricas disponibles"
             sourceName="datos.gob.ar"
             updatedAt={lastDate ?? undefined}
+            updatedAtPeriod="year"
             loading={ranking.isLoading}
             error={ranking.isError ? 'No se pudo cargar provincias' : null}
             empty={!ranking.isLoading && !ranking.isError && rows.length === 0}
@@ -162,6 +164,7 @@ export function ProvinciasPage() {
             description={selected?.nombre ?? 'Click en una fila'}
             sourceName="Georef"
             updatedAt={selected?.poblacionFecha ?? undefined}
+            updatedAtPeriod="year"
           >
             <ProvinceDetailPanel province={selected} />
           </DashboardPanel>
