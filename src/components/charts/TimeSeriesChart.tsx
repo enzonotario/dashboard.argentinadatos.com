@@ -263,8 +263,9 @@ function categoryCenterX(
 
 const YEAR_LABEL_STEPS = [1, 2, 5, 10, 20] as const
 
-/** First category index of each year to label, spaced so ticks stay readable. */
-/** First index of each month, thinned to a 1/2/3/6/12-month step that fits the plot width. */
+const MONTH_LABEL_STEPS = [1, 2, 3, 6, 12, 24, 60, 120, 240] as const
+
+/** First index of each month, thinned to a month or multi-year step that fits the plot width. */
 function monthAxisShownIndexes(categories: string[], plotWidth: number): Set<number> {
   const firsts: number[] = []
   let prev = ''
@@ -277,19 +278,27 @@ function monthAxisShownIndexes(categories: string[], plotWidth: number): Set<num
   }
   const minGapPx = plotWidth < 360 ? 56 : 72
   const maxLabels = Math.max(2, Math.floor(Math.max(plotWidth, 1) / minGapPx))
-  const step = [1, 2, 3, 6, 12].find((s) => Math.ceil(firsts.length / s) <= maxLabels) ?? 12
+  const monthNumber = (index: number) =>
+    Number(categories[index]!.slice(0, 4)) * 12 +
+    Number(categories[index]!.slice(5, 7)) -
+    1
+  const step =
+    MONTH_LABEL_STEPS.find((s) => {
+      const count = firsts.filter((i) => monthNumber(i) % s === 0).length
+      return count > 0 && count <= maxLabels
+    }) ?? 12
   // Labels are centered on their tick; skip ticks whose half-label would overflow the plot.
   const edgePx = 30
   const last = Math.max(categories.length - 1, 1)
   const shown = new Set<number>()
   for (const i of firsts) {
-    const month = Number(categories[i]!.slice(5, 7)) - 1
     const x = (i / last) * plotWidth
-    if (month % step === 0 && x >= edgePx && plotWidth - x >= edgePx) shown.add(i)
+    if (monthNumber(i) % step === 0 && x >= edgePx && plotWidth - x >= edgePx) shown.add(i)
   }
   return shown
 }
 
+/** First category index of each year to label, spaced so ticks stay readable. */
 function yearAxisShownIndexes(categories: string[], plotWidth: number): Set<number> {
   const firstIndexByYear = new Map<number, number>()
   for (let i = 0; i < categories.length; i++) {
