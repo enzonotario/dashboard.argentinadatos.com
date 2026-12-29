@@ -22,7 +22,9 @@ import { DepartamentosPanel } from '@/features/gobierno/components/elecciones/De
 import {
   CsvButton,
   EleccionesHeader,
+  EleccionNotes,
   eleccionLinkClass,
+  FuenteLink,
   ProvinciaLink,
   RecuentoNote,
 } from '@/features/gobierno/components/elecciones/EleccionesUi'
@@ -43,12 +45,15 @@ import { PartyColorContext } from '@/features/gobierno/components/elecciones/use
 import { resultsPartyColors } from '@/features/gobierno/lib/elecciones-colores'
 import {
   basePorcentajeLabel,
+  candidatoName,
   cargoLabel,
   compareElections,
   defaultElection,
+  distritoLabel,
   ELECCIONES_RESULTADOS_FOOTNOTE,
   eleccionLabel,
   electionCargos,
+  electionNotes,
   formatCount,
   formatEleccionDate,
   formatMargin,
@@ -58,14 +63,20 @@ import {
   leaderOf,
   marginOf,
   mesasPct,
+  NO_DATA,
   partyName,
   provinceCsvUnits,
   recuentoLabel,
-  resultCargos,
+  recuentosLabel,
+  resultRef,
+  resultadosFootnote,
   resultsCsvRows,
   selectableElections,
   sortedParties,
+  tipoLabel,
+  turnoutDetail,
   turnoutTotals,
+  withRecuento,
 } from '@/features/gobierno/lib/elecciones'
 import {
   ELECCIONES_PATH,
@@ -75,14 +86,17 @@ import {
   eleccionProvinciaName,
 } from '@/features/gobierno/lib/elecciones-provincias'
 import {
+  useEleccion,
   useElecciones,
+  useResultadosDepartamentos,
   useResultadosElectorales,
   useResultadosElectoralesList,
 } from '@/hooks/gobierno'
-import { ELECCIONES_SOURCES } from '@/services/elecciones'
+import { departamentosRuta, ELECCIONES_SOURCES } from '@/services/elecciones'
 import type {
   Eleccion,
   EleccionRecuento,
+  EleccionResultadoRef,
   ResultadoProvincia,
   ResultadosElectorales,
 } from '@/types/elecciones'
@@ -98,8 +112,14 @@ function emptyMessage(eleccion: Eleccion): string {
   return `${label}: no hay resultados publicados para esta elección.`
 }
 
+const NATIONAL = 'nacion'
+
+function districtOf(eleccion: Eleccion): string {
+  return eleccion.provincia?.id ?? NATIONAL
+}
+
 function optionLabel(eleccion: Eleccion): string {
-  const label = eleccionLabel(eleccion)
+  const label = `${eleccion.anio} · ${tipoLabel(eleccion.tipo)}`
   return eleccion.resultados.length > 0 ? label : `${label} (sin resultados)`
 }
 
@@ -116,13 +136,20 @@ export function EleccionesResultadosPage() {
 
   const cargos = eleccion ? electionCargos(eleccion) : []
   const cargo = search.cargo && cargos.includes(search.cargo) ? search.cargo : cargos[0]
-  const available = Boolean(eleccion && cargo && resultCargos(eleccion).includes(cargo))
+  const ref = resultRef(eleccion, cargo)
+  const available = Boolean(ref)
 
-  const resultadosQuery = useResultadosElectorales(
-    available ? eleccion?.id : null,
-    available ? cargo : null,
+  const resultadosQuery = useResultadosElectorales(ref?.ruta)
+  const payload = useMemo(
+    () => (ref ? withRecuento(resultadosQuery.data, ref) : null),
+    [resultadosQuery.data, ref],
   )
-  const data = available && hasResults(resultadosQuery.data) ? resultadosQuery.data : null
+  const data = hasResults(payload) ? payload : null
+  const detalleQuery = useEleccion(
+    eleccion && isPastElection(eleccion) ? eleccion.id : null,
+  )
+  const detalle = detalleQuery.data
+  const notes = electionNotes(detalle?.nota, data?.nota)
 
   const onSelectedIdChange = useCallback(
     (id: string | null) =>
@@ -139,8 +166,21 @@ export function EleccionesResultadosPage() {
       ? 'No se pudieron cargar los resultados'
       : null
 
-  const national = options.filter((e) => e.ambito === 'nacional')
-  const provincial = options.filter((e) => e.ambito === 'provincial')
+  const districts = useMemo(() => {
+    const byId = new Map<string, string>()
+    for (const e of options) {
+      if (e.provincia) byId.set(e.provincia.id, distritoLabel(e.provincia))
+    }
+    return [...byId].sort((a, b) => a[1].localeCompare(b[1], 'es'))
+  }, [options])
+  const district = eleccion ? districtOf(eleccion) : NATIONAL
+  const districtOptions = options.filter((e) => districtOf(e) === district)
+  const selectElection = (id: string) =>
+    setSearch({
+      eleccion: id === fallback?.id ? undefined : id,
+      cargo: undefined,
+      sel: undefined,
+    })
   const unlisted =
     eleccion && !options.some((e) => e.id === eleccion.id) ? eleccion : null
   const pending = unlisted && !isPastElection(unlisted) ? unlisted : null
@@ -154,40 +194,47 @@ export function EleccionesResultadosPage() {
       />
 
       <div className="border-border bg-panel flex flex-wrap items-end gap-3 rounded-sm border p-3">
-        <MapControlField label="Elección" className="sm:max-w-sm lg:w-80">
+        <MapControlField label="Distrito" className="sm:max-w-xs lg:w-56">
+          <MapSelect
+            value={district}
+            disabled={options.length === 0}
+            onChange={(event) => {
+              const next = options.filter((e) => districtOf(e) === event.target.value)
+              const pick = next.find((e) => e.resultados.length > 0) ?? next[0]
+              if (pick) selectElection(pick.id)
+            }}
+          >
+            <option value={NATIONAL}>Nación</option>
+            {eleccion?.provincia && !districts.some(([id]) => id === district) ? (
+              <option value={district} disabled hidden>
+                {distritoLabel(eleccion.provincia)}
+              </option>
+            ) : null}
+            <optgroup label="Provincias">
+              {districts.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </optgroup>
+          </MapSelect>
+        </MapControlField>
+        <MapControlField label="Elección" className="sm:max-w-xs lg:w-56">
           <MapSelect
             value={eleccion?.id ?? ''}
             disabled={options.length === 0}
-            onChange={(event) => {
-              const id = event.target.value
-              setSearch({
-                eleccion: id === fallback?.id ? undefined : id,
-                cargo: undefined,
-                sel: undefined,
-              })
-            }}
+            onChange={(event) => selectElection(event.target.value)}
           >
             {unlisted ? (
               <option value={unlisted.id} disabled hidden>
                 {eleccionLabel(unlisted)}
               </option>
             ) : null}
-            <optgroup label="Nacionales">
-              {national.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {optionLabel(e)}
-                </option>
-              ))}
-            </optgroup>
-            {provincial.length > 0 ? (
-              <optgroup label="Provinciales">
-                {provincial.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {optionLabel(e)}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
+            {districtOptions.map((e) => (
+              <option key={e.id} value={e.id}>
+                {optionLabel(e)}
+              </option>
+            ))}
           </MapSelect>
         </MapControlField>
         <MapControlField label="Cargo" className="sm:max-w-xs lg:w-64">
@@ -219,10 +266,13 @@ export function EleccionesResultadosPage() {
         ) : null}
       </div>
 
-      {data && eleccion ? (
+      {data ? <EleccionNotes notes={notes} /> : null}
+
+      {data && eleccion && ref ? (
         <ResultadosContent
-          key={`${data.eleccionId}-${data.cargo}`}
+          key={ref.ruta}
           eleccion={eleccion}
+          resultadoRef={ref}
           data={data}
           selectedId={selection.selectedId}
           onSelect={selection.select}
@@ -235,12 +285,25 @@ export function EleccionesResultadosPage() {
           panelKey="resultados-mapa"
           loading={loading}
           error={error}
-          empty={!loading && !error && !pending}
+          empty={!loading && !error && !pending && notes.length === 0}
           emptyMessage={
             eleccion ? emptyMessage(eleccion) : 'No hay elecciones disponibles.'
           }
           sources={LIST_SOURCE}
         >
+          {eleccion && !pending && notes.length > 0 ? (
+            <div className="mx-auto max-w-2xl space-y-2 py-6 text-xs">
+              <p className="text-center">{emptyMessage(eleccion)}</p>
+              <EleccionNotes notes={notes} />
+              {detalle?.fuentes.length ? (
+                <div className="flex flex-wrap justify-center gap-x-3 gap-y-1">
+                  {detalle.fuentes.map((fuente) => (
+                    <FuenteLink key={fuente.url} fuente={fuente} />
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           {pending ? (
             <div className="space-y-2 py-6 text-center text-xs">
               <p>{emptyMessage(pending)}</p>
@@ -254,13 +317,16 @@ export function EleccionesResultadosPage() {
 
       <ParticipacionPresidencial elecciones={elecciones} />
 
-      <MapLegendNote>{ELECCIONES_RESULTADOS_FOOTNOTE}</MapLegendNote>
+      <MapLegendNote>
+        {data ? resultadosFootnote([data]) : ELECCIONES_RESULTADOS_FOOTNOTE}
+      </MapLegendNote>
     </div>
   )
 }
 
 function ResultadosContent({
   eleccion,
+  resultadoRef,
   data,
   selectedId,
   onSelect,
@@ -268,6 +334,7 @@ function ResultadosContent({
   onSheetOpenChange,
 }: {
   eleccion: Eleccion
+  resultadoRef: EleccionResultadoRef
   data: ResultadosElectorales & { recuento: EleccionRecuento }
   selectedId: string | null
   onSelect: (id: string) => void
@@ -275,7 +342,13 @@ function ResultadosContent({
   onSheetOpenChange: (open: boolean) => void
 }) {
   const mobile = useMapIsMobile()
-  const sources = [ELECCIONES_SOURCES.resultados(data.eleccionId, data.cargo)]
+  const sources = [ELECCIONES_SOURCES.ruta(resultadoRef.ruta)]
+  const departamentos = departamentosRuta(resultadoRef)
+  // A single province has a small department file, so it is checked up front.
+  const probe = useResultadosDepartamentos(departamentos, data.resultados.length === 1)
+  const hasDepartamentos =
+    data.resultados.length > 1 ||
+    (probe.isSuccess && (probe.data?.resultados.length ?? 0) > 0)
   const updatedAt = data.actualizado ?? undefined
   const description = `${recuentoLabel(data.recuento)} · % sobre ${basePorcentajeLabel(data.basePorcentaje)}`
 
@@ -300,7 +373,7 @@ function ResultadosContent({
   const focus =
     provinces.find((row) => row.provinciaId === (focusId ?? selectedId)) ??
     single ??
-    [...provinces].sort((a, b) => b.electores - a.electores)[0]
+    [...provinces].sort((a, b) => (b.electores ?? 0) - (a.electores ?? 0))[0]
 
   // National total only when published; otherwise a single province.
   const scope = data.nacional ?? focus
@@ -314,6 +387,9 @@ function ResultadosContent({
   const totals = kpiScope ?? turnoutTotals(provinces)
   const leader = kpiScope ? leaderOf(kpiScope) : undefined
   const runnerUp = kpiScope ? sortedParties(kpiScope)[1] : undefined
+  const margin = kpiScope ? marginOf(kpiScope) : null
+  const mesas = mesasPct(totals)
+  const candidato = leader ? candidatoName(leader) : null
 
   const units = useMemo(
     () =>
@@ -379,7 +455,7 @@ function ResultadosContent({
               <PartyLabel party={party} colorOf={colorOf} />
             </span>
           ) : (
-            '—'
+            NO_DATA
           )
         },
       },
@@ -407,7 +483,7 @@ function ResultadosContent({
               <PartyLabel party={party} colorOf={colorOf} />
             </span>
           ) : (
-            '—'
+            NO_DATA
           )
         },
       },
@@ -470,6 +546,11 @@ function ResultadosContent({
             leader ? (
               <span className="block leading-snug break-words whitespace-normal">
                 {partyName(leader.nombre)}
+                {candidato ? (
+                  <span className="text-muted-foreground block text-xs font-normal">
+                    {candidato}
+                  </span>
+                ) : null}
               </span>
             ) : (
               formatCount(provinces.length)
@@ -483,34 +564,40 @@ function ResultadosContent({
           sources={sources}
           wrapText
         />
-        <MapKpi
-          label="Margen"
-          panelKey="resultados-kpi-margen"
-          displayValue={kpiScope ? formatMargin(marginOf(kpiScope)) : 'Por provincia'}
-          footer={
-            runnerUp
-              ? `Sobre ${partyName(runnerUp.nombre)}`
-              : 'Ver el margen de cada provincia en la tabla'
-          }
-          sources={sources}
-          wrapText
-        />
-        <MapKpi
-          label="Participación"
-          panelKey="resultados-kpi-participacion"
-          displayValue={formatPct(totals.participacion)}
-          footer={`${formatCount(totals.votantes)} de ${formatCount(totals.electores)} electores`}
-          sources={sources}
-          wrapText
-        />
-        <MapKpi
-          label="Mesas escrutadas"
-          panelKey="resultados-kpi-mesas"
-          displayValue={formatPct(mesasPct(totals))}
-          footer={`${formatCount(totals.mesasEscrutadas)} de ${formatCount(totals.mesas)} mesas`}
-          sources={sources}
-          wrapText
-        />
+        {!kpiScope || margin != null ? (
+          <MapKpi
+            label="Margen"
+            panelKey="resultados-kpi-margen"
+            displayValue={kpiScope ? formatMargin(margin) : 'Por provincia'}
+            footer={
+              runnerUp
+                ? `Sobre ${partyName(runnerUp.nombre)}`
+                : 'Ver el margen de cada provincia en la tabla'
+            }
+            sources={sources}
+            wrapText
+          />
+        ) : null}
+        {totals.participacion != null ? (
+          <MapKpi
+            label="Participación"
+            panelKey="resultados-kpi-participacion"
+            displayValue={formatPct(totals.participacion)}
+            footer={turnoutDetail(totals)}
+            sources={sources}
+            wrapText
+          />
+        ) : null}
+        {mesas != null ? (
+          <MapKpi
+            label="Mesas escrutadas"
+            panelKey="resultados-kpi-mesas"
+            displayValue={formatPct(mesas)}
+            footer={`${formatCount(totals.mesasEscrutadas)} de ${formatCount(totals.mesas)} mesas`}
+            sources={sources}
+            wrapText
+          />
+        ) : null}
       </div>
 
       <div className="grid min-w-0 gap-2 lg:grid-cols-2 [&>*]:min-w-0">
@@ -533,7 +620,7 @@ function ResultadosContent({
             onSelect={onMapSelect}
             height={mobile ? 420 : 540}
           />
-          {single && !drilled ? (
+          {single && !drilled && hasDepartamentos ? (
             <div className="px-2 pb-2">
               <Button
                 type="button"
@@ -548,7 +635,9 @@ function ResultadosContent({
             </div>
           ) : (
             <MapLegendNote className="px-2 pb-2">
-              Un clic en una provincia abre sus resultados y sus departamentos.
+              {hasDepartamentos
+                ? 'Un clic en una provincia abre sus resultados y sus departamentos.'
+                : 'Un clic en una provincia abre sus resultados.'}
             </MapLegendNote>
           )}
         </DashboardPanel>
@@ -592,9 +681,11 @@ function ResultadosContent({
         </DashboardPanel>
       </div>
 
-      {drilled ? (
+      {drilled && (hasDepartamentos || probe.isError) ? (
         <DepartamentosPanel
           key={drilled.provinciaId}
+          ruta={departamentos}
+          recuento={data.recuento}
           eleccionId={data.eleccionId}
           cargo={data.cargo}
           provinciaId={drilled.provinciaId}
@@ -658,7 +749,7 @@ function ResultadosContent({
                 }
               />
             </div>
-            <MapLegendNote>{ELECCIONES_RESULTADOS_FOOTNOTE}</MapLegendNote>
+            <MapLegendNote>{resultadosFootnote([data])}</MapLegendNote>
           </>
         ) : null}
       </MapUnitDetailSheet>
@@ -678,16 +769,18 @@ function ParticipacionPresidencial({ elecciones }: { elecciones: readonly Elecci
     [elecciones],
   )
   const refs = useMemo(
-    () => presidential.map((e) => ({ eleccionId: e.id, cargo: 'presidente' })),
+    () => presidential.map((e) => resultRef(e, 'presidente')!),
     [presidential],
   )
-  const results = useResultadosElectoralesList(refs)
+  const rutas = useMemo(() => refs.map((ref) => ref.ruta), [refs])
+  const results = useResultadosElectoralesList(rutas)
 
   const points = useMemo<ParticipacionPoint[]>(
     () =>
       presidential.flatMap((e, index) => {
-        const nacional = results.data[index]?.nacional
-        return nacional
+        const payload = results.data[index]
+        const nacional = payload?.nacional
+        return nacional?.participacion != null
           ? [
               {
                 id: e.id,
@@ -695,15 +788,18 @@ function ParticipacionPresidencial({ elecciones }: { elecciones: readonly Elecci
                 tipo: e.tipo,
                 fecha: e.fecha,
                 participacion: nacional.participacion,
+                recuento: payload?.recuento ?? refs[index]?.recuento,
               },
             ]
           : []
       }),
-    [presidential, results.data],
+    [presidential, refs, results.data],
   )
 
-  const latest = presidential.at(-1)
-  const recuento = latest?.resultados.find((r) => r.cargo === 'presidente')?.recuento
+  const latest = refs.at(-1)
+  const recuento = recuentosLabel(
+    points.length > 0 ? points.map((p) => p.recuento) : refs.map((ref) => ref.recuento),
+  )
   const loading = elecciones.length === 0 || results.isLoading
   const error =
     results.isError && points.length === 0 ? 'No se pudo cargar la participación' : null
@@ -712,13 +808,11 @@ function ParticipacionPresidencial({ elecciones }: { elecciones: readonly Elecci
     <DashboardPanel
       title="Participación en elecciones presidenciales"
       panelKey="resultados-participacion"
-      description={`Votantes sobre electores de mesas escrutadas${recuento ? ` · ${recuentoLabel(recuento)}` : ''}`}
+      description={`Votantes sobre electores de mesas escrutadas${recuento ? ` · ${recuento}` : ''}`}
       loading={loading && !error}
       error={error}
       empty={!loading && !error && points.length === 0}
-      sources={
-        latest ? [ELECCIONES_SOURCES.resultados(latest.id, 'presidente')] : LIST_SOURCE
-      }
+      sources={latest ? [ELECCIONES_SOURCES.ruta(latest.ruta)] : LIST_SOURCE}
       contentClassName="min-w-0"
       actions={
         points.length > 0 ? (
@@ -730,6 +824,7 @@ function ParticipacionPresidencial({ elecciones }: { elecciones: readonly Elecci
                 anio: p.anio,
                 tipo: p.tipo,
                 fecha: p.fecha,
+                recuento: p.recuento,
                 participacion: p.participacion,
               }))
             }

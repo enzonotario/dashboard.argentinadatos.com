@@ -309,6 +309,17 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'cronograma',
     'hitos',
   ],
+  '/gobierno/elecciones/encuestas': [
+    'elecciones',
+    'encuestas',
+    'encuestadoras',
+    'sondeos',
+    'intencion de voto',
+    'presidente',
+    'candidatos',
+    'milei',
+    'kicillof',
+  ],
   '/gobierno/elecciones/resultados': [
     'elecciones',
     'resultados',
@@ -1727,6 +1738,18 @@ function registerBlocks(): SearchEntry[] {
       title: 'Otros mercados sobre Argentina',
       panelKey: 'elecciones-otros-mercados',
       keywords: ['polymarket', 'predicciones', 'apuestas', 'dolarizacion', 'inflacion'],
+    },
+  ])
+  add('panel', '/gobierno/elecciones/encuestas', 'Encuestas 2027', [
+    {
+      title: 'Encuestas en el tiempo',
+      panelKey: 'encuestas-grafico',
+      keywords: ['encuestas', 'intencion de voto', 'candidatos'],
+    },
+    {
+      title: 'Detalle de encuestas',
+      panelKey: 'encuestas-tabla',
+      keywords: ['encuestadoras', 'sondeos', 'muestra'],
     },
   ])
   add('panel', '/gobierno/elecciones/resultados', 'Resultados electorales', [

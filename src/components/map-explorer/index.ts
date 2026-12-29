@@ -97,6 +97,8 @@ export {
   alimentosSearchSchema,
   eleccionesResultadosSearchDefaults,
   eleccionesResultadosSearchSchema,
+  eleccionesEncuestasSearchDefaults,
+  eleccionesEncuestasSearchSchema,
   eleccionesProvinciaSearchDefaults,
   eleccionesProvinciaSearchSchema,
   unidadParamToCuenta,
@@ -120,6 +122,7 @@ export type {
   ConsumoSearch,
   AlimentosSearch,
   EleccionesResultadosSearch,
+  EleccionesEncuestasSearch,
   EleccionesProvinciaSearch,
 } from './map-search'
 export { useMapIsMobile } from './use-map-is-mobile'

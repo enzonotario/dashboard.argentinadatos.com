@@ -54,6 +54,8 @@ export const EleccionSchema = z.object({
   anio: z.number(),
   ...eleccionBase,
   resultados: z.array(EleccionResultadoRefSchema),
+  /** Route of the polls compiled for this election. */
+  encuestas: z.string().nullish(),
 })
 export type Eleccion = z.infer<typeof EleccionSchema>
 export const EleccionesSchema = z.array(EleccionSchema)
@@ -119,8 +121,9 @@ export const CalendarioElectoralSchema = z.object({
 export type CalendarioElectoral = z.infer<typeof CalendarioElectoralSchema>
 
 export const ListaInternaSchema = z.object({
-  numero: z.string(),
+  numero: z.string().nullable(),
   nombre: z.string(),
+  candidato: z.string().nullish(),
   votos: z.number(),
   porcentaje: z.number(),
 })
@@ -129,26 +132,39 @@ export type ListaInterna = z.infer<typeof ListaInternaSchema>
 export const AgrupacionSchema = z.object({
   id: z.string(),
   nombre: z.string(),
-  color: z.string().nullable(),
+  candidato: z.string().nullish(),
+  color: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? null),
   votos: z.number(),
   porcentaje: z.number(),
-  listas: z.array(ListaInternaSchema),
+  listas: z
+    .array(ListaInternaSchema)
+    .nullish()
+    .transform((value) => value ?? []),
 })
 export type Agrupacion = z.infer<typeof AgrupacionSchema>
 
+/** Counts that a source may not publish; missing values are read as null. */
+const count = z
+  .number()
+  .nullish()
+  .transform((value) => value ?? null)
+
 export const ResultadoElectoralSchema = z.object({
-  electores: z.number(),
-  mesas: z.number(),
-  mesasEscrutadas: z.number(),
-  votantes: z.number(),
-  participacion: z.number(),
-  votosPositivos: z.number(),
-  votosEnBlanco: z.number(),
-  votosNulos: z.number(),
-  votosRecurridos: z.number(),
-  votosImpugnados: z.number(),
-  votosComando: z.number(),
-  porcentajeEnBlanco: z.number().nullable(),
+  electores: count,
+  mesas: count,
+  mesasEscrutadas: count,
+  votantes: count,
+  participacion: count,
+  votosPositivos: count,
+  votosEnBlanco: count,
+  votosNulos: count,
+  votosRecurridos: count,
+  votosImpugnados: count,
+  votosComando: count,
+  porcentajeEnBlanco: count,
   agrupaciones: z.array(AgrupacionSchema),
 })
 export type ResultadoElectoral = z.infer<typeof ResultadoElectoralSchema>
@@ -179,6 +195,7 @@ const resultadosMeta = {
   fuente: EleccionFuenteSchema.nullable(),
   licencia: z.string().nullable(),
   actualizado: z.string().nullable(),
+  nota: z.string().nullish(),
 }
 
 export const ResultadosElectoralesSchema = z.object({
@@ -193,3 +210,53 @@ export const ResultadosDepartamentosSchema = z.object({
   resultados: z.array(ResultadoDepartamentoSchema),
 })
 export type ResultadosDepartamentos = z.infer<typeof ResultadosDepartamentosSchema>
+
+export const EncuestaPreguntaSchema = z.enum(['candidato', 'espacio'])
+export type EncuestaPregunta = z.infer<typeof EncuestaPreguntaSchema>
+
+export const EncuestaResultadoSchema = z.object({
+  id: z.string(),
+  nombre: z.string(),
+  espacio: z.string().nullable(),
+  porcentaje: z.number(),
+  inhabilitado: z.boolean().optional(),
+})
+export type EncuestaResultado = z.infer<typeof EncuestaResultadoSchema>
+
+export const EncuestaOtroSchema = z.object({
+  nombre: z.string(),
+  espacio: z.string().nullable(),
+  porcentaje: z.number(),
+})
+export type EncuestaOtro = z.infer<typeof EncuestaOtroSchema>
+
+export const EncuestaSchema = z.object({
+  id: z.string(),
+  pregunta: EncuestaPreguntaSchema,
+  escenario: z.number(),
+  desde: z.string(),
+  hasta: z.string(),
+  encuestadora: z.string(),
+  muestra: z.number().nullable(),
+  modalidad: z.string().nullable(),
+  url: z.string().nullable(),
+  resultados: z.array(EncuestaResultadoSchema),
+  otros: z.number().nullable(),
+  otrosDetalle: z
+    .array(EncuestaOtroSchema)
+    .nullish()
+    .transform((value) => value ?? []),
+  blancoOIndeciso: z.number().nullable(),
+})
+export type Encuesta = z.infer<typeof EncuestaSchema>
+
+export const EncuestasSchema = z.object({
+  eleccionId: z.string(),
+  fuente: EleccionFuenteSchema.extend({
+    revision: z.union([z.number(), z.string()]).nullish(),
+  }),
+  licencia: z.string().nullable(),
+  actualizado: z.string().nullable(),
+  encuestas: z.array(EncuestaSchema),
+})
+export type Encuestas = z.infer<typeof EncuestasSchema>

@@ -74,6 +74,7 @@ export function eleccionProvinciaName(id: string, fallback?: string | null): str
 
 export const ELECCIONES_PATH = '/gobierno/elecciones'
 export const ELECCIONES_RESULTADOS_PATH = '/gobierno/elecciones/resultados'
+export const ELECCIONES_ENCUESTAS_PATH = '/gobierno/elecciones/encuestas'
 export const ELECCIONES_PROVINCIAS_PREFIX = '/gobierno/elecciones/provincias/'
 
 export function eleccionProvinciaPath(slug: string): string {

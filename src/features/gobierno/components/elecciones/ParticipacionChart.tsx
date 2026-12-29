@@ -3,12 +3,13 @@ import ReactEChartsCore from 'echarts-for-react/lib/core'
 import {
   formatEleccionDate,
   formatPct,
+  recuentoLabel,
   tipoLabel,
 } from '@/features/gobierno/lib/elecciones'
 import { useChartThemeTokens, useEChartsTheme } from '@/lib/chart-theme'
 import echarts, { type EChartsOption } from '@/lib/echarts'
 import { escapeHtml } from '@/lib/format'
-import type { EleccionTipo } from '@/types/elecciones'
+import type { EleccionRecuento, EleccionTipo } from '@/types/elecciones'
 
 export interface ParticipacionPoint {
   id: string
@@ -16,6 +17,7 @@ export interface ParticipacionPoint {
   tipo: EleccionTipo
   fecha: string | null
   participacion: number
+  recuento?: EleccionRecuento | null
 }
 
 const TIPOS: EleccionTipo[] = ['paso', 'general', 'balotaje']
@@ -60,7 +62,7 @@ export function ParticipacionChart({
             const point = find(tipo, year)
             if (!point) continue
             lines.push(
-              `${escapeHtml(tipoLabel(tipo))} (${formatEleccionDate(point.fecha)}): ${formatPct(point.participacion)}`,
+              `${escapeHtml(tipoLabel(tipo))} (${formatEleccionDate(point.fecha)}): ${formatPct(point.participacion)}${point.recuento ? ` · ${escapeHtml(recuentoLabel(point.recuento))}` : ''}`,
             )
           }
           return lines.join('<br/>')

@@ -9,6 +9,7 @@ import type {
   EleccionEstado,
   EleccionProvincia,
   EleccionRecuento,
+  EleccionResultadoRef,
   EleccionTipo,
   PasoEstado,
   ResultadoDepartamento,
@@ -19,6 +20,9 @@ import type {
 
 export const ELECCIONES_RESULTADOS_FOOTNOTE =
   'Fuente: ArgentinaDatos, con datos de la Dirección Nacional Electoral.'
+
+/** Placeholder for values that a source does not publish. */
+export const NO_DATA = '–'
 
 /* ------------------------------------------------------------------ labels */
 
@@ -91,6 +95,30 @@ export function recuentoLabel(recuento: EleccionRecuento): string {
   return recuento === 'definitivo' ? 'Escrutinio definitivo' : 'Escrutinio provisorio'
 }
 
+/** Label for a set of counts, e.g. "Escrutinio provisorio y definitivo". */
+export function recuentosLabel(
+  recuentos: ReadonlyArray<EleccionRecuento | null | undefined>,
+): string | null {
+  const kinds = new Set(recuentos.filter((r): r is EleccionRecuento => Boolean(r)))
+  if (kinds.size === 0) return null
+  if (kinds.size > 1) return 'Escrutinio provisorio y definitivo'
+  return recuentoLabel([...kinds][0]!)
+}
+
+/** Source note for results, naming the count and the publishing body. */
+export function resultadosFootnote(
+  items: ReadonlyArray<Pick<ResultadosElectorales, 'recuento' | 'fuente'>>,
+): string {
+  const sources = [...new Set(items.flatMap((i) => (i.fuente ? [i.fuente.nombre] : [])))]
+  const label = recuentosLabel(items.map((i) => i.recuento))
+  const base =
+    sources.length === 0 ||
+    (sources.length === 1 && sources[0] === 'Dirección Nacional Electoral')
+      ? ELECCIONES_RESULTADOS_FOOTNOTE
+      : `Fuente: ArgentinaDatos, con datos de ${sources.join(', ')}.`
+  return label ? `${label}. ${base}` : base
+}
+
 export function basePorcentajeLabel(base: BasePorcentaje): string {
   return base === 'votos-validos' ? 'votos válidos' : 'votos positivos'
 }
@@ -100,7 +128,7 @@ export function formatEleccionDate(fecha: string | null | undefined): string {
 }
 
 export function formatPct(value: number | null | undefined, digits = 2): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return NO_DATA
   return `${formatNumber(value, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
@@ -108,12 +136,12 @@ export function formatPct(value: number | null | undefined, digits = 2): string 
 }
 
 export function formatMargin(value: number | null | undefined): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return NO_DATA
   return `${formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pp`
 }
 
 export function formatCount(value: number | null | undefined): string {
-  if (value == null || !Number.isFinite(value)) return '—'
+  if (value == null || !Number.isFinite(value)) return NO_DATA
   return formatNumber(value, { maximumFractionDigits: 0 })
 }
 
@@ -147,6 +175,7 @@ const ACRONYMS = new Set([
   'PAYS',
   'PD',
   'PJ',
+  'PO',
   'PRO',
   'PRS',
   'PTS',
@@ -157,6 +186,7 @@ const ACRONYMS = new Set([
   'UDESO',
   'UNEN',
   'UP',
+  'UPS',
 ])
 
 const LOWER_WORDS = new Set([
@@ -263,7 +293,10 @@ function plainUpper(word: string): string {
  * Only uppercase words are rewritten, so mixed-case names keep their casing.
  */
 export function partyName(raw: string): string {
-  const text = raw.trim().replace(/\s+/g, ' ')
+  const text = raw
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/\s+[-–]$/, '')
   const tokens = [...text.matchAll(TOKEN)].map((match) => match[0])
   let first = true
   let index = -1
@@ -284,6 +317,7 @@ export function partyName(raw: string): string {
     first = false
     // "Pro" in mixed-case records is the PRO party.
     if (token === 'Pro' && next !== 'VIDA') return 'PRO'
+    if (upper === 'JXC') return 'JxC'
     if (token !== token.toLocaleUpperCase('es') || !/\p{L}/u.test(token)) return token
     if (/^(\p{L}\.)+\p{L}?\.?$/u.test(token)) return token
     if (token.includes('.') && !token.endsWith('.')) {
@@ -331,7 +365,38 @@ export function marginOf(result: ResultadoElectoral): number | null {
 }
 
 export function mesasPct(result: Pick<ResultadoElectoral, 'mesas' | 'mesasEscrutadas'>) {
-  return result.mesas > 0 ? (result.mesasEscrutadas / result.mesas) * 100 : null
+  const { mesas, mesasEscrutadas } = result
+  if (mesas == null || mesasEscrutadas == null || mesas <= 0) return null
+  return (mesasEscrutadas / mesas) * 100
+}
+
+/** "120 de 150 electores", or null when either count is missing. */
+export function turnoutDetail(
+  result: Pick<ResultadoElectoral, 'votantes' | 'electores'>,
+): string | undefined {
+  if (result.votantes == null || result.electores == null) return undefined
+  return `${formatCount(result.votantes)} de ${formatCount(result.electores)} electores`
+}
+
+/** Candidate of a party or list, unless the party is already named after them. */
+export function candidatoName(
+  party: Pick<Agrupacion, 'candidato'> & { nombre?: string },
+): string | null {
+  const name = party.candidato?.trim()
+  if (!name) return null
+  if (
+    party.nombre &&
+    party.nombre.trim().toLocaleLowerCase('es') === name.toLocaleLowerCase('es')
+  )
+    return null
+  return partyName(name)
+}
+
+/** Distinct notes of a registry record and its results payload. */
+export function electionNotes(
+  ...notes: ReadonlyArray<string | null | undefined>
+): string[] {
+  return [...new Set(notes.flatMap((note) => (note?.trim() ? [note.trim()] : [])))]
 }
 
 export function hasResults(
@@ -340,27 +405,41 @@ export function hasResults(
   return Boolean(data && data.recuento && data.resultados.length > 0)
 }
 
+/** Fills a missing count type of a payload with the one of its registry entry. */
+export function withRecuento(
+  data: ResultadosElectorales | null | undefined,
+  ref: EleccionResultadoRef | undefined,
+): ResultadosElectorales | null {
+  if (!data) return null
+  return data.recuento || !ref ? data : { ...data, recuento: ref.recuento }
+}
+
 /**
  * Turnout and polling tables across provinces. Only these counts are summed;
  * party votes are never aggregated across provinces.
  */
 export function turnoutTotals(rows: readonly ResultadoElectoral[]) {
-  let electores = 0
-  let votantes = 0
-  let mesas = 0
-  let mesasEscrutadas = 0
-  for (const row of rows) {
-    electores += row.electores
-    votantes += row.votantes
-    mesas += row.mesas
-    mesasEscrutadas += row.mesasEscrutadas
+  // A total is only meaningful when every province publishes the count.
+  const sum = (key: 'electores' | 'votantes' | 'mesas' | 'mesasEscrutadas') => {
+    let total = 0
+    for (const row of rows) {
+      const value = row[key]
+      if (value == null) return null
+      total += value
+    }
+    return total
   }
+  const electores = sum('electores')
+  const votantes = sum('votantes')
   return {
     electores,
     votantes,
-    mesas,
-    mesasEscrutadas,
-    participacion: electores > 0 ? (votantes / electores) * 100 : null,
+    mesas: sum('mesas'),
+    mesasEscrutadas: sum('mesasEscrutadas'),
+    participacion:
+      electores != null && votantes != null && electores > 0
+        ? (votantes / electores) * 100
+        : null,
   }
 }
 
@@ -422,6 +501,16 @@ export function resultCargos(eleccion: Eleccion): string[] {
   return sortCargos([...new Set(eleccion.resultados.map((r) => r.cargo))])
 }
 
+/** Results entry to show for a cargo: the definitive count wins when both exist. */
+export function resultRef(
+  eleccion: Eleccion | undefined,
+  cargo: string | null | undefined,
+): EleccionResultadoRef | undefined {
+  if (!eleccion || !cargo) return undefined
+  const refs = eleccion.resultados.filter((r) => r.cargo === cargo)
+  return refs.find((r) => r.recuento === 'definitivo') ?? refs[0]
+}
+
 export function hasPublishedResults(eleccion: Eleccion | undefined): boolean {
   return eleccion?.estado === 'realizada' && eleccion.resultados.length > 0
 }
@@ -432,13 +521,15 @@ export function isPastElection(eleccion: Eleccion): boolean {
 }
 
 /**
- * Elections offered by the results selector: national elections that took
- * place plus provincial ones with results, newest first.
+ * Elections offered by the results selector: national and provincial
+ * elections that took place, newest first.
  */
 export function selectableElections(elecciones: readonly Eleccion[]): Eleccion[] {
   return elecciones
     .filter(
-      (e) => isPastElection(e) && (e.ambito === 'nacional' || e.resultados.length > 0),
+      (e) =>
+        isPastElection(e) &&
+        (e.ambito === 'nacional' || e.resultados.length > 0 || e.estado === 'realizada'),
     )
     .sort((a, b) => compareElections(b, a))
 }
@@ -566,6 +657,10 @@ export function daysUntil(fecha: string, now = new Date()): number {
 
 export type CsvRow = Record<string, string | number | null | undefined>
 
+export function hasCandidatos(result: ResultadoElectoral): boolean {
+  return result.agrupaciones.some((party) => Boolean(party.candidato))
+}
+
 /** One row per party (and per internal list), keeping the raw official names. */
 export function resultsCsvRows(
   meta: Pick<
@@ -577,8 +672,12 @@ export function resultsCsvRows(
     nombre: string
     result: ResultadoElectoral | ResultadoProvincia
   }>,
+  options: { candidato?: boolean } = {},
 ): CsvRow[] {
   const rows: CsvRow[] = []
+  // CSV headers come from the first row, so the column is all or nothing.
+  const withCandidato =
+    options.candidato ?? units.some((unit) => hasCandidatos(unit.result))
   for (const unit of units) {
     const base = {
       eleccion: meta.eleccionId,
@@ -601,6 +700,7 @@ export function resultsCsvRows(
         ...base,
         agrupacionId: party.id,
         agrupacion: party.nombre,
+        ...(withCandidato ? { candidato: party.candidato ?? null } : {}),
       }
       rows.push({
         ...partyRow,

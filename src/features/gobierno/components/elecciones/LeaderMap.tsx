@@ -9,7 +9,12 @@ import {
   useMapVisible,
   usePartyColors,
 } from '@/features/gobierno/components/elecciones/use-party-palette'
-import { formatPct, partyName, sortedParties } from '@/features/gobierno/lib/elecciones'
+import {
+  candidatoName,
+  formatPct,
+  partyName,
+  sortedParties,
+} from '@/features/gobierno/lib/elecciones'
 import { partyColorKey } from '@/features/gobierno/lib/elecciones-colores'
 import type { Agrupacion, ResultadoElectoral } from '@/types/elecciones'
 
@@ -99,7 +104,14 @@ export function LeaderMap({
       if (!result) return []
       const [first, second] = sortedParties(result)
       const lines: string[] = []
-      if (first) lines.push(partyName(first.nombre))
+      if (first) {
+        const candidato = candidatoName(first)
+        lines.push(
+          candidato
+            ? `${partyName(first.nombre)} (${candidato})`
+            : partyName(first.nombre),
+        )
+      }
       if (second) {
         lines.push(`2.º ${partyName(second.nombre)}: ${formatPct(second.porcentaje)}`)
       }

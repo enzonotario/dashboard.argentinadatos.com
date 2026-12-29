@@ -314,6 +314,39 @@ interface Entry {
   groups: Set<number>
 }
 
+/**
+ * Name variants of national coalitions, used when a key has no exact
+ * historical color. Local parties fall back to the palette.
+ */
+const FAMILY_COLORS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/(^| )(JUNTOS POR EL CAMBIO|JXC)( |$)/, '#fedd00'],
+  [/(^| )(UNION POR LA PATRIA|FRENTE DE TODOS|FUERZA PATRIA)( |$)/, '#009cde'],
+  [/(^| )(LA LIBERTAD AVANZA|LLA)( |$)/, '#753bbd'],
+  [/(^| )(FRENTE DE IZQUIERDA|FIT|FITU)( |$)/, '#f95461'],
+  [/(^| )(PROPUESTA REPUBLICANA|PRO(?! VIDA))( |$)/, '#fcd200'],
+  [/(^| )(UNION CIVICA RADICAL|UCR)( |$)/, '#da0018'],
+  [/^(PARTIDO )?JUSTICIALISTA( |$)/, '#009cde'],
+  [/^(PARTIDO )?OBRERO$|^PO$/, '#ab2828'],
+  [/^MAS$/, '#dc0c1a'],
+  [/^LIBRES DEL SUR$/, '#395a94'],
+  [/^PARTIDO DEMOCRATA$/, '#97b7c3'],
+]
+
+const MAIN_FAMILIES = 4
+
+/** Secondary aliases yield their color to the main coalition when both run. */
+function isSecondaryAlias(key: string): boolean {
+  if (HISTORICAL_COLORS[key]) return false
+  const index = FAMILY_COLORS.findIndex(([pattern]) => pattern.test(key))
+  return index >= MAIN_FAMILIES
+}
+
+function historicalColor(key: string): string | null {
+  const exact = HISTORICAL_COLORS[key] ?? HISTORICAL_COLORS[key.replace(/^FRENTE /, '')]
+  if (exact) return exact
+  return FAMILY_COLORS.find(([pattern]) => pattern.test(key))?.[1] ?? null
+}
+
 function preferredColor(entry: Entry) {
   let own: string | null = null
   let weight = -1
@@ -323,7 +356,7 @@ function preferredColor(entry: Entry) {
       weight = votes
     }
   }
-  return own ?? HISTORICAL_COLORS[entry.key] ?? null
+  return own ?? historicalColor(entry.key)
 }
 
 function assignColors(
@@ -359,6 +392,7 @@ function assignColors(
   }))
   const compare = (a: (typeof all)[number], b: (typeof all)[number]) =>
     Number(b.preferred != null) - Number(a.preferred != null) ||
+    Number(isSecondaryAlias(a.entry.key)) - Number(isSecondaryAlias(b.entry.key)) ||
     (leaderCounts.get(b.entry.key) ?? 0) - (leaderCounts.get(a.entry.key) ?? 0) ||
     b.entry.votos - a.entry.votos ||
     a.entry.key.localeCompare(b.entry.key)
@@ -399,6 +433,7 @@ function assignColors(
       (a, b) =>
         Number(a.entry.rank >= PROMINENT_RANK) - Number(b.entry.rank >= PROMINENT_RANK) ||
         Number(b.preferred != null) - Number(a.preferred != null) ||
+        Number(isSecondaryAlias(a.entry.key)) - Number(isSecondaryAlias(b.entry.key)) ||
         b.entry.groups.size - a.entry.groups.size ||
         a.entry.rank - b.entry.rank ||
         b.entry.votos - a.entry.votos ||
@@ -433,7 +468,7 @@ function assignColors(
     return (
       assigned.get(key) ??
       normalizeHex(party.color) ??
-      HISTORICAL_COLORS[key] ??
+      historicalColor(key) ??
       FALLBACK_PALETTE[hashString(key) % FALLBACK_PALETTE.length]!
     )
   }

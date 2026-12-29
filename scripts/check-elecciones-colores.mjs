@@ -83,8 +83,8 @@ function checkMap(label, units, colorOf) {
 const elecciones = await load('elecciones')
 let results = 0
 for (const eleccion of elecciones) {
-  for (const { cargo } of eleccion.resultados) {
-    const path = `elecciones/${eleccion.id}/resultados/${cargo}`
+  for (const { ruta } of eleccion.resultados) {
+    const path = ruta.replace(/^\/?v1\//, '')
     const data = await load(path)
     if (!data?.resultados.length) continue
     results += 1

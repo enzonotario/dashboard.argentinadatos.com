@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ArrowSquareOut, ChartLineUp, Info } from '@phosphor-icons/react'
 import {
@@ -19,7 +20,11 @@ import { PersonAvatar } from '@/components/PersonAvatar'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { filterByRange } from '@/features/economia/lib/range'
 import { CalendarioElectoral } from '@/features/gobierno/components/elecciones/CalendarioElectoral'
-import { EleccionesHeader } from '@/features/gobierno/components/elecciones/EleccionesUi'
+import {
+  EleccionesHeader,
+  eleccionLinkClass,
+} from '@/features/gobierno/components/elecciones/EleccionesUi'
+import { ELECCIONES_ENCUESTAS_PATH } from '@/features/gobierno/lib/elecciones-provincias'
 import {
   usePolymarketArgentina,
   usePolymarketHistories,
@@ -223,7 +228,10 @@ export function EleccionesPage() {
           <Info aria-hidden className="mt-px size-3 shrink-0" />
           <span>
             Las probabilidades surgen de los precios de un mercado de predicción, no de
-            encuestas: reflejan apuestas con dinero real y pueden cambiar rápido.
+            encuestas: reflejan apuestas con dinero real y pueden cambiar rápido.{' '}
+            <Link to={ELECCIONES_ENCUESTAS_PATH} className={eleccionLinkClass}>
+              Ver encuestas 2027
+            </Link>
           </span>
         </p>
       </DashboardSection>

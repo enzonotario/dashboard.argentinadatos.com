@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowSquareOut, DownloadSimple } from '@phosphor-icons/react'
+import { ArrowSquareOut, DownloadSimple, Info } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { downloadCsv } from '@/features/economia/lib/csv'
 import {
@@ -12,6 +12,7 @@ import {
   type CsvRow,
 } from '@/features/gobierno/lib/elecciones'
 import {
+  ELECCIONES_ENCUESTAS_PATH,
   ELECCIONES_PATH,
   ELECCIONES_RESULTADOS_PATH,
   eleccionProvinciaById,
@@ -29,13 +30,12 @@ import type {
 export const eleccionLinkClass =
   'underline decoration-dotted underline-offset-2 hover:decoration-solid'
 
-export function EleccionesSubnav({
-  active,
-}: {
-  active: 'calendario' | 'resultados' | null
-}) {
+type EleccionesTab = 'calendario' | 'encuestas' | 'resultados' | null
+
+export function EleccionesSubnav({ active }: { active: EleccionesTab }) {
   const items = [
     { id: 'calendario', to: ELECCIONES_PATH, label: 'Elecciones 2027' },
+    { id: 'encuestas', to: ELECCIONES_ENCUESTAS_PATH, label: 'Encuestas' },
     { id: 'resultados', to: ELECCIONES_RESULTADOS_PATH, label: 'Resultados históricos' },
   ] as const
   return (
@@ -67,7 +67,7 @@ export function EleccionesHeader({
 }: {
   title: string
   description: ReactNode
-  active: 'calendario' | 'resultados' | null
+  active: EleccionesTab
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-2">
@@ -262,6 +262,32 @@ export function RecuentoNote({
       <span className="text-foreground font-medium">{recuentoLabel(recuento)}</span> ·
       Porcentajes sobre {basePorcentajeLabel(base)}.
     </p>
+  )
+}
+
+/** Notes published with an election record or its results. */
+export function EleccionNotes({
+  notes,
+  className,
+}: {
+  notes: readonly string[]
+  className?: string
+}) {
+  if (notes.length === 0) return null
+  return (
+    <div
+      className={cn(
+        'bg-muted/50 text-muted-foreground flex items-start gap-1.5 rounded-sm p-2 text-[11px] leading-snug',
+        className,
+      )}
+    >
+      <Info aria-hidden className="mt-px size-3.5 shrink-0" />
+      <div className="min-w-0 space-y-1">
+        {notes.map((note) => (
+          <p key={note}>{note}</p>
+        ))}
+      </div>
+    </div>
   )
 }
 

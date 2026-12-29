@@ -357,6 +357,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/gobierno/elecciones/encuestas',
+    load: () =>
+      import('@/features/gobierno/EleccionesEncuestasPage').then((m) => ({
+        default: m.EleccionesEncuestasPage,
+      })),
+  },
+  {
     path: '/gobierno/elecciones/resultados',
     load: () =>
       import('@/features/gobierno/EleccionesResultadosPage').then((m) => ({

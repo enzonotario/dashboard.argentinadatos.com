@@ -20,6 +20,8 @@ import {
   formatPct,
   leaderOf,
   marginOf,
+  NO_DATA,
+  recuentoLabel,
   sortedParties,
   partyName,
   resultsCsvRows,
@@ -27,21 +29,25 @@ import {
 import { eleccionProvinciaById } from '@/features/gobierno/lib/elecciones-provincias'
 import { useResultadosDepartamentos } from '@/hooks/gobierno'
 import { ELECCIONES_SOURCES } from '@/services/elecciones'
-import type { ResultadoDepartamento } from '@/types/elecciones'
+import type { EleccionRecuento, ResultadoDepartamento } from '@/types/elecciones'
 
 /** Per-department results of one province. Mounting it fetches the payload. */
 export function DepartamentosPanel({
+  ruta,
+  recuento,
   eleccionId,
   cargo,
   provinciaId,
   provinciaName,
 }: {
+  ruta: string
+  recuento: EleccionRecuento
   eleccionId: string
   cargo: string
   provinciaId: string
   provinciaName: string
 }) {
-  const query = useResultadosDepartamentos(eleccionId, cargo, true)
+  const query = useResultadosDepartamentos(ruta, true)
   const mobile = useMapIsMobile()
   const [selected, setSelected] = useState<string | null>(null)
   const data = query.data
@@ -98,7 +104,7 @@ export function DepartamentosPanel({
               <PartyLabel party={leader} colorOf={colorOf} />
             </span>
           ) : (
-            '—'
+            NO_DATA
           )
         },
       },
@@ -141,17 +147,20 @@ export function DepartamentosPanel({
   )
 
   const error = query.isError ? 'No se pudieron cargar los departamentos' : null
+  // No department data is published for this count.
+  if (query.isSuccess && !data?.resultados.length) return null
+  const count = data?.recuento ?? recuento
 
   return (
     <DashboardPanel
       title={`Departamentos de ${provinciaName}`}
       panelKey="resultados-departamentos"
-      description="Primera fuerza por departamento"
+      description={`Primera fuerza por departamento · ${recuentoLabel(count)}`}
       loading={query.isLoading}
       error={error}
       empty={!query.isLoading && !error && rows.length === 0}
       emptyMessage="No hay resultados por departamento para esta provincia."
-      sources={[ELECCIONES_SOURCES.departamentos(eleccionId, cargo)]}
+      sources={[ELECCIONES_SOURCES.ruta(ruta)]}
       updatedAt={data?.actualizado ?? undefined}
       contentClassName="min-w-0 space-y-2"
       actions={
@@ -172,9 +181,7 @@ export function DepartamentosPanel({
         ) : null
       }
     >
-      {data?.recuento ? (
-        <RecuentoNote recuento={data.recuento} base={data.basePorcentaje} />
-      ) : null}
+      {data ? <RecuentoNote recuento={count} base={data.basePorcentaje} /> : null}
       <div className="grid min-w-0 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
         <LeaderMap
           panelKey="resultados-departamentos"

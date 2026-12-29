@@ -28,9 +28,10 @@ export type { OptionHistory } from './usePolymarket'
 export {
   useCalendarioElectoral,
   useEleccion,
+  useEleccionDetalles,
   useElecciones,
+  useEncuestas,
   useResultadosDepartamentos,
   useResultadosElectorales,
   useResultadosElectoralesList,
 } from './useElecciones'
-export type { ResultadosRef } from './useElecciones'

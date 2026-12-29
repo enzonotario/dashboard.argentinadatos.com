@@ -4,6 +4,7 @@ import { MapDetailKpi, MapDetailKpiGrid } from '@/components/map-explorer'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { Swatch } from '@/features/gobierno/components/elecciones/EleccionesUi'
 import {
+  candidatoName,
   chartParties,
   formatCount,
   formatMargin,
@@ -23,13 +24,19 @@ export function PartyLabel({
   party,
   colorOf,
 }: {
-  party: Pick<Agrupacion, 'nombre' | 'color'>
+  party: Pick<Agrupacion, 'nombre' | 'color' | 'candidato'>
   colorOf: PartyColorFn
 }) {
+  const candidato = candidatoName(party)
   return (
     <span className="inline-flex min-w-0 items-start gap-1.5">
       <Swatch color={colorOf(party)} className="mt-1" />
-      <span className="min-w-0 break-words">{partyName(party.nombre)}</span>
+      <span className="min-w-0 break-words">
+        {partyName(party.nombre)}
+        {candidato ? (
+          <span className="text-muted-foreground block text-[10px]">{candidato}</span>
+        ) : null}
+      </span>
     </span>
   )
 }
@@ -46,8 +53,13 @@ function ListasInternas({ party }: { party: Agrupacion }) {
             className="text-muted-foreground flex flex-col text-[10px] sm:flex-row sm:items-baseline sm:justify-between sm:gap-2"
           >
             <span className="min-w-0 break-words">
-              <span className="font-mono">{lista.numero}</span> ·{' '}
+              {lista.numero ? (
+                <>
+                  <span className="font-mono">{lista.numero}</span> ·{' '}
+                </>
+              ) : null}
               {partyName(lista.nombre)}
+              {candidatoName(lista) ? ` · ${candidatoName(lista)}` : null}
             </span>
             <span className="shrink-0 font-mono tabular-nums">
               {formatCount(lista.votos)} · {formatPct(lista.porcentaje)}
@@ -67,30 +79,42 @@ export function PartyBars({ result }: { result: ResultadoElectoral }) {
 
   return (
     <ul className="flex flex-col gap-2 py-1">
-      {bars.map((bar) => (
-        <li key={bar.key} className="min-w-0">
-          <div className="flex items-baseline justify-between gap-2 text-[11px]">
-            <span className="min-w-0 truncate" title={bar.label}>
-              {bar.label}
-            </span>
-            <span className="shrink-0 font-mono text-[10px] tabular-nums">
-              <span className="text-muted-foreground">{formatCount(bar.votos)}</span>{' '}
-              <span className="inline-block w-14 text-right font-medium">
-                {formatPct(bar.porcentaje)}
+      {bars.map((bar) => {
+        const candidato = bar.party ? candidatoName(bar.party) : null
+        return (
+          <li key={bar.key} className="min-w-0">
+            <div className="flex items-baseline justify-between gap-2 text-[11px]">
+              <span
+                className="min-w-0 truncate"
+                title={candidato ? `${bar.label} · ${candidato}` : bar.label}
+              >
+                {bar.label}
+                {candidato ? (
+                  <span className="text-muted-foreground text-[10px]">
+                    {' '}
+                    · {candidato}
+                  </span>
+                ) : null}
               </span>
-            </span>
-          </div>
-          <div className="bg-muted mt-0.5 h-2 overflow-hidden rounded-sm">
-            <div
-              className="h-full rounded-sm"
-              style={{
-                width: `${Math.max(0, (bar.porcentaje / max) * 100)}%`,
-                backgroundColor: bar.party ? colorOf(bar.party) : tokens.muted,
-              }}
-            />
-          </div>
-        </li>
-      ))}
+              <span className="shrink-0 font-mono text-[10px] tabular-nums">
+                <span className="text-muted-foreground">{formatCount(bar.votos)}</span>{' '}
+                <span className="inline-block w-14 text-right font-medium">
+                  {formatPct(bar.porcentaje)}
+                </span>
+              </span>
+            </div>
+            <div className="bg-muted mt-0.5 h-2 overflow-hidden rounded-sm">
+              <div
+                className="h-full rounded-sm"
+                style={{
+                  width: `${Math.max(0, (bar.porcentaje / max) * 100)}%`,
+                  backgroundColor: bar.party ? colorOf(bar.party) : tokens.muted,
+                }}
+              />
+            </div>
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -204,16 +228,26 @@ export function VoteBreakdown({ result }: { result: ResultadoElectoral }) {
 }
 
 export function ResultKpis({ result }: { result: ResultadoElectoral }) {
+  const margin = marginOf(result)
+  const mesas = mesasPct(result)
   return (
     <MapDetailKpiGrid>
-      <MapDetailKpi label="Participación" value={formatPct(result.participacion)} />
-      <MapDetailKpi label="Margen" value={formatMargin(marginOf(result))} />
-      <MapDetailKpi
-        label="Mesas escrutadas"
-        value={formatPct(mesasPct(result))}
-        title={`${formatCount(result.mesasEscrutadas)} de ${formatCount(result.mesas)}`}
-      />
-      <MapDetailKpi label="Votantes" value={formatCount(result.votantes)} />
+      {result.participacion != null ? (
+        <MapDetailKpi label="Participación" value={formatPct(result.participacion)} />
+      ) : null}
+      {margin != null ? (
+        <MapDetailKpi label="Margen" value={formatMargin(margin)} />
+      ) : null}
+      {mesas != null ? (
+        <MapDetailKpi
+          label="Mesas escrutadas"
+          value={formatPct(mesas)}
+          title={`${formatCount(result.mesasEscrutadas)} de ${formatCount(result.mesas)}`}
+        />
+      ) : null}
+      {result.votantes != null ? (
+        <MapDetailKpi label="Votantes" value={formatCount(result.votantes)} />
+      ) : null}
     </MapDetailKpiGrid>
   )
 }

@@ -5,6 +5,8 @@ import {
   type AnyRoute,
 } from '@tanstack/react-router'
 import {
+  eleccionesEncuestasSearchDefaults,
+  eleccionesEncuestasSearchSchema,
   eleccionesProvinciaSearchDefaults,
   eleccionesProvinciaSearchSchema,
   eleccionesResultadosSearchDefaults,
@@ -93,6 +95,21 @@ export function createGobiernoRoutes(parent: AnyRoute) {
       component: lazyRouteComponent(
         () => import('@/features/gobierno/EleccionesPage'),
         'EleccionesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/gobierno/elecciones/encuestas',
+      validateSearch: validateMapSearch(
+        eleccionesEncuestasSearchSchema,
+        eleccionesEncuestasSearchDefaults,
+      ),
+      search: {
+        middlewares: [stripSearchParams(eleccionesEncuestasSearchDefaults)],
+      },
+      component: lazyRouteComponent(
+        () => import('@/features/gobierno/EleccionesEncuestasPage'),
+        'EleccionesEncuestasPage',
       ),
     }),
     createRoute({

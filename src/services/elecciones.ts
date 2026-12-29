@@ -3,11 +3,14 @@ import {
   CalendarioElectoralSchema,
   EleccionDetalleSchema,
   EleccionesSchema,
+  EncuestasSchema,
   ResultadosDepartamentosSchema,
   ResultadosElectoralesSchema,
   type CalendarioElectoral,
   type Eleccion,
   type EleccionDetalle,
+  type EleccionResultadoRef,
+  type Encuestas,
   type ResultadosDepartamentos,
   type ResultadosElectorales,
 } from '@/types/elecciones'
@@ -17,15 +20,32 @@ export const ELECCIONES_CALENDARIO_ANIO = 2027
 
 const segment = encodeURIComponent
 
+/** Election whose polls are shown on the Encuestas page. */
+export const ELECCIONES_ENCUESTAS_ID = '2027-nacional-general'
+
 export const ELECCIONES_PATHS = {
   list: '/elecciones',
   calendario: (anio: number) => `/elecciones/calendario/${anio}`,
   eleccion: (id: string) => `/elecciones/${segment(id)}`,
-  resultados: (id: string, cargo: string) =>
-    `/elecciones/${segment(id)}/resultados/${segment(cargo)}`,
-  departamentos: (id: string, cargo: string) =>
-    `/elecciones/${segment(id)}/resultados/${segment(cargo)}/departamentos`,
 } as const
+
+/**
+ * Converts a route published by the registry (`/v1/elecciones/...`) into a
+ * path relative to the API base URL.
+ */
+export function eleccionesApiPath(ruta: string): string {
+  const path = ruta.trim().replace(/^https?:\/\/[^/]+/i, '')
+  const absolute = path.startsWith('/') ? path : `/${path}`
+  return absolute.replace(/^\/v1(?=\/)/, '')
+}
+
+/**
+ * Route of the per-department file of a results entry. Counts without
+ * department data answer with an empty `resultados` list.
+ */
+export function departamentosRuta(ref: EleccionResultadoRef): string {
+  return `${eleccionesApiPath(ref.ruta).replace(/\/+$/, '')}/departamentos`
+}
 
 /** Production URLs so source badges resolve to docs even in local DEV. */
 const DOCS_API = 'https://api.argentinadatos.com/v1'
@@ -38,10 +58,8 @@ export const ELECCIONES_SOURCES = {
   list: source(ELECCIONES_PATHS.list),
   calendario: source(ELECCIONES_PATHS.calendario(ELECCIONES_CALENDARIO_ANIO)),
   eleccion: (id: string) => source(ELECCIONES_PATHS.eleccion(id)),
-  resultados: (id: string, cargo: string) =>
-    source(ELECCIONES_PATHS.resultados(id, cargo)),
-  departamentos: (id: string, cargo: string) =>
-    source(ELECCIONES_PATHS.departamentos(id, cargo)),
+  /** Source badge for any route published by the registry. */
+  ruta: (ruta: string) => source(eleccionesApiPath(ruta)),
 }
 
 async function getParsed<T>(
@@ -80,19 +98,21 @@ export function fetchEleccion(id: string): Promise<EleccionDetalle> {
 }
 
 export function fetchResultadosElectorales(
-  id: string,
-  cargo: string,
+  ruta: string,
 ): Promise<ResultadosElectorales | null> {
   return orNullWhenMissing(
-    getParsed(ELECCIONES_PATHS.resultados(id, cargo), ResultadosElectoralesSchema),
+    getParsed(eleccionesApiPath(ruta), ResultadosElectoralesSchema),
   )
 }
 
 export function fetchResultadosDepartamentos(
-  id: string,
-  cargo: string,
+  ruta: string,
 ): Promise<ResultadosDepartamentos | null> {
   return orNullWhenMissing(
-    getParsed(ELECCIONES_PATHS.departamentos(id, cargo), ResultadosDepartamentosSchema),
+    getParsed(eleccionesApiPath(ruta), ResultadosDepartamentosSchema),
   )
+}
+
+export function fetchEncuestas(ruta: string): Promise<Encuestas | null> {
+  return orNullWhenMissing(getParsed(eleccionesApiPath(ruta), EncuestasSchema))
 }

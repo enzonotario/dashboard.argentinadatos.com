@@ -452,6 +452,24 @@ export const eleccionesResultadosSearchDefaults: EleccionesResultadosSearch = {
   sel: undefined,
 }
 
+export const ELECCIONES_ENCUESTAS_PREGUNTAS = ['candidato', 'espacio'] as const
+
+export const eleccionesEncuestasSearchSchema = z.object({
+  panel: optionalPanel,
+  pregunta: optionalEnum(ELECCIONES_ENCUESTAS_PREGUNTAS),
+  encuestadora: optionalId,
+})
+
+export type EleccionesEncuestasSearch = {
+  pregunta: (typeof ELECCIONES_ENCUESTAS_PREGUNTAS)[number]
+  encuestadora: string | undefined
+}
+
+export const eleccionesEncuestasSearchDefaults: EleccionesEncuestasSearch = {
+  pregunta: 'candidato',
+  encuestadora: undefined,
+}
+
 export const eleccionesProvinciaSearchSchema = z.object({
   panel: optionalPanel,
   cargo: optionalId,

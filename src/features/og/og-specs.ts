@@ -111,6 +111,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   },
   '/gobierno/presidencia': { kind: 'series', selector: 'confianza-gobierno', points: 36 },
   '/gobierno/elecciones': { kind: 'ranking', selector: 'elecciones', top: 5 },
+  '/gobierno/elecciones/encuestas': { kind: 'text' },
   '/gobierno/elecciones/resultados': { kind: 'text' },
   ...Object.fromEntries(
     ELECCION_PROVINCIAS.map((p): [string, OgPageSpec] => [
