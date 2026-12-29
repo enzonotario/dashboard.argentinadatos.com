@@ -95,6 +95,10 @@ export {
   consumoSearchSchema,
   alimentosSearchDefaults,
   alimentosSearchSchema,
+  eleccionesResultadosSearchDefaults,
+  eleccionesResultadosSearchSchema,
+  eleccionesProvinciaSearchDefaults,
+  eleccionesProvinciaSearchSchema,
   unidadParamToCuenta,
   validateMapSearch,
 } from './map-search'
@@ -115,6 +119,8 @@ export type {
   CanastasSearch,
   ConsumoSearch,
   AlimentosSearch,
+  EleccionesResultadosSearch,
+  EleccionesProvinciaSearch,
 } from './map-search'
 export { useMapIsMobile } from './use-map-is-mobile'
 export { useMapSearchState } from './use-map-search-state'

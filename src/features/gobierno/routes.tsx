@@ -1,4 +1,16 @@
-import { createRoute, lazyRouteComponent, type AnyRoute } from '@tanstack/react-router'
+import {
+  createRoute,
+  lazyRouteComponent,
+  stripSearchParams,
+  type AnyRoute,
+} from '@tanstack/react-router'
+import {
+  eleccionesProvinciaSearchDefaults,
+  eleccionesProvinciaSearchSchema,
+  eleccionesResultadosSearchDefaults,
+  eleccionesResultadosSearchSchema,
+  validateMapSearch,
+} from '@/components/map-explorer'
 
 /** Routes owned by the Gobierno feature. Register every /gobierno route here. */
 export function createGobiernoRoutes(parent: AnyRoute) {
@@ -81,6 +93,36 @@ export function createGobiernoRoutes(parent: AnyRoute) {
       component: lazyRouteComponent(
         () => import('@/features/gobierno/EleccionesPage'),
         'EleccionesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/gobierno/elecciones/resultados',
+      validateSearch: validateMapSearch(
+        eleccionesResultadosSearchSchema,
+        eleccionesResultadosSearchDefaults,
+      ),
+      search: {
+        middlewares: [stripSearchParams(eleccionesResultadosSearchDefaults)],
+      },
+      component: lazyRouteComponent(
+        () => import('@/features/gobierno/EleccionesResultadosPage'),
+        'EleccionesResultadosPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/gobierno/elecciones/provincias/$provincia',
+      validateSearch: validateMapSearch(
+        eleccionesProvinciaSearchSchema,
+        eleccionesProvinciaSearchDefaults,
+      ),
+      search: {
+        middlewares: [stripSearchParams(eleccionesProvinciaSearchDefaults)],
+      },
+      component: lazyRouteComponent(
+        () => import('@/features/gobierno/EleccionesProvinciaPage'),
+        'EleccionesProvinciaPage',
       ),
     }),
   ]

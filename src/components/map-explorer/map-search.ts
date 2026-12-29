@@ -433,6 +433,41 @@ export const alimentosSearchDefaults: AlimentosSearch = {
   prod: undefined,
 }
 
+export const eleccionesResultadosSearchSchema = z.object({
+  panel: optionalPanel,
+  eleccion: optionalId,
+  cargo: optionalId,
+  sel: optionalId,
+})
+
+export type EleccionesResultadosSearch = {
+  eleccion: string | undefined
+  cargo: string | undefined
+  sel: string | undefined
+}
+
+export const eleccionesResultadosSearchDefaults: EleccionesResultadosSearch = {
+  eleccion: undefined,
+  cargo: undefined,
+  sel: undefined,
+}
+
+export const eleccionesProvinciaSearchSchema = z.object({
+  panel: optionalPanel,
+  cargo: optionalId,
+  tipo: optionalEnum(['paso', 'general', 'balotaje']),
+})
+
+export type EleccionesProvinciaSearch = {
+  cargo: string | undefined
+  tipo: 'paso' | 'general' | 'balotaje' | undefined
+}
+
+export const eleccionesProvinciaSearchDefaults: EleccionesProvinciaSearch = {
+  cargo: undefined,
+  tipo: undefined,
+}
+
 export function unidadParamToCuenta(unidad: MapUnidadParam): MapUnidadCuenta {
   if (unidad === 'constantes') return 'constante'
   if (unidad === 'habitante') return 'perCapita'

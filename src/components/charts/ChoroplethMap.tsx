@@ -124,6 +124,15 @@ export interface ChoroplethMapProps {
    * Ignored for diverging palettes.
    */
   invertScale?: boolean
+  /**
+   * Explicit fill per feature id for categorical maps. When set, the
+   * sequential visualMap and legend are dropped; the caller renders its own.
+   */
+  fillColors?: Record<string, string>
+  /** Per-feature value text for labels and tooltips. Overrides `valueFormatter`. */
+  unitValueText?: (id: string, value: number) => string
+  /** Restrict a department map to the features of one province. */
+  provinceId?: string
 }
 
 /** Nudge two-line labels off small province polygons so they do not cover neighbors. */
@@ -160,8 +169,39 @@ function scaledLabelOffset(
 
 const registeredMaps = new Set<string>()
 
-function mapKey(level: ChoroplethLevel): string {
-  return `ad-geo-${level}-mainland`
+function mapKey(level: ChoroplethLevel, provinceId?: string): string {
+  return provinceId
+    ? `ad-geo-${level}-mainland-${provinceId}`
+    : `ad-geo-${level}-mainland`
+}
+
+/** Bounds with proportional padding, so small provinces such as CABA fill the map. */
+function tightBounds(
+  features: GeoFeatureCollection['features'],
+): [[number, number], [number, number]] | undefined {
+  let west = Infinity
+  let east = -Infinity
+  let south = Infinity
+  let north = -Infinity
+  const walk = (coords: unknown): void => {
+    if (!Array.isArray(coords)) return
+    if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+      west = Math.min(west, coords[0])
+      east = Math.max(east, coords[0])
+      south = Math.min(south, coords[1])
+      north = Math.max(north, coords[1])
+      return
+    }
+    for (const child of coords) walk(child)
+  }
+  for (const feature of features) walk(feature.geometry.coordinates)
+  if (!Number.isFinite(west)) return undefined
+  const padLon = (east - west) * 0.04
+  const padLat = (north - south) * 0.04
+  return [
+    [west - padLon, north + padLat],
+    [east + padLon, south - padLat],
+  ]
 }
 
 function defaultFormatter(value: number): string {
@@ -315,8 +355,20 @@ export function ChoroplethMap({
   onPointClick,
   pointsValueFormatter,
   invertScale = false,
+  fillColors,
+  unitValueText,
+  provinceId,
 }: ChoroplethMapProps) {
   const geoQuery = useGeoMap(level)
+  const geoData = useMemo(() => {
+    if (!geoQuery.data || !provinceId) return geoQuery.data
+    return {
+      ...geoQuery.data,
+      features: geoQuery.data.features.filter(
+        (feature) => feature.properties.provinciaId === provinceId,
+      ),
+    }
+  }, [geoQuery.data, provinceId])
   const tokens = useChartThemeTokens()
   const chartTheme = useEChartsTheme(tokens)
   const chartRef = useRef<ReactEChartsCore>(null)
@@ -333,16 +385,16 @@ export function ChoroplethMap({
 
   const propertiesById = useMemo(() => {
     const map = new Map<string, GeoFeatureProperties>()
-    for (const feature of withoutPolarFeatures(geoQuery.data?.features ?? [])) {
+    for (const feature of withoutPolarFeatures(geoData?.features ?? [])) {
       map.set(feature.properties.id, feature.properties)
     }
     return map
-  }, [geoQuery.data])
+  }, [geoData])
 
   useEffect(() => {
-    if (!geoQuery.data) return
-    ensureRegistered(mapKey(level), geoQuery.data)
-  }, [geoQuery.data, level])
+    if (!geoData) return
+    ensureRegistered(mapKey(level, provinceId), geoData)
+  }, [geoData, level, provinceId])
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -355,7 +407,7 @@ export function ChoroplethMap({
     if (chartBoxRef.current) observer.observe(chartBoxRef.current)
     setMapWidth(wrap.clientWidth)
     return () => observer.disconnect()
-  }, [geoQuery.data])
+  }, [geoData])
 
   const overlayPoints = useMemo(() => plottablePoints(points), [points])
   const hasPoints = overlayPoints.length > 0
@@ -380,15 +432,15 @@ export function ChoroplethMap({
     option: EChartsMapOption
     legend: CompactLegendModel | null
   } | null>(() => {
-    if (!geoQuery.data) return null
-    const key = mapKey(level)
-    ensureRegistered(key, geoQuery.data)
+    if (!geoData) return null
+    const key = mapKey(level, provinceId)
+    ensureRegistered(key, geoData)
     const emptyColor = noDataColor ?? (isDark ? '#334155' : '#e5e7eb')
     const diverging = centerZero || palette === 'deficitSurplus'
     const baseRamp = sequentialColors(isDark, palette, colors)
     const ramp = invertScale && !diverging ? [...baseRamp].reverse() : baseRamp
 
-    const features = withoutPolarFeatures(geoQuery.data.features)
+    const features = withoutPolarFeatures(geoData.features)
     const rawValues = features.map((f) => values[f.properties.id] ?? null)
     const domain = colorDomain(rawValues)
     const scaledFinite = domain.finite.map((v) => scaleValue(v, scale))
@@ -413,7 +465,9 @@ export function ChoroplethMap({
       scaledMax = absMax
     }
 
-    const bounds = boundingCoords ?? boundingCoordsFromFeatures(features)
+    const bounds =
+      boundingCoords ??
+      (provinceId ? tightBounds(features) : boundingCoordsFromFeatures(features))
     const layoutCenter: [string, string] = ['50%', '52%']
     const layoutSize = labelsVisible && level === 'provincias' ? '96%' : '92%'
     const aspectScale = 0.85
@@ -469,7 +523,12 @@ export function ChoroplethMap({
           ? provinceMapShortName(id, labelNames?.[id] ?? nombre)
           : (labelNames?.[id] ?? nombre)
       const raw = p.data?.raw ?? values[id] ?? null
-      return formatMapUnitLabel(short, raw, valueFormatter, nameOnlyLabels)
+      return formatMapUnitLabel(
+        short,
+        raw,
+        unitValueText ? (value) => unitValueText(id, value) : valueFormatter,
+        nameOnlyLabels,
+      )
     }
 
     const data = features.map((feature) => {
@@ -492,7 +551,14 @@ export function ChoroplethMap({
           : undefined
       const showItemLabel = labelsVisible && hasValue && !denseLabels
       const selected = selectedSet.has(id)
-      const fill = selected
+      const customFill = fillColors
+        ? hasValue
+          ? (fillColors[id] ?? emptyColor)
+          : emptyColor
+        : undefined
+      const fill = customFill
+        ? customFill
+        : selected
         ? tokens.chart3
         : choroplethFillColor({
             painted,
@@ -510,7 +576,12 @@ export function ChoroplethMap({
         : mapLabelPaintForFill(fill)
       const statePaint: MapLabelPaint = overBackground
         ? backgroundPaint
-        : highlightPaint
+        : customFill
+          ? paint
+          : highlightPaint
+      const customState = customFill
+        ? { areaColor: customFill, borderColor: tokens.foreground, borderWidth: 1.6 }
+        : undefined
       const hideCabaPolygon = level === 'provincias' && id === CABA_PROVINCE_ID
       const hiddenCabaStyle = {
         areaColor: 'rgba(0,0,0,0)',
@@ -527,7 +598,9 @@ export function ChoroplethMap({
         silent: hideCabaPolygon,
         itemStyle: hideCabaPolygon
           ? hiddenCabaStyle
-          : hasValue
+          : customFill
+            ? { areaColor: customFill }
+            : hasValue
             ? undefined
             : { areaColor: emptyColor },
         label: {
@@ -537,10 +610,14 @@ export function ChoroplethMap({
         },
         emphasis: hideCabaPolygon
           ? { disabled: true, label: { ...statePaint }, itemStyle: hiddenCabaStyle }
-          : { label: { ...statePaint } },
+          : customState
+            ? { label: { ...statePaint }, itemStyle: customState }
+            : { label: { ...statePaint } },
         select: hideCabaPolygon
           ? { disabled: true, label: { ...statePaint }, itemStyle: hiddenCabaStyle }
-          : { label: { ...statePaint } },
+          : customState
+            ? { label: { ...statePaint }, itemStyle: customState }
+            : { label: { ...statePaint } },
       }
     })
     const cabaDatum = data.find((item) => item.id === CABA_PROVINCE_ID)
@@ -551,7 +628,9 @@ export function ChoroplethMap({
       ? (featureCentroid(cabaFeature.geometry) ?? CABA_MARKER_COORD)
       : CABA_MARKER_COORD
     const cabaSelected = selectedSet.has(CABA_PROVINCE_ID)
-    const cabaFill = cabaSelected
+    const cabaFill = fillColors
+      ? (fillColors[CABA_PROVINCE_ID] ?? emptyColor)
+      : cabaSelected
       ? tokens.chart3
       : choroplethFillColor({
           painted: typeof cabaDatum?.value === 'number' ? cabaDatum.value : undefined,
@@ -627,7 +706,9 @@ export function ChoroplethMap({
     const continuousMax = scaledMax === scaledMin ? scaledMin + 1 : scaledMax
     const continuousMinLabel = `${legendText[1]} · ${formatContinuous(scaledMin)}`
     const continuousMaxLabel = `${formatContinuous(continuousMax)} · ${legendText[0]}`
-    const compactLegendModel: CompactLegendModel | null = compactLegend
+    const compactLegendModel: CompactLegendModel | null = fillColors
+      ? null
+      : compactLegend
       ? usePiecewise
         ? {
             kind: 'piecewise',
@@ -693,7 +774,9 @@ export function ChoroplethMap({
             if (raw == null || !Number.isFinite(raw)) {
               lines.push('Sin dato')
             } else {
-              lines.push(escapeHtml(valueFormatter(raw)))
+              lines.push(
+                escapeHtml(unitValueText ? unitValueText(id, raw) : valueFormatter(raw)),
+              )
             }
             if (props) {
               const extra = tooltipExtra?.({
@@ -706,7 +789,9 @@ export function ChoroplethMap({
             return lines.join('<br/>')
           },
         },
-        visualMap: usePiecewise
+        visualMap: fillColors
+          ? undefined
+          : usePiecewise
           ? {
               type: 'piecewise' as const,
               show: !compactLegend,
@@ -897,7 +982,7 @@ export function ChoroplethMap({
       },
     }
   }, [
-    geoQuery.data,
+    geoData,
     level,
     values,
     valueFormatter,
@@ -930,6 +1015,9 @@ export function ChoroplethMap({
     pointSize,
     pointsValueFormatter,
     invertScale,
+    fillColors,
+      unitValueText,
+    provinceId,
   ])
 
   const onEvents = useMemo(
@@ -959,9 +1047,9 @@ export function ChoroplethMap({
   )
 
   const denseCandidates = useMemo<DenseLabelCandidate[]>(() => {
-    if (!denseLabels || !geoQuery.data) return []
+    if (!denseLabels || !geoData) return []
     const out: DenseLabelCandidate[] = []
-    for (const feature of withoutPolarFeatures(geoQuery.data.features)) {
+    for (const feature of withoutPolarFeatures(geoData.features)) {
       const id = feature.properties.id
       const raw = values[id]
       if (!isLabelableMapValue(raw)) continue
@@ -972,17 +1060,23 @@ export function ChoroplethMap({
         id,
         lon: centroid[0],
         lat: centroid[1],
-        text: formatMapUnitLabel(nombre, raw, valueFormatter, nameOnlyLabels),
+        text: formatMapUnitLabel(
+          nombre,
+          raw,
+          unitValueText ? (value) => unitValueText(id, value) : valueFormatter,
+          nameOnlyLabels,
+        ),
         rank: denseLabelRank(raw),
       })
     }
     return out
   }, [
     denseLabels,
-    geoQuery.data,
+    geoData,
     values,
     labelNames,
     valueFormatter,
+    unitValueText,
     nameOnlyLabels,
   ])
 
@@ -1012,7 +1106,7 @@ export function ChoroplethMap({
         No se pudo cargar la geometría del mapa
       </div>
     )
-  } else if (!geoQuery.data || !option) {
+  } else if (!geoData || !option) {
     body = (
       <div className="text-muted-foreground flex h-full items-center justify-center font-mono text-xs">
         Cargando mapa…

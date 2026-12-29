@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { ArrowSquareOut, Info } from '@phosphor-icons/react'
+import { ArrowSquareOut, ChartLineUp, Info } from '@phosphor-icons/react'
 import {
   TimeSeriesChart,
   type TimeSeriesSeries,
@@ -12,11 +12,14 @@ import {
   DashboardRow,
   KPI_ROW_HEIGHT,
 } from '@/components/layout/DashboardGrid'
+import { DashboardSection } from '@/components/layout/DashboardSection'
 import { MetricCard } from '@/components/metrics/MetricCard'
 import { DashboardPanel } from '@/components/panels/DashboardPanel'
 import { PersonAvatar } from '@/components/PersonAvatar'
 import { DashboardTable } from '@/components/tables/DashboardTable'
 import { filterByRange } from '@/features/economia/lib/range'
+import { CalendarioElectoral } from '@/features/gobierno/components/elecciones/CalendarioElectoral'
+import { EleccionesHeader } from '@/features/gobierno/components/elecciones/EleccionesUi'
 import {
   usePolymarketArgentina,
   usePolymarketHistories,
@@ -201,22 +204,29 @@ export function EleccionesPage() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col-reverse gap-3">
-        <div className="space-y-1">
-          <h1 className="text-sm font-semibold tracking-tight">Elecciones 2027</h1>
-          <p className="text-muted-foreground max-w-2xl text-xs">
-            Mercados de predicción de Polymarket sobre la elección presidencial de 2027 y
-            otros eventos de Argentina.
-          </p>
-          <p className="text-muted-foreground flex max-w-2xl items-start gap-1 text-[11px]">
-            <Info aria-hidden className="mt-px size-3 shrink-0" />
-            <span>
-              Las probabilidades surgen de los precios de un mercado de predicción, no de
-              encuestas: reflejan apuestas con dinero real y pueden cambiar rápido.
-            </span>
-          </p>
-        </div>
-      </div>
+      <EleccionesHeader
+        title="Elecciones 2027"
+        description="Calendario de las elecciones nacionales y provinciales de 2027 y mercados de predicción sobre la elección presidencial."
+        active="calendario"
+      />
+
+      <CalendarioElectoral />
+
+      <DashboardSection
+        title="Mercados de predicción"
+        description="Mercados de predicción de Polymarket sobre la elección presidencial de 2027 y otros eventos de Argentina."
+        icon={ChartLineUp}
+        tone="markets"
+        className="pt-3"
+      >
+        <p className="text-muted-foreground flex max-w-2xl items-start gap-1 text-[11px]">
+          <Info aria-hidden className="mt-px size-3 shrink-0" />
+          <span>
+            Las probabilidades surgen de los precios de un mercado de predicción, no de
+            encuestas: reflejan apuestas con dinero real y pueden cambiar rápido.
+          </span>
+        </p>
+      </DashboardSection>
 
       <DashboardGrid>
         <DashboardRow height={KPI_ROW_HEIGHT}>

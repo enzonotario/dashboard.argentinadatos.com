@@ -25,3 +25,12 @@ export {
 } from './useConfianzaGobierno'
 export { usePolymarketArgentina, usePolymarketHistories } from './usePolymarket'
 export type { OptionHistory } from './usePolymarket'
+export {
+  useCalendarioElectoral,
+  useEleccion,
+  useElecciones,
+  useResultadosDepartamentos,
+  useResultadosElectorales,
+  useResultadosElectoralesList,
+} from './useElecciones'
+export type { ResultadosRef } from './useElecciones'

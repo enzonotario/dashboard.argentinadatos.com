@@ -357,6 +357,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/gobierno/elecciones/resultados',
+    load: () =>
+      import('@/features/gobierno/EleccionesResultadosPage').then((m) => ({
+        default: m.EleccionesResultadosPage,
+      })),
+  },
+  {
     path: '/sociedad',
     load: () =>
       import('@/features/sociedad/SociedadDashboardPage').then((m) => ({
@@ -504,12 +511,25 @@ export function normalizeEmbedPath(path: string): string {
 
 /**
  * Resolve the page component for an embed `path` query.
- * Supports static routes plus `/datos/:dataset`.
+ * Supports static routes plus `/datos/:dataset` and
+ * `/gobierno/elecciones/provincias/:provincia`.
  */
 export function resolveEmbedPage(path: string): EmbedPageComponent | null {
   const normalized = normalizeEmbedPath(path)
   const exact = lazyByPath.get(normalized)
   if (exact) return exact
+
+  const provinciaMatch = normalized.match(/^\/gobierno\/elecciones\/provincias\/([^/]+)$/)
+  if (provinciaMatch) {
+    const provincia = decodeURIComponent(provinciaMatch[1]!)
+    return lazy(() =>
+      import('@/features/gobierno/EleccionesProvinciaPage').then((m) => ({
+        default: function EleccionesProvinciaEmbed() {
+          return <m.EleccionesProvinciaPage provincia={provincia} />
+        },
+      })),
+    )
+  }
 
   const datosMatch = normalized.match(/^\/datos\/([^/]+)$/)
   if (!datosMatch) return null

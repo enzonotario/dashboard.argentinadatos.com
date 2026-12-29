@@ -119,6 +119,10 @@ No `openapi.json` was present in this dashboard worktree.
 | Senate blocs | `https://api.argentinadatos.com/v1/senado/bloques` | Senado | Composition changes | 14 blocs observed | Yes | `{ id: string; nombre: string; presidente: string; integrantes: number; senadores: { id: string; nombre: string }[] }` |
 | Related senado | `/v1/senado/comisiones` · `presidencia` · `gasto` · `escala-salarial` · `viajes*` · `senadores/{id}/*` | Senado / AD | Irregular | — | Yes | various |
 | Presidents | `https://api.argentinadatos.com/v1/presidentes` | Historical / AD | Static + rare updates | Milei `inicio: 2023-12-10` | Yes | `{ nombre: string; inicio: string; fin: string \| null; partido: string; vicepresidente: string; imagen?: string }` |
+| Elections registry | `https://api.argentinadatos.com/v1/elecciones` · `/v1/elecciones/{id}` | Cámara Nacional Electoral, Dirección Nacional Electoral / AD | Per election | 2011–2027 | Yes | `{ id; anio; ambito; provincia: { id; slug; nombre } \| null; tipo; fecha: string \| null; fechaConfirmada; estado; cargos; simultaneaConNacional; resultados: { cargo; recuento; ruta }[] }` · dashboard `/gobierno/elecciones`, `/gobierno/elecciones/resultados`, `/gobierno/elecciones/provincias/{provincia}` |
+| Election calendar | `https://api.argentinadatos.com/v1/elecciones/calendario/2027` | Per-date sources (official gazettes, electoral courts, press) / AD | As published | updated `2026-12-29` | Yes | `{ anio; actualizado; nota; jornadas: object[]; hitos: object[]; sinEleccionProvincial: object[]; paso?: object[] }` |
+| Election results by province | `https://api.argentinadatos.com/v1/elecciones/{id}/resultados/{cargo}` | Dirección Nacional Electoral / AD | Per election | `2025-10-26` (provisional count) | Yes | `{ eleccionId; cargo; recuento; basePorcentaje; nacional: object \| null; resultados: { provinciaId; participacion; agrupaciones: { id; nombre; color; votos; porcentaje; listas }[] }[] }` |
+| Election results by department | `https://api.argentinadatos.com/v1/elecciones/{id}/resultados/{cargo}/departamentos` | Dirección Nacional Electoral / AD | Per election | `2025-10-26` (provisional count) | Yes | Same shape per `departamentoId` (matches `/v1/geo/departamentos`); loaded only when a province is opened |
 | Presidential events | `https://api.argentinadatos.com/v1/eventos/presidenciales` | Historical / AD | Rare | last `2023-12-10` asunción | Yes | `{ fecha: string; tipo: string; evento: string }` |
 | Government confidence index | `https://api.argentinadatos.com/v1/politica/indices/confianza-gobierno` · `/ultimo` | UTDT / AD | Monthly | `2026-11-01` valor `2.035` | Yes | `{ fecha: string; valor: number; variacion: number }` |
 | Holidays | `https://api.argentinadatos.com/v1/feriados/{año}` | Official calendar / AD | Annual | 2026 list complete | Yes | `{ fecha: string; tipo: string; nombre: string }` |
@@ -197,7 +201,7 @@ From OpenAPI (`docs/public/openapi.json`), all `GET` paths under `https://api.ar
 
 **REM:** `finanzas/rem`, `rem/ultimo`, `rem/{año}/{mes}`  
 
-**Política / Congreso:** `diputados/*` (actas, comisiones, diputados, misiones, periodos, recinto, viajes…), `senado/*` (actas, bloques, comisiones, senadores, viajes, gasto…), `politica/indices/confianza-gobierno`, `confianza-gobierno/ultimo`, `presidentes`, `eventos/presidenciales`  
+**Política / Congreso:** `diputados/*` (actas, comisiones, diputados, misiones, periodos, recinto, viajes…), `senado/*` (actas, bloques, comisiones, senadores, viajes, gasto…), `politica/indices/confianza-gobierno`, `confianza-gobierno/ultimo`, `presidentes`, `eventos/presidenciales`, `elecciones`, `elecciones/calendario/{anio}`, `elecciones/{id}`, `elecciones/{id}/resultados/{cargo}`, `elecciones/{id}/resultados/{cargo}/departamentos`  
 
 **Otros:** `feriados/{año}`, `feriados-bancarios/{año}`, `estado`
 

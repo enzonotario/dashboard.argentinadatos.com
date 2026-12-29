@@ -59,6 +59,8 @@ export function useDenseMapLabelCull({
         const live = liveChart()
         if (!live) return
         if (live !== chart) bindChart(live)
+        // The instance has no option yet while it is being mounted.
+        if (!live.getOption()) return
         const style = mapLabelTextStyle(isDark, compact)
         const finder = {
           seriesIndex: finderSeriesIndex,

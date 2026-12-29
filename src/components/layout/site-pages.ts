@@ -127,7 +127,14 @@ export function isNavLinkActive(
 ): boolean {
   const path = normalizePathname(pathname)
   if (link.exact || link.to === '/') return path === link.to
-  return path === link.to || path.startsWith(`${link.to}/`)
+  if (path === link.to) return true
+  if (!path.startsWith(`${link.to}/`)) return false
+  // A nested nav page takes precedence over its parent.
+  return !SITE_PAGES.some(
+    (page) =>
+      page.path.startsWith(`${link.to}/`) &&
+      (path === page.path || path.startsWith(`${page.path}/`)),
+  )
 }
 
 export function sectionNavForPath(pathname: string): SectionNavConfig | undefined {

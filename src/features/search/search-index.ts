@@ -18,6 +18,10 @@ import { DATASETS } from '@/features/datasets/catalog'
 import { groupLabelForPath } from '@/components/layout/site-pages'
 import { ECONOMIA_NAV } from '@/features/economia/economia-nav'
 import { GOBIERNO_NAV } from '@/features/gobierno/gobierno-nav'
+import {
+  ELECCION_PROVINCIAS,
+  eleccionProvinciaPath,
+} from '@/features/gobierno/lib/elecciones-provincias'
 import { SOCIEDAD_NAV } from '@/features/sociedad/sociedad-nav'
 import { TERRITORIO_NAV } from '@/features/territorio/territorio-nav'
 import { slugifyPanelKey } from '@/lib/panel-key'
@@ -301,6 +305,22 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
     'kicillof',
     'apuestas',
     'presidente',
+    'calendario',
+    'cronograma',
+    'hitos',
+  ],
+  '/gobierno/elecciones/resultados': [
+    'elecciones',
+    'resultados',
+    'escrutinio',
+    'votos',
+    'paso',
+    'balotaje',
+    'presidente',
+    'gobernador',
+    'diputados',
+    'senadores',
+    'participacion',
   ],
   '/sociedad/empleo': [
     'desempleo',
@@ -1674,6 +1694,26 @@ function registerBlocks(): SearchEntry[] {
   ])
   add('panel', '/gobierno/elecciones', 'Elecciones 2027', [
     {
+      title: 'Estado de las elecciones provinciales',
+      panelKey: 'elecciones-mapa-calendario',
+      keywords: ['mapa', 'provincias', 'fechas'],
+    },
+    {
+      title: 'Hitos electorales',
+      panelKey: 'elecciones-hitos',
+      keywords: ['cronograma', 'padron', 'alianzas', 'listas'],
+    },
+    {
+      title: 'Calendario de votación 2027',
+      panelKey: 'elecciones-calendario',
+      keywords: ['fechas', 'calendario', 'paso'],
+    },
+    {
+      title: 'PASO 2027 por distrito',
+      panelKey: 'elecciones-paso',
+      keywords: ['paso', 'primarias', 'internas'],
+    },
+    {
       title: 'Ganador presidencial 2027',
       panelKey: 'elecciones-probabilidades',
       keywords: ELECCIONES_KEYWORDS,
@@ -1687,6 +1727,28 @@ function registerBlocks(): SearchEntry[] {
       title: 'Otros mercados sobre Argentina',
       panelKey: 'elecciones-otros-mercados',
       keywords: ['polymarket', 'predicciones', 'apuestas', 'dolarizacion', 'inflacion'],
+    },
+  ])
+  add('panel', '/gobierno/elecciones/resultados', 'Resultados electorales', [
+    {
+      title: 'Primera fuerza por provincia',
+      panelKey: 'resultados-mapa',
+      keywords: ['mapa', 'ganador', 'elecciones'],
+    },
+    {
+      title: 'Votos por agrupación',
+      panelKey: 'resultados-agrupaciones',
+      keywords: ['partidos', 'votos', 'listas'],
+    },
+    {
+      title: 'Resultados por provincia',
+      panelKey: 'resultados-provincias',
+      keywords: ['provincias', 'margen'],
+    },
+    {
+      title: 'Participación en elecciones presidenciales',
+      panelKey: 'resultados-participacion',
+      keywords: ['participacion', 'votantes'],
     },
   ])
 
@@ -2002,8 +2064,21 @@ function assertUnique(entries: SearchEntry[]) {
   }
 }
 
+/** One page per province; also feeds the prerender. */
+function eleccionesProvinciaPages(): SearchEntry[] {
+  return ELECCION_PROVINCIAS.map((provincia) => ({
+    ...page(
+      `Elecciones en ${provincia.nombre}`,
+      eleccionProvinciaPath(provincia.slug),
+      'Gobierno · Política',
+    ),
+    keywords: ['elecciones', 'resultados', 'gobernador', provincia.slug.replaceAll('-', ' ')],
+  }))
+}
+
 export const SEARCH_INDEX: SearchEntry[] = [
   ...pagesFromNav(),
+  ...eleccionesProvinciaPages(),
   ...registerBlocks(),
   ...datasets(),
 ]

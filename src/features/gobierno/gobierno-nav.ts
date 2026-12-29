@@ -39,6 +39,7 @@ export const GOBIERNO_NAV_GROUPS: readonly SectionNavGroup[] = [
     items: [
       { to: '/gobierno/presidencia', label: 'Presidencia' },
       { to: '/gobierno/elecciones', label: 'Elecciones 2027' },
+      { to: '/gobierno/elecciones/resultados', label: 'Resultados electorales' },
     ],
   },
 ]
