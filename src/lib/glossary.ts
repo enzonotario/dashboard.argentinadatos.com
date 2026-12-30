@@ -245,6 +245,29 @@ export const GLOSSARY: GlossaryEntry[] = [
       'Porcentaje de la población que está ocupada, según la EPH continua del INDEC.',
   },
   {
+    term: 'Patrimonio neto',
+    description:
+      'Activo menos pasivo: la parte de la empresa que corresponde a sus dueños según el balance.',
+  },
+  {
+    term: 'ROE',
+    label: 'Retorno sobre el patrimonio',
+    description:
+      'Resultado dividido por el patrimonio neto. En un balance parcial usa el resultado acumulado del ejercicio, sin anualizar.',
+  },
+  {
+    term: 'ROA',
+    label: 'Retorno sobre el activo',
+    description:
+      'Resultado dividido por el activo total. En un balance parcial usa el resultado acumulado del ejercicio, sin anualizar.',
+  },
+  {
+    term: 'Balance consolidado',
+    aliases: ['balances consolidados', 'estados contables consolidados'],
+    description:
+      'Balance que reúne a una empresa y a las sociedades que controla como si fueran una sola. El individual muestra solo a la empresa.',
+  },
+  {
     term: 'Superávit primario',
     aliases: ['superávit primario', 'Deficit primario', 'Déficit primario'],
     description:

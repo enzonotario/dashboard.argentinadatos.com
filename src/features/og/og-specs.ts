@@ -56,6 +56,11 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/economia/fci': { kind: 'ranking', selector: 'fci-tna', top: 5 },
   '/economia/mercado': { kind: 'text' },
   '/economia/letras': { kind: 'ranking', selector: 'letras-tem', top: 5 },
+  '/economia/balances-empresas': {
+    kind: 'ranking',
+    selector: 'balances-activo',
+    top: 5,
+  },
   '/economia/riesgo-pais': { kind: 'series', selector: 'riesgo-pais', points: 90 },
   '/economia/reservas': { kind: 'series', selector: 'reservas', points: 90 },
   '/economia/actividad-economica': { kind: 'series', selector: 'emae-yoy', points: 36 },

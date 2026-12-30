@@ -64,6 +64,7 @@ export const ECONOMIA_NAV_GROUPS: readonly SectionNavGroup[] = [
       { to: '/economia/ons', label: 'ONs' },
       { to: '/economia/cedears', label: 'CEDEARs' },
       { to: '/economia/letras', label: 'Letras' },
+      { to: '/economia/balances-empresas', label: 'Balances de empresas' },
     ],
   },
   {

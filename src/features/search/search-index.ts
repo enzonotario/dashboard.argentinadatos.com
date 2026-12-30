@@ -153,6 +153,23 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   '/economia/fci': ['fondo', 'cuotaparte', 'patrimonio'],
   '/economia/mercado': ['broker', 'comision', 'cobro', 'fal', 'mcp'],
   '/economia/letras': ['lecap', 'boncap'],
+  '/economia/balances-empresas': [
+    'balance',
+    'estados contables',
+    'estados financieros',
+    'cnv',
+    'empresa',
+    'cuit',
+    'activo',
+    'pasivo',
+    'patrimonio neto',
+    'ganancias',
+    'roe',
+    'roa',
+    'ypf',
+    'bancos',
+    'seguros',
+  ],
   '/economia/riesgo-pais': ['embi', 'rp'],
   '/economia/reservas': ['bcra'],
   '/economia/actividad-economica': ['emae', 'sector', 'sectores', 'industria'],
@@ -1023,6 +1040,50 @@ function registerBlocks(): SearchEntry[] {
     'Más larga',
   ])
   add('panel', '/economia/letras', 'Letras', ['Curva de rendimientos', 'Tabla de letras'])
+  add('card', '/economia/balances-empresas', 'Balances de empresas', [
+    { title: 'Entidades con balances', panelKey: 'balances-kpi-entidades' },
+    { title: 'Presentaciones', panelKey: 'balances-kpi-presentaciones' },
+    { title: 'Cierre más reciente', panelKey: 'balances-kpi-cierre-reciente' },
+    { title: 'Cierre más frecuente', panelKey: 'balances-kpi-cierre-frecuente' },
+    { title: 'Activo', panelKey: 'balances-empresa-activo' },
+    { title: 'Pasivo', panelKey: 'balances-empresa-pasivo' },
+    { title: 'Patrimonio neto', panelKey: 'balances-empresa-patrimonio' },
+    { title: 'Resultado', panelKey: 'balances-empresa-resultado' },
+    { title: 'ROE', panelKey: 'balances-empresa-roe' },
+    { title: 'ROA', panelKey: 'balances-empresa-roa' },
+  ])
+  add('panel', '/economia/balances-empresas', 'Balances de empresas', [
+    {
+      title: 'Ranking de empresas',
+      panelKey: 'balances-ranking',
+      keywords: ['activo', 'patrimonio neto', 'resultado', 'roe', 'bancos', 'seguros'],
+    },
+    {
+      title: 'Activo, pasivo y patrimonio neto',
+      panelKey: 'balances-historia-patrimonio',
+      keywords: ['historia', 'evolucion', 'empresa'],
+    },
+    {
+      title: 'Resultado',
+      panelKey: 'balances-historia-resultado',
+      keywords: ['ganancia', 'perdida', 'ejercicio', 'empresa'],
+    },
+    {
+      title: 'ROE y ROA',
+      panelKey: 'balances-historia-rentabilidad',
+      keywords: ['rentabilidad', 'empresa'],
+    },
+    {
+      title: 'Presentaciones de la empresa',
+      panelKey: 'balances-presentaciones',
+      keywords: ['cnv', 'auditor', 'cuentas'],
+    },
+    {
+      title: 'Últimos balances',
+      panelKey: 'balances-ultimos',
+      keywords: ['cnv', 'tabla', 'cierre', 'empresas'],
+    },
+  ])
   add('card', '/economia/riesgo-pais', 'Riesgo país', [
     'Actual (intradía)',
     {

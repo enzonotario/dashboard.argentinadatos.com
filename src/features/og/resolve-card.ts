@@ -84,6 +84,12 @@ import {
   tramiteTexto,
 } from '@/features/gobierno/lib/presupuesto-proyecto'
 import { formatMillionScale } from '@/lib/format'
+import {
+  formatMonto,
+  formatMontoCorto,
+  rankingBalances,
+} from '@/features/economia/lib/balances-empresas'
+import { fetchBalancesUltimos } from '@/services/balances-empresas'
 import { fetchFeriados } from '@/services/feriados'
 import { fetchPrestamosPersonales, toPrestamoPersonalRows } from '@/services/finanzas'
 import { fetchDepartamentosIndice } from '@/services/geo'
@@ -1139,6 +1145,30 @@ async function resolveRankingSelector(
           note: `${formatNumber(r.temPorcentaje)}%`,
         })),
         caption: 'Letras · TEM',
+      }
+    }
+    case 'balances-activo': {
+      const rows = await memoFetch('balances-ultimos', () => fetchBalancesUltimos())
+      if (!rows) return null
+      const { items } = rankingBalances(rows, {
+        metrica: 'activo',
+        grupo: 'todas',
+        limite: top,
+      })
+      const first = items[0]
+      if (!first) return null
+      return {
+        kind: 'ranking',
+        kpi: {
+          label: `Mayor activo · ${clipLabel(first.row.nombre, 28)}`,
+          valueText: formatMonto(first.valor, first.row.moneda),
+        },
+        items: items.map(({ row, valor }) => ({
+          label: clipLabel(row.nombre, 24),
+          value: valor,
+          note: formatMontoCorto(valor, row.moneda),
+        })),
+        caption: 'Activo según el último balance ante la CNV · B = billones de pesos',
       }
     }
     case 'bonos-cer-tir': {

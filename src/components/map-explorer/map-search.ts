@@ -486,6 +486,25 @@ export const eleccionesProvinciaSearchDefaults: EleccionesProvinciaSearch = {
   tipo: undefined,
 }
 
+export const balancesEmpresasSearchSchema = z.object({
+  panel: optionalPanel,
+  cuit: optionalId,
+  tipo: optionalId,
+  moneda: optionalId,
+})
+
+export type BalancesEmpresasSearch = {
+  cuit: string | undefined
+  tipo: string | undefined
+  moneda: string | undefined
+}
+
+export const balancesEmpresasSearchDefaults: BalancesEmpresasSearch = {
+  cuit: undefined,
+  tipo: undefined,
+  moneda: undefined,
+}
+
 export function unidadParamToCuenta(unidad: MapUnidadParam): MapUnidadCuenta {
   if (unidad === 'constantes') return 'constante'
   if (unidad === 'habitante') return 'perCapita'

@@ -105,6 +105,12 @@ import {
   fetchActividadEmae,
 } from '@/services/actividad-emae'
 import { emaeDesestacionalizadaPoints } from '@/features/economia/lib/actividad-emae'
+import {
+  BALANCES_EMPRESAS_ENDPOINTS,
+  BALANCES_EMPRESAS_SOURCES,
+  fetchBalancesEntidades,
+  fetchBalancesUltimos,
+} from '@/services/balances-empresas'
 import { API_BASE_URL, GEOREF_API_URL, SERIES_API_URL, seriesGet } from '@/services/api'
 import { EPH_ENDPOINTS } from '@/services/eph'
 import { toDocsUrl } from '@/lib/source-docs'
@@ -1714,6 +1720,63 @@ export const DATASETS: DatasetDefinition[] = [
         administradora: f.administradora ?? null,
       }))
     },
+  },
+  {
+    id: 'balances-empresas-ultimos',
+    name: 'Últimos balances de empresas',
+    category: 'Mercados',
+    description:
+      'Último balance de cada entidad ante la CNV: activo, pasivo, patrimonio neto y resultado',
+    agency: 'ArgentinaDatos',
+    originalSource: 'Comisión Nacional de Valores (CNV)',
+    endpointUrl: BALANCES_EMPRESAS_ENDPOINTS.ultimos,
+    frequency: 'Diaria',
+    unit: 'Moneda del balance, nominal',
+    coverage: 'Último balance con cifras de cada entidad, desde 2018',
+    docsUrl: toDocsUrl(BALANCES_EMPRESAS_SOURCES.ultimos.url),
+    chartable: false,
+    fetcher: async () =>
+      (await fetchBalancesUltimos()).map((b) => ({
+        fecha: b.fechaCierre ?? '',
+        nombre: b.nombre,
+        cuit: b.cuit,
+        tipo: b.tipo,
+        periodicidad: b.periodicidad,
+        formulario: b.formulario,
+        moneda: b.moneda,
+        activo: b.activo,
+        pasivo: b.pasivo,
+        patrimonioNeto: b.patrimonioNeto,
+        resultado: b.resultado,
+        roe: b.roe,
+        roa: b.roa,
+        advertencias: b.advertencias.join(' ') || null,
+      })),
+  },
+  {
+    id: 'balances-empresas-entidades',
+    name: 'Entidades con balances',
+    category: 'Mercados',
+    description:
+      'Entidades con estados contables ante la CNV, con su categoría y cantidad de presentaciones',
+    agency: 'ArgentinaDatos',
+    originalSource: 'Comisión Nacional de Valores (CNV)',
+    endpointUrl: BALANCES_EMPRESAS_ENDPOINTS.entidades,
+    frequency: 'Diaria',
+    unit: 'presentaciones',
+    coverage: 'Presentaciones desde 2018',
+    docsUrl: toDocsUrl(BALANCES_EMPRESAS_SOURCES.entidades.url),
+    chartable: false,
+    fetcher: async () =>
+      (await fetchBalancesEntidades()).map((e) => ({
+        fecha: e.ultimoCierre ?? '',
+        nombre: e.nombre,
+        cuit: e.cuit,
+        categoria: e.categoria,
+        estado: e.estado,
+        presentaciones: e.cantidadPresentaciones,
+        tipos: e.tipos.join(', '),
+      })),
   },
   {
     id: 'comparadolar-usd',

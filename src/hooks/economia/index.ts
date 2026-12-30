@@ -131,6 +131,12 @@ export {
   useMercadoCambiosConceptos,
   useMercadoCambiosSectores,
 } from '@/hooks/economia/use-mercado-cambios'
+export {
+  useBalancesUltimos,
+  useBalancesEntidades,
+  useBalancesEmpresa,
+  useBalanceDetalle,
+} from '@/hooks/economia/use-balances-empresas'
 export { useRigiProyectos, useRigiEvaluacion } from '@/hooks/economia/use-rigi'
 export {
   useGeneracionIngresoMeta,

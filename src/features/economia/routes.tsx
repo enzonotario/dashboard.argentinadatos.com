@@ -15,6 +15,8 @@ import {
   pbgProvinciasSearchSchema,
   alimentosSearchDefaults,
   alimentosSearchSchema,
+  balancesEmpresasSearchDefaults,
+  balancesEmpresasSearchSchema,
   consumoSearchDefaults,
   consumoSearchSchema,
   ipcSearchDefaults,
@@ -223,6 +225,21 @@ export function createEconomiaRoutes(parent: AnyRoute) {
       component: lazyRouteComponent(
         () => import('@/features/economia/LetrasPage'),
         'LetrasPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/economia/balances-empresas',
+      validateSearch: validateMapSearch(
+        balancesEmpresasSearchSchema,
+        balancesEmpresasSearchDefaults,
+      ),
+      search: {
+        middlewares: [stripSearchParams(balancesEmpresasSearchDefaults)],
+      },
+      component: lazyRouteComponent(
+        () => import('@/features/economia/BalancesEmpresasPage'),
+        'BalancesEmpresasPage',
       ),
     }),
     createRoute({

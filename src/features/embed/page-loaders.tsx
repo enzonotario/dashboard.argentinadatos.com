@@ -147,6 +147,13 @@ const PAGE_DEFS: PageDef[] = [
       })),
   },
   {
+    path: '/economia/balances-empresas',
+    load: () =>
+      import('@/features/economia/BalancesEmpresasPage').then((m) => ({
+        default: m.BalancesEmpresasPage,
+      })),
+  },
+  {
     path: '/economia/riesgo-pais',
     load: () =>
       import('@/features/economia/RiesgoPaisPage').then((m) => ({

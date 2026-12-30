@@ -162,6 +162,7 @@ export type OgRankingSelector =
   | 'bloques-senadores'
   | 'elecciones'
   | 'letras-tem'
+  | 'balances-activo'
   | 'bonos-cer-tir'
   | 'ons-movers'
   | 'cedears-movers'
