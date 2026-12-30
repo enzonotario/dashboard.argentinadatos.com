@@ -185,8 +185,8 @@ export function BalancesEmpresasPage() {
       />
       <p className="text-muted-foreground font-mono text-[10px]">
         Fuente: Comisión Nacional de Valores (CNV), con los datos tal como los informó
-        cada entidad. {BALANCES_NOMINAL_NOTE} El resultado se acumula desde el inicio del
-        ejercicio y ROE y ROA no están anualizados.{' '}
+        cada entidad. {BALANCES_NOMINAL_NOTE} Ingresos, EBIT, EBITDA y resultado se
+        acumulan desde el inicio del ejercicio; ROE y ROA no están anualizados.{' '}
         <a
           href={BALANCES_CNV_URL}
           target="_blank"

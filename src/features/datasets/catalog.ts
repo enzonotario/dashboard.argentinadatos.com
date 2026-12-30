@@ -1726,7 +1726,7 @@ export const DATASETS: DatasetDefinition[] = [
     name: 'Últimos balances de empresas',
     category: 'Mercados',
     description:
-      'Último balance de cada entidad ante la CNV: activo, pasivo, patrimonio neto y resultado',
+      'Último balance de cada entidad ante la CNV: activo, pasivo, patrimonio neto, ingresos, EBIT, EBITDA y resultado',
     agency: 'ArgentinaDatos',
     originalSource: 'Comisión Nacional de Valores (CNV)',
     endpointUrl: BALANCES_EMPRESAS_ENDPOINTS.ultimos,
@@ -1747,6 +1747,9 @@ export const DATASETS: DatasetDefinition[] = [
         activo: b.activo,
         pasivo: b.pasivo,
         patrimonioNeto: b.patrimonioNeto,
+        ingresos: b.ingresos,
+        ebit: b.ebit,
+        ebitda: b.ebitda,
         resultado: b.resultado,
         roe: b.roe,
         roa: b.roa,

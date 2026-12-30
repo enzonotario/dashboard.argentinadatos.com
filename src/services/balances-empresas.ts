@@ -39,6 +39,10 @@ export const BALANCES_EMPRESAS_SOURCES = {
     name: 'ArgentinaDatos' as const,
     url: `${DOCS_API}${BALANCES_EMPRESAS_PATHS.empresa(cuit)}`,
   }),
+  presentacion: (cuit: string, id: number) => ({
+    name: 'ArgentinaDatos' as const,
+    url: `${DOCS_API}${BALANCES_EMPRESAS_PATHS.presentacion(cuit, id)}`,
+  }),
 } as const
 
 function parseOrThrow<T>(

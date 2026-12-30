@@ -262,6 +262,19 @@ export const GLOSSARY: GlossaryEntry[] = [
       'Resultado dividido por el activo total. En un balance parcial usa el resultado acumulado del ejercicio, sin anualizar.',
   },
   {
+    term: 'EBIT',
+    label: 'Resultado operativo',
+    aliases: ['resultado operativo'],
+    description:
+      'Ganancia o pérdida de la actividad de la empresa, antes de los resultados financieros y del impuesto a las ganancias. Es el resultado operativo que presenta en su estado de resultados.',
+  },
+  {
+    term: 'EBITDA',
+    label: 'Resultado operativo antes de depreciaciones y amortizaciones',
+    description:
+      'EBIT más depreciaciones y amortizaciones, que se deducen de la diferencia entre el EBITDA y el EBIT que declara la empresa. No se informa si no los declara o si son incoherentes, ni se aplica a bancos y aseguradoras.',
+  },
+  {
     term: 'Balance consolidado',
     aliases: ['balances consolidados', 'estados contables consolidados'],
     description:

@@ -6,6 +6,11 @@ import { z } from 'zod'
  */
 const nullableString = z.string().nullable()
 const nullableNumber = z.number().nullable()
+/** Newer field: a cached older response may not carry it. */
+const recentNumber = z
+  .number()
+  .nullish()
+  .transform((value) => value ?? null)
 
 export const BalancePresentacionSchema = z
   .object({
@@ -27,6 +32,9 @@ export const BalancePresentacionSchema = z
     resultadoIntegral: nullableNumber,
     roe: nullableNumber,
     roa: nullableNumber,
+    ingresos: recentNumber,
+    ebit: recentNumber,
+    ebitda: recentNumber,
     enlace: nullableString,
   })
   .passthrough()

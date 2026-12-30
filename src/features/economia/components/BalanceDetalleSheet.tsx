@@ -19,8 +19,10 @@ import {
   formatMonto,
   formatRatio,
   formularioLabel,
+  informaOperativo,
   periodicidadLabel,
   roeValido,
+  rubroLegible,
   tipoLabel,
 } from '@/features/economia/lib/balances-empresas'
 import { isHttpUrl } from '@/features/economia/lib/rigi'
@@ -88,7 +90,9 @@ function DetalleBody({ seleccion }: { seleccion: BalanceSeleccionado }) {
         enableSorting: false,
         cell: ({ row }) => (
           <div className="min-w-0">
-            <div className="text-[11px] break-words">{row.original.rubro}</div>
+            <div className="text-[11px] break-words">
+              {rubroLegible(row.original.rubro)}
+            </div>
             <div className="text-muted-foreground font-mono text-[9px]">
               {row.original.codigo}
               {row.original.tipo === 'indice'
@@ -123,7 +127,7 @@ function DetalleBody({ seleccion }: { seleccion: BalanceSeleccionado }) {
         tipoBalance: presentacion.tipo,
         moneda,
         codigo: cuenta.codigo,
-        rubro: cuenta.rubro,
+        rubro: rubroLegible(cuenta.rubro),
         tipo: cuenta.tipo,
         monto: cuenta.monto,
         montoOriginal: cuenta.montoOriginal,
@@ -151,6 +155,19 @@ function DetalleBody({ seleccion }: { seleccion: BalanceSeleccionado }) {
           label="Patrimonio neto"
           value={formatMonto(presentacion.patrimonioNeto, moneda)}
         />
+        {informaOperativo(presentacion) ? (
+          <>
+            <MapDetailKpi
+              label="Ingresos"
+              value={formatMonto(presentacion.ingresos, moneda)}
+            />
+            <MapDetailKpi label="EBIT" value={formatMonto(presentacion.ebit, moneda)} />
+            <MapDetailKpi
+              label="EBITDA"
+              value={formatMonto(presentacion.ebitda, moneda)}
+            />
+          </>
+        ) : null}
         <MapDetailKpi
           label="Resultado acumulado"
           value={formatMonto(presentacion.resultado, moneda)}

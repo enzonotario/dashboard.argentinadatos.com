@@ -7,10 +7,11 @@ import { BalanceAdvertencias } from '@/features/economia/components/BalanceAdver
 import { DownloadCsvButton } from '@/features/economia/components/DownloadCsvButton'
 import { PanelNativeSelect } from '@/features/economia/components/PanelNativeSelect'
 import {
+  BALANCES_ESCALA_NOTE,
   FORMULARIO_LABEL,
   coincideEntidad,
   formatFecha,
-  formatMonto,
+  formatMontoCorto,
   formatRatio,
   formularioLabel,
   roeValido,
@@ -22,7 +23,7 @@ import type { BalanceUltimo } from '@/types/balances-empresas'
 
 const SOURCES = [BALANCES_EMPRESAS_SOURCES.ultimos]
 
-type MontoKey = 'activo' | 'patrimonioNeto' | 'resultado'
+type MontoKey = 'activo' | 'patrimonioNeto' | 'ebitda' | 'resultado'
 
 /** Only pesos take part in the sort; other currencies always go last. */
 function montoOrdenable(row: BalanceUltimo, key: MontoKey): number | undefined {
@@ -36,11 +37,14 @@ function montoColumn(key: MontoKey, header: string): ColumnDef<BalanceUltimo> {
     header,
     sortUndefined: 'last',
     meta: { align: 'right', numeric: true },
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap">
-        {formatMonto(row.original[key], row.original.moneda)}
-      </span>
-    ),
+    cell: ({ row }) => {
+      const valor = row.original[key]
+      return (
+        <span className="whitespace-nowrap">
+          {valor == null ? '—' : formatMontoCorto(valor, row.original.moneda)}
+        </span>
+      )
+    },
   }
 }
 
@@ -103,6 +107,9 @@ export function BalancesUltimosPanel({
         activo: row.activo,
         pasivo: row.pasivo,
         patrimonioNeto: row.patrimonioNeto,
+        ingresos: row.ingresos,
+        ebit: row.ebit,
+        ebitda: row.ebitda,
         resultado: row.resultado,
         resultadoIntegral: row.resultadoIntegral,
         roe: row.roe,
@@ -148,6 +155,7 @@ export function BalancesUltimosPanel({
       },
       montoColumn('activo', 'Activo'),
       montoColumn('patrimonioNeto', 'Patrimonio neto'),
+      montoColumn('ebitda', 'EBITDA'),
       montoColumn('resultado', 'Resultado'),
       {
         id: 'roe',
@@ -228,7 +236,9 @@ export function BalancesUltimosPanel({
       )}
       <MapLegendNote className="pt-1">
         Montos nominales. Al ordenar por un monto, los balances en otra moneda quedan al
-        final. El resultado y el ROE acumulan desde el inicio de cada ejercicio.
+        final. EBITDA, resultado y ROE acumulan desde el inicio de cada ejercicio; el
+        EBITDA no se aplica a bancos ni aseguradoras. El CSV agrega ingresos y EBIT.{' '}
+        {BALANCES_ESCALA_NOTE}
       </MapLegendNote>
     </DashboardPanel>
   )

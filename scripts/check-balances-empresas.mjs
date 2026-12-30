@@ -8,19 +8,25 @@ import {
   cierresConHuecos,
   coincideEntidad,
   describirExcluidas,
+  filasEstadoResultados,
   formatCuenta,
   formatCuit,
   formatMonto,
   formatMontoCorto,
   formatRatio,
   historialEmpresa,
+  informaOperativo,
+  margen,
+  motivoSinEbit,
   normalizeCuit,
+  notaOperativa,
   advertenciaLabel,
   presentacionesDeTipo,
   puntosDeResultado,
   rankingBalances,
   resolverTipo,
   roeValido,
+  rubroLegible,
   serieDeCierres,
   tiposDisponibles,
 } from '../src/features/economia/lib/balances-empresas.ts'
@@ -30,6 +36,7 @@ import {
   parseMapSearch,
   serializeMapSearch,
 } from '../src/components/map-explorer/map-search.ts'
+import { BalancePresentacionSchema } from '../src/types/balances-empresas.ts'
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)
@@ -64,6 +71,9 @@ function balance(overrides = {}) {
     resultadoIntegral: 4,
     roe: 0.1,
     roa: 0.04,
+    ingresos: 50,
+    ebit: 8,
+    ebitda: 11,
     enlace: 'https://aif2.cnv.gov.ar/x',
     ...overrides,
   }
@@ -78,6 +88,9 @@ const sinCuentas = {
   resultadoIntegral: null,
   roe: null,
   roa: null,
+  ingresos: null,
+  ebit: null,
+  ebitda: null,
 }
 
 // Amounts: Spanish long scale.
@@ -93,6 +106,8 @@ assertEqual(formatMonto(0, 'ARS'), '$ 0', 'zero')
 assertEqual(formatMonto(null, 'ARS'), '—', 'missing amount')
 assertEqual(formatMontoCorto(26475398786000, 'ARS'), '$ 26,48 B', 'short amount')
 assertEqual(formatRatio(0.0676), '6,8 %', 'ratio')
+assertEqual(formatRatio(-0.0004), '0,0 %', 'no negative zero')
+assertEqual(formatRatio(-0.0006), '-0,1 %', 'small negative ratio')
 assertEqual(formatRatio(null), '—', 'missing ratio')
 
 // Accounts keep the filed value.
@@ -119,6 +134,107 @@ assertEqual(
 assertEqual(roeValido(balance({ patrimonioNeto: -5, roe: 0.8 })), null, 'negative equity')
 assertEqual(roeValido(balance({ patrimonioNeto: 0, roe: 0.8 })), null, 'zero equity')
 assertEqual(roeValido(balance()), 0.1, 'positive equity')
+
+// Operating figures: margins and missing values.
+assertEqual(margen(6664008, 26117379)?.toFixed(4), '0.2552', 'margin')
+assertEqual(margen(-5, 50), -0.1, 'negative margin')
+assertEqual(margen(0, 50), 0, 'zero is a value')
+assertEqual(margen(5, 0), null, 'no margin without revenue')
+assertEqual(margen(5, -10), null, 'no margin over negative revenue')
+assertEqual(margen(null, 50), null, 'no margin without a value')
+assertEqual(margen(5, null), null, 'no margin when revenue is unknown')
+assertEqual(notaOperativa(8, 50), 'Margen 16,0 % · acumulado', 'margin footer')
+assertEqual(notaOperativa(8, 0), 'Acumulado del ejercicio', 'footer without margin')
+assertEqual(notaOperativa(null, 50), 'No informado', 'missing figure footer')
+const banco = balance({ formulario: 'bancos', ingresos: null, ebit: null, ebitda: null })
+assert(!informaOperativo(banco), 'banks report no operating figures')
+assert(informaOperativo(balance({ ebitda: null })), 'one missing figure keeps the others')
+assert(informaOperativo({ ingresos: 0, ebit: null, ebitda: null }), 'zero revenue counts')
+assert(motivoSinEbit('bancos').includes('no se aplican'), 'bank reason')
+assert(motivoSinEbit('seguros').includes('aseguradoras'), 'insurer reason')
+assert(motivoSinEbit('comerciales').includes('no informa'), 'not itemized reason')
+assert(motivoSinEbit(null).includes('no informa'), 'unknown form reason')
+const { ingresos: _i, ebit: _e, ebitda: _d, ...anterior } = balance()
+const leida = BalancePresentacionSchema.parse(anterior)
+assertEqual(
+  [leida.ingresos, leida.ebit, leida.ebitda],
+  [null, null, null],
+  'an older response without the new fields is read as null',
+)
+assertEqual(BalancePresentacionSchema.parse(balance()).ebitda, 11, 'EBITDA is read')
+
+// Income statement rows.
+const monto = (codigo, rubro, valor, tipo = 'monto') => ({
+  codigo,
+  rubro,
+  tipo,
+  monto: valor,
+  montoOriginal: String(valor),
+})
+const cuentasNiif = [
+  monto('1122500', 'EFECTIVO', 9),
+  monto('3000100', 'INGRESOS', 50),
+  monto('3000200', 'COSTO', -30),
+  monto('3009999', 'BRUTA', 20),
+  monto('3011301', 'HONORARIOS', -2),
+  monto('3011300', 'ADMINISTRACION', null),
+  monto('3019999', 'OPERATIVO', 8),
+  monto('3029999', 'ANTES DE IMPUESTOS', 6),
+  monto('3049999', 'NETO', 4),
+  monto('3061999', 'OTRO INTEGRAL', 1),
+  monto('3099999', 'INTEGRAL', 5),
+  monto('3240000', 'FLUJO DE EFECTIVO', 7),
+  monto('3000900', 'INDICE', 1.5, 'indice'),
+]
+const estado = filasEstadoResultados({ cuentas: cuentasNiif, ingresos: 50, ebitda: 11 })
+assertEqual(
+  estado.map((f) => f.rubro),
+  [
+    'INGRESOS',
+    'COSTO',
+    'BRUTA',
+    'HONORARIOS',
+    'ADMINISTRACION',
+    'OPERATIVO',
+    'EBITDA',
+    'ANTES DE IMPUESTOS',
+    'NETO',
+    'OTRO INTEGRAL',
+    'INTEGRAL',
+  ],
+  'statement rows keep the filing order, with EBITDA after the operating result',
+)
+assertEqual(
+  estado.filter((f) => f.destacada).map((f) => f.rubro),
+  ['BRUTA', 'OPERATIVO', 'EBITDA', 'ANTES DE IMPUESTOS', 'NETO', 'INTEGRAL'],
+  'emphasized rows',
+)
+assertEqual(
+  estado.filter((f) => f.calculado).map((f) => [f.codigo, f.monto, f.porcentajeIngresos]),
+  [[null, 11, 0.22]],
+  'only EBITDA is computed',
+)
+assertEqual(estado[1].porcentajeIngresos, -0.6, 'costs keep their sign')
+assertEqual(estado[4].porcentajeIngresos, null, 'unreadable amount has no share')
+const estadoBanco = filasEstadoResultados({
+  cuentas: cuentasNiif.filter((c) => c.codigo !== '3019999'),
+  ingresos: null,
+  ebitda: null,
+})
+assert(
+  estadoBanco.length === 9 && estadoBanco.every((f) => f.porcentajeIngresos == null),
+  'banks: accounts only, without shares or EBITDA',
+)
+assertEqual(
+  filasEstadoResultados({ cuentas: [], ingresos: null, ebitda: null }),
+  [],
+  'filing without accounts',
+)
+assertEqual(
+  rubroLegible('RESULTADO POR MEDICI\uFFFDN DE INSTRUMENTOS'),
+  'RESULTADO POR MEDICIÓN DE INSTRUMENTOS',
+  'lost accent',
+)
 
 // Ranking: currencies, old closings, warnings, missing values.
 const ultimos = [
@@ -191,6 +307,15 @@ assert(
     (i) => i.row.nombre === 'Banco',
   ),
   'rest excludes banks',
+)
+const porEbitda = rankingBalances(
+  [balance({ nombre: 'A', ebitda: 5 }), balance({ nombre: 'B', ebitda: -1 }), banco],
+  { metrica: 'ebitda', grupo: 'todas' },
+)
+assertEqual(
+  [porEbitda.items.map((i) => i.valor), porEbitda.excluidas.sinDato],
+  [[5, -1], 1],
+  'EBITDA ranking counts banks as missing',
 )
 assertEqual(
   rankingBalances([], { metrica: 'activo', grupo: 'todas' }).items,
@@ -299,6 +424,16 @@ assertEqual(
   'a special statement does not hide the regular one of the same closing',
 )
 assertEqual(conEspecial.ultimo.id, 130, 'the latest closing is a regular one')
+assertEqual(
+  conEspecial.cierres.map((p) => p.id),
+  [130, 132],
+  'the income statement selector offers special statements too',
+)
+assertEqual(
+  historial.cierres.map((p) => p.id),
+  [109, 108, 106, 105, 102, 101],
+  'selector closings: any currency or unit, but not filings without accounts',
+)
 const filas = presentacionesDeTipo(presentaciones, 'consolidado')
 assert(
   filas.some((p) => p.id === 107),

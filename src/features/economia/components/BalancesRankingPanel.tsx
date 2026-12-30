@@ -67,7 +67,8 @@ export function BalancesRankingPanel({
   )
 
   const esRoe = metrica === 'roe'
-  const acumula = esRoe || metrica === 'resultado'
+  const esOperativo = metrica === 'ebit' || metrica === 'ebitda'
+  const acumula = esRoe || esOperativo || metrica === 'resultado'
 
   return (
     <DashboardPanel
@@ -89,6 +90,11 @@ export function BalancesRankingPanel({
       loading={loading}
       error={error ? 'No se pudo cargar el ranking' : null}
       empty={!loading && !error && items.length === 0}
+      emptyMessage={
+        esOperativo
+          ? `Ninguna empresa de este grupo informa ${metrica.toUpperCase()}. Los balances de bancos, aseguradoras y SGR en general no lo incluyen.`
+          : undefined
+      }
       sources={SOURCES}
     >
       <HorizontalBarChart
@@ -108,10 +114,14 @@ export function BalancesRankingPanel({
         </MapLegendNote>
         {acumula ? (
           <MapLegendNote>
-            El resultado se acumula desde el inicio del ejercicio de cada empresa, por lo
-            que puede abarcar una cantidad distinta de meses.
+            {esOperativo ? `El ${metrica.toUpperCase()}` : 'El resultado'} se acumula
+            desde el inicio del ejercicio de cada empresa, por lo que puede abarcar una
+            cantidad distinta de meses.
             {esRoe
               ? ' El ROE no está anualizado y no se calcula con patrimonio neto negativo o nulo.'
+              : ''}
+            {esOperativo
+              ? ' Los balances de bancos, aseguradoras y SGR en general no lo incluyen, y no todas las demás empresas lo informan.'
               : ''}
           </MapLegendNote>
         ) : null}

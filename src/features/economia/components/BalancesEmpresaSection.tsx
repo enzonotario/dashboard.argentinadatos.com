@@ -13,6 +13,7 @@ import {
   BalanceDetalleSheet,
   type BalanceSeleccionado,
 } from '@/features/economia/components/BalanceDetalleSheet'
+import { BalanceEstadoResultadosPanel } from '@/features/economia/components/BalanceEstadoResultadosPanel'
 import { EmpresaPicker } from '@/features/economia/components/EmpresaPicker'
 import { PanelNativeSelect } from '@/features/economia/components/PanelNativeSelect'
 import {
@@ -27,7 +28,10 @@ import {
   formatMontoEje,
   formatRatio,
   historialEmpresa,
+  informaOperativo,
+  motivoSinEbit,
   normalizeCuit,
+  notaOperativa,
   periodicidadLabel,
   presentacionesDeTipo,
   puntosDeResultado,
@@ -60,8 +64,8 @@ const formatEjeRatio = (value: number) =>
   `${formatNumber(value * 100, { maximumFractionDigits: 1 })} %`
 
 /** Bars must start at zero; the chart's automatic scale only does so when signs mix. */
-function ejeDesdeCero(puntos: readonly { resultado: number | null }[]) {
-  const valores = puntos.flatMap((p) => (p.resultado == null ? [] : [p.resultado]))
+function ejeDesdeCero(montos: readonly (number | null)[]) {
+  const valores = montos.filter((v) => v != null)
   if (valores.every((v) => v >= 0)) return { yMin: 0 }
   if (valores.every((v) => v <= 0)) return { yMax: 0 }
   return {}
@@ -125,6 +129,7 @@ export function BalancesEmpresaSection({
   const { cuit, desconocido } = resolverCuit(filtros.cuit, entidades, entidadesLoading)
   const query = useBalancesEmpresa(cuit)
   const [modoResultado, setModoResultado] = useState<ModoResultado>('anual')
+  const [modoEbitda, setModoEbitda] = useState<ModoResultado>('anual')
   const [modoRatios, setModoRatios] = useState<ModoResultado>('anual')
   const [seleccion, setSeleccion] = useState<BalanceSeleccionado | null>(null)
   const [detalleOpen, setDetalleOpen] = useState(false)
@@ -142,7 +147,7 @@ export function BalancesEmpresaSection({
     () => historialEmpresa(presentaciones, tipo, filtros.moneda),
     [filtros.moneda, presentaciones, tipo],
   )
-  const { ultimo, moneda, monedas, puntos, omitidos } = historial
+  const { cierres, ultimo, moneda, monedas, puntos, omitidos } = historial
 
   const cierreUltimo = ultimo?.fechaCierre ?? ''
   const masReciente = useMemo(
@@ -198,6 +203,33 @@ export function BalancesEmpresaSection({
     ],
     [modoResultado, resultadoPuntos],
   )
+
+  const informaEbit = puntos.some((p) => p.ebit != null || p.ebitda != null)
+  const ebitdaPuntos = useMemo(
+    () =>
+      puntosDeResultado(puntos, modoEbitda).filter(
+        (p) => p.ebit != null || p.ebitda != null,
+      ),
+    [modoEbitda, puntos],
+  )
+  const sinEbitda = ebitdaPuntos.filter((p) => p.ebitda == null).length
+  const ebitda = useMemo<TimeSeriesSeries[]>(() => {
+    const series: TimeSeriesSeries[] = [
+      {
+        id: 'ebit',
+        name: 'EBIT',
+        type: 'bar',
+        data: serieDeCierres(ebitdaPuntos, (p) => p.ebit),
+      },
+      {
+        id: 'ebitda',
+        name: 'EBITDA',
+        type: 'bar',
+        data: serieDeCierres(ebitdaPuntos, (p) => p.ebitda),
+      },
+    ]
+    return series.filter((s) => s.data.some((p) => Number.isFinite(p.value)))
+  }, [ebitdaPuntos])
 
   const ratiosPuntos = useMemo(
     () =>
@@ -438,6 +470,33 @@ export function BalancesEmpresaSection({
           footer={cierreTexto}
           panelKey="balances-empresa-patrimonio"
         />
+        {loading || (ultimo && informaOperativo(ultimo)) ? (
+          <>
+            <MapKpi
+              label="Ingresos"
+              loading={loading}
+              displayValue={kpiMonto(ultimo?.ingresos)}
+              footer={
+                ultimo?.ingresos == null ? 'No informado' : 'Acumulado del ejercicio'
+              }
+              panelKey="balances-empresa-ingresos"
+            />
+            <MapKpi
+              label="EBIT"
+              loading={loading}
+              displayValue={kpiMonto(ultimo?.ebit)}
+              footer={notaOperativa(ultimo?.ebit, ultimo?.ingresos)}
+              panelKey="balances-empresa-ebit"
+            />
+            <MapKpi
+              label="EBITDA"
+              loading={loading}
+              displayValue={kpiMonto(ultimo?.ebitda)}
+              footer={notaOperativa(ultimo?.ebitda, ultimo?.ingresos)}
+              panelKey="balances-empresa-ebitda"
+            />
+          </>
+        ) : null}
         <MapKpi
           label="Resultado"
           loading={loading}
@@ -513,7 +572,7 @@ export function BalancesEmpresaSection({
           <TimeSeriesChart
             series={resultado}
             height={240}
-            {...ejeDesdeCero(resultadoPuntos)}
+            {...ejeDesdeCero(resultadoPuntos.map((p) => p.resultado))}
             formatValue={formatValor}
             yAxisFormatter={formatMontoEje}
             dateGranularity="month"
@@ -528,34 +587,88 @@ export function BalancesEmpresaSection({
         </DashboardPanel>
 
         <DashboardPanel
-          title="ROE y ROA"
-          description={`${alcance} · ${modoRatios === 'anual' ? 'ejercicios completos' : 'con resultado acumulado del ejercicio, sin anualizar'}`}
-          panelKey="balances-historia-rentabilidad"
+          title="EBIT y EBITDA"
+          description={`${alcance}${enMoneda} · ${modoEbitda === 'anual' ? 'ejercicios completos' : 'acumulado desde el inicio del ejercicio'}`}
+          panelKey="balances-historia-ebitda"
           tabs={MODOS}
-          activeTab={modoRatios}
-          onTabChange={(id) => setModoRatios(id as ModoResultado)}
+          activeTab={modoEbitda}
+          onTabChange={(id) => setModoEbitda(id as ModoResultado)}
           loading={loading}
           error={error}
-          empty={!loading && !error && ratiosPuntos.length === 0}
-          emptyMessage={modoRatios === 'anual' ? sinAnuales : 'Sin datos'}
+          empty={!loading && !error && ebitdaPuntos.length === 0}
+          emptyMessage={
+            puntos.length === 0
+              ? 'No hay cierres con cifras comparables para graficar'
+              : !informaEbit
+                ? motivoSinEbit(ultimo?.formulario)
+                : modoEbitda === 'anual'
+                  ? sinAnuales
+                  : 'Sin datos'
+          }
           sources={sources}
         >
           <TimeSeriesChart
-            series={ratios}
+            series={ebitda}
             height={240}
-            formatValue={formatRatio}
-            yAxisFormatter={formatEjeRatio}
+            {...ejeDesdeCero(ebitdaPuntos.flatMap((p) => [p.ebit, p.ebitda]))}
+            formatValue={formatValor}
+            yAxisFormatter={formatMontoEje}
             dateGranularity="month"
             spacedQuarterLabels
           />
           <MapLegendNote>
-            {modoRatios === 'anual'
+            {modoEbitda === 'anual'
               ? 'Solo balances anuales.'
-              : 'Los cierres parciales usan el resultado acumulado desde el inicio del ejercicio, sin anualizar.'}{' '}
-            El ROE no se calcula con patrimonio neto negativo o nulo.
+              : 'Los montos se acumulan desde el inicio del ejercicio hasta cada cierre; no son los del trimestre.'}{' '}
+            EBIT: resultado operativo. EBITDA: EBIT más depreciaciones y amortizaciones.
+            {sinEbitda > 0
+              ? ` Cierres sin EBITDA, por no estar declarado o ser incoherente: ${sinEbitda}.`
+              : ''}{' '}
+            Montos nominales, sin ajuste por inflación.
           </MapLegendNote>
         </DashboardPanel>
+
+        <div className="lg:col-span-2">
+          <DashboardPanel
+            title="ROE y ROA"
+            description={`${alcance} · ${modoRatios === 'anual' ? 'ejercicios completos' : 'con resultado acumulado del ejercicio, sin anualizar'}`}
+            panelKey="balances-historia-rentabilidad"
+            tabs={MODOS}
+            activeTab={modoRatios}
+            onTabChange={(id) => setModoRatios(id as ModoResultado)}
+            loading={loading}
+            error={error}
+            empty={!loading && !error && ratiosPuntos.length === 0}
+            emptyMessage={modoRatios === 'anual' ? sinAnuales : 'Sin datos'}
+            sources={sources}
+          >
+            <TimeSeriesChart
+              series={ratios}
+              height={240}
+              formatValue={formatRatio}
+              yAxisFormatter={formatEjeRatio}
+              dateGranularity="month"
+              spacedQuarterLabels
+            />
+            <MapLegendNote>
+              {modoRatios === 'anual'
+                ? 'Solo balances anuales.'
+                : 'Los cierres parciales usan el resultado acumulado desde el inicio del ejercicio, sin anualizar.'}{' '}
+              El ROE no se calcula con patrimonio neto negativo o nulo.
+            </MapLegendNote>
+          </DashboardPanel>
+        </div>
       </div>
+
+      <BalanceEstadoResultadosPanel
+        key={`estado:${cuit}:${tipo}`}
+        cuit={cuit}
+        alcance={alcance}
+        cierres={cierres}
+        ultimo={ultimo}
+        loading={loading}
+        error={error}
+      />
 
       <DashboardPanel
         title="Presentaciones de la empresa"

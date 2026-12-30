@@ -52,7 +52,7 @@ export function DashboardPanelHeader({
             <div
               role="tablist"
               aria-label={title}
-              className="flex items-center gap-0.5 rounded border px-0.5 py-0.5"
+              className="flex flex-wrap items-center gap-0.5 rounded border px-0.5 py-0.5"
               {...(tabsExcludeCapture ? { [CAPTURE_EXCLUDE_ATTR]: '' } : {})}
             >
               {tabs.map((tab, index) => {

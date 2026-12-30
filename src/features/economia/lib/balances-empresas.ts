@@ -7,6 +7,7 @@ import {
 } from '../../../lib/format.ts'
 import type {
   BalanceCuenta,
+  BalanceDetalle,
   BalanceEntidad,
   BalancePresentacion,
   BalanceUltimo,
@@ -130,7 +131,9 @@ export function formatMontoEje(value: number): string {
 
 /** Decimal ratio as a percentage: 0.0676 → "6,8 %". */
 export function formatRatio(value: number | null | undefined): string {
-  return value == null ? '—' : formatProbability(value)
+  if (value == null) return '—'
+  // Avoids "-0,0 %".
+  return formatProbability(Math.abs(value) < 0.0005 ? 0 : value)
 }
 
 /** Date part only: publication times carry the Argentine offset. */
@@ -138,8 +141,16 @@ export function formatFecha(value: string | null | undefined): string {
   return value ? formatDate(value.slice(0, 10)) : '—'
 }
 
+/** Some source names lost an accented letter: "MEDICI\uFFFDN". */
+export function rubroLegible(rubro: string): string {
+  return rubro.replace(/I\uFFFDN(?![A-Z])/g, 'IÓN')
+}
+
 /** Account value as filed: full amounts, ratios and per-share figures. */
-export function formatCuenta(cuenta: BalanceCuenta, moneda: string | null): string {
+export function formatCuenta(
+  cuenta: Pick<BalanceCuenta, 'tipo' | 'monto' | 'montoOriginal'>,
+  moneda: string | null,
+): string {
   if (cuenta.monto == null) return cuenta.montoOriginal ?? '—'
   if (cuenta.tipo === 'indice') return formatNumber(cuenta.monto)
   return conPrefijo(moneda, cuenta.monto < 0, formatNumber(Math.abs(cuenta.monto)))
@@ -182,6 +193,98 @@ export function roeValido(
   row: Pick<BalancePresentacion, 'roe' | 'patrimonioNeto'>,
 ): number | null {
   return row.patrimonioNeto != null && row.patrimonioNeto > 0 ? row.roe : null
+}
+
+// ---------------------------------------------------------------------------
+// Income statement
+
+/** Share of revenue. Meaningless without positive revenue. */
+export function margen(
+  valor: number | null | undefined,
+  ingresos: number | null | undefined,
+): number | null {
+  return valor != null && ingresos != null && ingresos > 0 ? valor / ingresos : null
+}
+
+/** Banks and insurers report none of the three. */
+export function informaOperativo(
+  row: Pick<BalancePresentacion, 'ingresos' | 'ebit' | 'ebitda'>,
+): boolean {
+  return row.ingresos != null || row.ebit != null || row.ebitda != null
+}
+
+/** Footer of the operating KPIs. */
+export function notaOperativa(
+  valor: number | null | undefined,
+  ingresos: number | null | undefined,
+): string {
+  if (valor == null) return 'No informado'
+  const proporcion = margen(valor, ingresos)
+  return proporcion == null
+    ? 'Acumulado del ejercicio'
+    : `Margen ${formatRatio(proporcion)} · acumulado`
+}
+
+/** Why a company has no EBIT in any closing. */
+export function motivoSinEbit(formulario: string | null | undefined): string {
+  return formulario === 'bancos' || formulario === 'seguros'
+    ? 'El EBIT y el EBITDA no se aplican a bancos, aseguradoras ni SGR: su actividad es financiera y no tienen un resultado operativo comparable con el de otras empresas.'
+    : 'La empresa no informa el resultado operativo por separado en sus balances.'
+}
+
+const CUENTA_OPERATIVO = '3019999'
+/** Gross, operating, before tax, net and total result, across every form. */
+const SUBTOTALES = new Set(['3009999', CUENTA_OPERATIVO, '3029999', '3049999', '3099999'])
+
+export interface FilaEstadoResultados {
+  /** Null for a computed row. */
+  codigo: string | null
+  rubro: string
+  tipo: string
+  monto: number | null
+  montoOriginal: string | null
+  /** Decimal share of revenue. */
+  porcentajeIngresos: number | null
+  destacada: boolean
+  calculado: boolean
+}
+
+/**
+ * Accounts 30xxxxx in filing order, which is the order of the statement (codes
+ * are not sorted). EBITDA goes right after the operating result.
+ */
+export function filasEstadoResultados(
+  detalle: Pick<BalanceDetalle, 'cuentas' | 'ingresos' | 'ebitda'>,
+): FilaEstadoResultados[] {
+  const { cuentas, ingresos, ebitda } = detalle
+  return cuentas
+    .filter((c) => c.codigo.startsWith('30') && c.tipo === 'monto')
+    .flatMap((c) => {
+      const fila: FilaEstadoResultados = {
+        codigo: c.codigo,
+        rubro: rubroLegible(c.rubro),
+        tipo: c.tipo,
+        monto: c.monto,
+        montoOriginal: c.montoOriginal,
+        porcentajeIngresos: margen(c.monto, ingresos),
+        destacada: SUBTOTALES.has(c.codigo),
+        calculado: false,
+      }
+      if (c.codigo !== CUENTA_OPERATIVO || ebitda == null) return [fila]
+      return [
+        fila,
+        {
+          codigo: null,
+          rubro: 'EBITDA',
+          tipo: 'monto',
+          monto: ebitda,
+          montoOriginal: null,
+          porcentajeIngresos: margen(ebitda, ingresos),
+          destacada: true,
+          calculado: true,
+        },
+      ]
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -266,6 +369,8 @@ export function cierreMasFrecuente(
 export const METRICAS = [
   { id: 'activo', label: 'Activo' },
   { id: 'patrimonioNeto', label: 'Patrimonio neto' },
+  { id: 'ebitda', label: 'EBITDA' },
+  { id: 'ebit', label: 'EBIT' },
   { id: 'resultado', label: 'Resultado' },
   { id: 'roe', label: 'ROE' },
 ] as const
@@ -431,6 +536,8 @@ export function unaPorCierre(
 }
 
 export interface HistorialEmpresa {
+  /** Every closing with figures, in any currency or unit, oldest first. */
+  cierres: BalancePresentacion[]
   /** Comparable closings in one currency, oldest first. */
   puntos: BalancePresentacion[]
   moneda: string | null
@@ -468,6 +575,7 @@ export function historialEmpresa(
   const mismaMoneda = cierres.filter((r) => (r.moneda ?? '') === moneda)
   const puntos = mismaMoneda.filter((r) => !unidadDudosa(r))
   return {
+    cierres,
     puntos,
     moneda,
     monedas,
