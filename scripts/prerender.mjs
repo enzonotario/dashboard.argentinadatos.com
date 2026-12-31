@@ -1,7 +1,11 @@
 /**
  * Post-build prerender. For every route it writes:
- * - `dist/<route>.html`: the app shell with route-specific <title> and meta tags.
+ * - `dist/<route>.html`: the app shell with route-specific <title>, meta tags and
+ *   readable content inside #root (hidden when JavaScript runs).
+ * - `dist/<route>.md`: the same content in Markdown.
  * - `dist/og/<buildId>/<route>.png`: a 1200×630 Open Graph image rendered with Takumi.
+ * It also writes the machine-readable files (llms.txt, sitemap, OpenAPI, /api/…)
+ * built by `agent-docs.mjs`.
  *
  * Routes come from the search index (pages from the nav + one page per
  * dataset). OG cards reuse app services via Vite `ssrLoadModule` (memoized,
@@ -9,11 +13,29 @@
  *
  * `SITE_URL` (env) sets the absolute origin used in og:image / og:url.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { render } from 'takumi-js'
 import { createServer } from 'vite'
+import {
+  SITE_NAME,
+  buildApiCatalog,
+  buildDatasetEntry,
+  buildDatasetsCatalog,
+  buildEmbedDoc,
+  buildLlmsTxt,
+  buildNotFoundDoc,
+  buildNotFoundProblem,
+  buildOpenApi,
+  buildPageDoc,
+  buildPagesCatalog,
+  buildRobotsTxt,
+  buildSitemap,
+  escapeHtml,
+  renderDocHtml,
+  renderDocMarkdown,
+} from './agent-docs.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = path.join(rootDir, 'dist')
@@ -23,7 +45,6 @@ const SITE_URL = (process.env.SITE_URL ?? 'https://dashboard.argentinadatos.com'
   /\/+$/,
   '',
 )
-const SITE_NAME = 'ArgentinaDatos Dashboard'
 const DEFAULT_DESCRIPTION =
   'Dashboard de datos públicos de Argentina: economía, mercados, gobierno, sociedad y territorio.'
 const OG_WIDTH = 1200
@@ -39,13 +60,20 @@ const SECTION_ACCENT = {
   '': '#22c55e',
 }
 
-function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-}
+/**
+ * The static content must never show while the app loads, so an inline script
+ * flags JavaScript before the body is parsed.
+ */
+const STATIC_PAGE_HEAD = `<script>document.documentElement.dataset.js = ''</script>
+    <style>
+      [data-js] [data-static-page] { display: none; }
+      [data-static-page] { max-width: 48rem; margin: 0 auto; padding: 1.5rem; line-height: 1.6; }
+      [data-static-page] h1 { font-size: 1.5rem; font-weight: 600; }
+      [data-static-page] h2 { margin-top: 1.5rem; font-size: 1.125rem; font-weight: 600; }
+      [data-static-page] p { margin-top: 0.75rem; }
+      [data-static-page] ul { margin-top: 0.5rem; padding-left: 1.25rem; list-style: disc; }
+      [data-static-page] a { text-decoration: underline; }
+    </style>`
 
 function routeSlug(route) {
   return route === '/' ? 'index' : route.replace(/^\//, '')
@@ -54,6 +82,22 @@ function routeSlug(route) {
 function sectionAccent(route) {
   const top = route.split('/')[1] ?? ''
   return SECTION_ACCENT[top] ?? SECTION_ACCENT['']
+}
+
+/** Replacements are functions so `$` in the content is never a pattern. */
+function insertContent(html, doc, head) {
+  const root = '<div id="root"></div>'
+  if (!html.includes(root)) throw new Error('prerender: empty #root not found in index.html')
+  return html
+    .replace('</head>', () => `    ${[STATIC_PAGE_HEAD, ...head].join('\n    ')}\n  </head>`)
+    .replace(
+      root,
+      () => `<div id="root"><main data-static-page>\n${renderDocHtml(doc)}\n</main></div>`,
+    )
+}
+
+function markdownLink(slug) {
+  return `<link rel="alternate" type="text/markdown" href="/${escapeHtml(slug)}.md" />`
 }
 
 function renderShell(template, route, { title, description }) {
@@ -81,12 +125,12 @@ function renderShell(template, route, { title, description }) {
   ].join('\n    ')
 
   return template
-    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(fullTitle)}</title>`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(fullTitle)}</title>`)
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-      `<meta name="description" content="${escapeHtml(description)}" />`,
+      () => `<meta name="description" content="${escapeHtml(description)}" />`,
     )
-    .replace('</head>', `    ${meta}\n  </head>`)
+    .replace('</head>', () => `    ${meta}\n  </head>`)
 }
 
 async function loadFonts() {
@@ -152,6 +196,96 @@ async function loadRoutes(server) {
   return routes
 }
 
+/** Pages with the blocks and dataset metadata that `agent-docs.mjs` needs. */
+async function loadPages(server, routes) {
+  const { SEARCH_INDEX } = await server.ssrLoadModule('/src/features/search/search-index.ts')
+  const { getDataset } = await server.ssrLoadModule('/src/features/datasets/catalog.ts')
+  const blockTitles = (route, kind) => [
+    ...new Set(
+      SEARCH_INDEX.filter((entry) => entry.path === route && entry.kind === kind).map(
+        (entry) => entry.title,
+      ),
+    ),
+  ]
+  return [...routes].map(([route, meta]) => ({
+    path: route,
+    title: meta.title || SITE_NAME,
+    section: meta.section,
+    cards: blockTitles(route, 'card'),
+    panels: blockTitles(route, 'panel'),
+    dataset: route.startsWith('/datos/')
+      ? getDataset(route.slice('/datos/'.length))
+      : undefined,
+  }))
+}
+
+/** nginx answers 404 for anything without a file, so no app route may be missing. */
+async function assertRoutesPrerendered(routes) {
+  const featuresDir = path.join(rootDir, 'src/features')
+  const files = (await readdir(featuresDir, { recursive: true })).filter(
+    (file) => path.basename(file) === 'routes.tsx',
+  )
+  const sources = await Promise.all(
+    files.map((file) => readFile(path.join(featuresDir, file), 'utf8')),
+  )
+  const missing = sources
+    .flatMap((source) => [...source.matchAll(/\bpath: '([^']+)'/g)].map((match) => match[1]))
+    .filter((route) => route !== '/embed' && !route.includes('$') && !routes.has(route))
+  if (missing.length > 0) {
+    throw new Error(`prerender: routes missing from the search index: ${missing.join(', ')}`)
+  }
+}
+
+async function writeDist(file, content) {
+  const target = path.join(distDir, file)
+  await mkdir(path.dirname(target), { recursive: true })
+  await writeFile(target, content)
+}
+
+const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`
+
+async function writePages(template, routes, pages) {
+  for (const page of pages) {
+    const slug = routeSlug(page.path)
+    const doc = buildPageDoc(page, pages)
+    const shell = renderShell(template, page.path, routes.get(page.path))
+    // `<route>.html` (not `<route>/index.html`) so `/route` is served without a
+    // trailing-slash redirect.
+    await writeDist(`${slug}.html`, insertContent(shell, doc, [markdownLink(slug)]))
+    await writeDist(`${slug}.md`, renderDocMarkdown(doc, SITE_URL))
+  }
+
+  const embedDoc = buildEmbedDoc()
+  const embedShell = renderShell(template, '/', routes.get('/'))
+  await writeDist('embed.html', insertContent(embedShell, embedDoc, [markdownLink('embed')]))
+  await writeDist('embed.md', renderDocMarkdown(embedDoc, SITE_URL))
+
+  const notFoundDoc = buildNotFoundDoc()
+  await writeDist(
+    '_errors/404.html',
+    insertContent(template, notFoundDoc, ['<meta name="robots" content="noindex" />']),
+  )
+  await writeDist('_errors/404.md', renderDocMarkdown(notFoundDoc, SITE_URL))
+  await writeDist('_errors/404.json', toJson(buildNotFoundProblem()))
+}
+
+async function writeMachineFiles(pages) {
+  const datasets = pages.flatMap((page) => page.dataset ?? [])
+  await writeDist('llms.txt', buildLlmsTxt(pages, SITE_URL))
+  await writeDist('sitemap.xml', buildSitemap(pages, SITE_URL))
+  await writeDist('robots.txt', buildRobotsTxt(SITE_URL))
+  await writeDist('openapi.json', toJson(buildOpenApi(SITE_URL, datasets[0].id)))
+  await writeDist('.well-known/api-catalog', toJson(buildApiCatalog(SITE_URL)))
+  await writeDist('api/pages.json', toJson(buildPagesCatalog(pages, SITE_URL)))
+  await writeDist('api/datasets.json', toJson(buildDatasetsCatalog(datasets, SITE_URL)))
+  for (const dataset of datasets) {
+    await writeDist(
+      `api/datasets/${dataset.id}.json`,
+      toJson(buildDatasetEntry(dataset, SITE_URL)),
+    )
+  }
+}
+
 const startedAt = Date.now()
 const template = await readFile(path.join(distDir, 'index.html'), 'utf8')
 const fonts = await loadFonts()
@@ -176,16 +310,10 @@ try {
     text: 0,
   }
 
-  for (const [route, meta] of routes) {
-    const htmlTarget =
-      route === '/'
-        ? path.join(distDir, 'index.html')
-        : // `<route>.html` (not `<route>/index.html`) so `/route` is served
-          // without a trailing-slash redirect.
-          path.join(distDir, `${route.replace(/^\//, '')}.html`)
-    await mkdir(path.dirname(htmlTarget), { recursive: true })
-    await writeFile(htmlTarget, renderShell(template, route, meta))
-  }
+  await assertRoutesPrerendered(routes)
+  const pages = await loadPages(server, routes)
+  await writePages(template, routes, pages)
+  await writeMachineFiles(pages)
 
   await mapPool([...routes.entries()], 4, async ([route, meta]) => {
     let resolved = { specKind: 'text', card: { kind: 'text' } }
