@@ -10,6 +10,9 @@ ENV SITE_URL=$SITE_URL
 RUN pnpm build
 
 FROM nginx:1.27-alpine
+# njs ships with the image; it negotiates the Accept header (nginx/negotiate.js).
+RUN sed -i '1i load_module modules/ngx_http_js_module.so;' /etc/nginx/nginx.conf
+COPY nginx/negotiate.js /etc/nginx/njs/negotiate.js
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
