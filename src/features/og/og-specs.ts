@@ -54,7 +54,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/economia/ahorro': { kind: 'ranking', selector: 'ahorro-tasas', top: 5 },
   '/economia/creditos': { kind: 'ranking', selector: 'creditos-tna', top: 5 },
   '/economia/fci': { kind: 'ranking', selector: 'fci-tna', top: 5 },
-  '/economia/mercado': { kind: 'text' },
+  '/economia/mercado': { kind: 'page', selector: 'mercado' },
   '/economia/letras': { kind: 'ranking', selector: 'letras-tem', top: 5 },
   '/economia/balances-empresas': {
     kind: 'ranking',
@@ -69,22 +69,22 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
     selector: 'ipi-manufacturero-yoy',
     points: 36,
   },
-  '/economia/turismo': { kind: 'text' },
-  '/economia/rigi': { kind: 'text' },
-  '/economia/puestos-trabajo': { kind: 'text' },
-  '/economia/balanza-pagos': { kind: 'text' },
-  '/economia/balance-cambiario': { kind: 'text' },
-  '/economia/mercado-cambios': { kind: 'text' },
-  '/economia/energia': { kind: 'text' },
-  '/economia/depositos-prestamos': { kind: 'text' },
-  '/economia/tasas-activas': { kind: 'text' },
+  '/economia/turismo': { kind: 'page', selector: 'turismo' },
+  '/economia/rigi': { kind: 'page', selector: 'rigi' },
+  '/economia/puestos-trabajo': { kind: 'page', selector: 'puestos-trabajo' },
+  '/economia/balanza-pagos': { kind: 'page', selector: 'balanza-pagos' },
+  '/economia/balance-cambiario': { kind: 'page', selector: 'balance-cambiario' },
+  '/economia/mercado-cambios': { kind: 'page', selector: 'mercado-cambios' },
+  '/economia/energia': { kind: 'page', selector: 'energia' },
+  '/economia/depositos-prestamos': { kind: 'page', selector: 'depositos-prestamos' },
+  '/economia/tasas-activas': { kind: 'page', selector: 'tasas-activas' },
   '/economia/bonos': { kind: 'ranking', selector: 'bonos-cer-tir', top: 5 },
   '/economia/bonos-usd': { kind: 'ranking', selector: 'bonos-usd', top: 5 },
   '/economia/ons': { kind: 'ranking', selector: 'ons-movers', top: 5 },
   '/economia/cedears': { kind: 'ranking', selector: 'cedears-movers', top: 5 },
   '/economia/monetario': { kind: 'multiSeries', selector: 'monetario-tasas', points: 60 },
-  '/economia/agregados-monetarios': { kind: 'text' },
-  '/economia/balance-bcra': { kind: 'text' },
+  '/economia/agregados-monetarios': { kind: 'page', selector: 'agregados-monetarios' },
+  '/economia/balance-bcra': { kind: 'page', selector: 'balance-bcra' },
 
   '/gobierno': {
     kind: 'tiles',
@@ -97,7 +97,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   },
   '/gobierno/diputados': { kind: 'ranking', selector: 'bloques-diputados', top: 5 },
   '/gobierno/senadores': { kind: 'ranking', selector: 'bloques-senadores', top: 5 },
-  '/gobierno/votaciones': { kind: 'text' },
+  '/gobierno/votaciones': { kind: 'page', selector: 'votaciones' },
   '/gobierno/presupuesto': { kind: 'series', selector: 'fiscal-primario', points: 36 },
   '/gobierno/presupuesto-nacional': {
     kind: 'ranking',
@@ -116,12 +116,15 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   },
   '/gobierno/presidencia': { kind: 'series', selector: 'confianza-gobierno', points: 36 },
   '/gobierno/elecciones': { kind: 'ranking', selector: 'elecciones', top: 5 },
-  '/gobierno/elecciones/encuestas': { kind: 'text' },
-  '/gobierno/elecciones/resultados': { kind: 'text' },
+  '/gobierno/elecciones/encuestas': { kind: 'page', selector: 'elecciones-encuestas' },
+  '/gobierno/elecciones/resultados': {
+    kind: 'page',
+    selector: 'elecciones-resultados',
+  },
   ...Object.fromEntries(
     ELECCION_PROVINCIAS.map((p): [string, OgPageSpec] => [
       eleccionProvinciaPath(p.slug),
-      { kind: 'text' },
+      { kind: 'page', selector: 'elecciones-provincia' },
     ]),
   ),
 
@@ -135,7 +138,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   },
   '/sociedad/empleo': { kind: 'series', selector: 'desempleo', points: 36 },
   '/sociedad/pobreza': { kind: 'series', selector: 'pobreza', points: 36 },
-  '/sociedad/distribucion-ingreso': { kind: 'text' },
+  '/sociedad/distribucion-ingreso': { kind: 'page', selector: 'distribucion-ingreso' },
   '/sociedad/poblacion': { kind: 'series', selector: 'poblacion', points: 36 },
   '/sociedad/feriados': { kind: 'ranking', selector: 'feriados', top: 5 },
 
@@ -155,7 +158,7 @@ export const OG_SPECS: Record<string, OgPageSpec> = {
   '/territorio/demografia': { kind: 'map', selector: 'censo-poblacion' },
   '/territorio/trabajo': { kind: 'map', selector: 'censo-trabajo' },
   '/territorio/pobreza': { kind: 'map', selector: 'eph-pobreza' },
-  '/territorio/clima': { kind: 'text' },
+  '/territorio/clima': { kind: 'page', selector: 'clima' },
 
   '/datos': { kind: 'ranking', selector: 'datasets-count', top: 5 },
 }

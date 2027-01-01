@@ -11,6 +11,19 @@ type CacheEntry<T> = { promise: Promise<T | null> }
 
 const cache = new Map<string, CacheEntry<unknown>>()
 
+/** Lets the prerender pass know which sources each page reads. */
+export interface OgFetchTracker {
+  hit: (key: string) => void
+  /** Runs `fn` so that `signal` also aborts the requests it makes. */
+  run: <T>(key: string, fn: () => Promise<T>, signal: AbortSignal) => Promise<T>
+}
+
+let tracker: OgFetchTracker | null = null
+
+export function setOgFetchTracker(next: OgFetchTracker | null) {
+  tracker = next
+}
+
 let active = 0
 const waitQueue: Array<() => void> = []
 
@@ -58,6 +71,7 @@ export function memoFetch<T>(
   fn: () => Promise<T>,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<T | null> {
+  tracker?.hit(key)
   const hit = cache.get(key) as CacheEntry<T> | undefined
   if (hit) return hit.promise
 
@@ -66,10 +80,14 @@ export function memoFetch<T>(
     try {
       let lastError: unknown
       for (let attempt = 0; attempt <= DEFAULT_RETRIES; attempt++) {
+        const controller = new AbortController()
         try {
-          return await withTimeout(fn(), timeoutMs)
+          const request = tracker ? tracker.run(key, fn, controller.signal) : fn()
+          return await withTimeout(request, timeoutMs)
         } catch (err) {
           lastError = err
+          // Frees the connection before the retry, and stops sibling requests.
+          controller.abort(err)
         }
       }
       const raw = lastError instanceof Error ? lastError.message : String(lastError)

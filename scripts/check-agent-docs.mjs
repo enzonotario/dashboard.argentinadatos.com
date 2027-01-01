@@ -18,6 +18,7 @@ import {
 } from './agent-docs.mjs'
 
 const SITE = 'https://example.test'
+const BUILT_ON = '31/12/2026'
 
 const dataset = {
   id: 'dolar-blue',
@@ -39,14 +40,38 @@ const page = (path, title, extra = {}) => ({
   section: 'Principal',
   cards: [],
   panels: [],
+  snapshot: null,
+  endpoints: [],
+  builtOn: BUILT_ON,
   ...extra,
 })
+const snapshot = {
+  kpis: [{ label: 'Dólar <blue>', value: '1.715 ARS', change: '+1%', caption: 'venta' }],
+  figures: [
+    { label: 'Dólar & más', svg: '<svg role="img" aria-label="Dólar"><path/></svg>' },
+  ],
+  tables: [
+    {
+      caption: 'Dólar: 2 filas',
+      columns: ['Fecha', 'Valor'],
+      rows: [
+        ['30/12/2026', '1.715'],
+        ['29/12/2026', 'a|b <c>\nd'],
+      ],
+    },
+  ],
+  dataDate: '30/12/2026',
+  note: 'Nota *propia*',
+}
 const pages = [
   page('/', 'ArgentinaDatos Dashboard', {
     cards: ['Dólar oficial'],
     panels: ['Inflación'],
   }),
-  page('/economia', 'Economía'),
+  page('/economia', 'Economía', {
+    snapshot,
+    endpoints: ['https://api.test/v1/x?a=1&b=2'],
+  }),
   page('/economia/inflacion', 'Inflación', { panels: ['IPC *mensual*'] }),
   page('/datos', 'Datos'),
   page('/datos/dolar-blue', 'Dólar blue', { dataset }),
@@ -86,6 +111,34 @@ assert.ok(
   renderDocMarkdown(buildPageDoc(pages[2], pages), SITE).includes('IPC \\*mensual\\*'),
   'Markdown is escaped',
 )
+
+// Values read at build time
+const dataDoc = buildPageDoc(pages[1], pages)
+const dataHtml = renderDocHtml(dataDoc)
+const dataMarkdown = renderDocMarkdown(dataDoc, SITE)
+for (const text of [dataHtml, dataMarkdown]) {
+  assert.ok(text.includes(`Datos al ${BUILT_ON}`), 'build date')
+  assert.ok(text.includes('Último dato: 30/12/2026.'), 'date of the data')
+  assert.ok(text.includes('1.715 ARS (variación: +1%) · venta'), 'current value')
+}
+assert.ok(dataHtml.includes('<dt>Dólar &lt;blue&gt;</dt>'), 'labels are escaped')
+assert.ok(dataHtml.includes(`<figure>${snapshot.figures[0].svg}`), 'SVG is kept as is')
+assert.ok(dataHtml.includes('<figcaption>Dólar &amp; más</figcaption>'))
+assert.ok(dataHtml.includes('<th>Valor</th>') && dataHtml.includes('<td>1.715</td>'))
+assert.ok(dataHtml.includes('href="https://api.test/v1/x?a=1&amp;b=2"'))
+assert.ok(
+  dataMarkdown.includes(
+    '| Fecha | Valor |\n| --- | --- |\n| 30/12/2026 | 1.715 |\n| 29/12/2026 | a\\|b \\<c\\> d |',
+  ),
+  'Markdown cells stay on one line and escape the separator',
+)
+assert.ok(dataMarkdown.includes('Nota \\*propia\\*'), 'the note is escaped')
+assert.ok(!dataMarkdown.includes('<svg'), 'no SVG in Markdown')
+assert.ok(dataMarkdown.includes('<https://api.test/v1/x?a=1&b=2>'), 'live endpoint')
+
+const emptyHtml = renderDocHtml(buildPageDoc(pages[2], pages))
+assert.ok(emptyHtml.includes(`${BUILT_ON} sin valores`), 'a fallback page says so')
+assert.ok(!emptyHtml.includes('data-snapshot'), 'a fallback page has no data block')
 
 const notFound = renderDocMarkdown(buildNotFoundDoc(), SITE)
 for (const file of ['/llms.txt', '/sitemap.xml', '/openapi.json']) {

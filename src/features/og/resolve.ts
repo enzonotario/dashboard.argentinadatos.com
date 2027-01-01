@@ -18,12 +18,7 @@ import type {
   OgTile,
   OgTileSpec,
 } from '@/features/og/types'
-import {
-  getDataset,
-  listDatasets,
-  withFetchedSource,
-  type DatasetRow,
-} from '@/features/datasets/catalog'
+import { listDatasets } from '@/features/datasets/catalog'
 import {
   emaeDesestacionalizadaPoints,
   emaeOriginalPoints,
@@ -199,6 +194,7 @@ async function resolveDolarSpark(
         : formatChange(change, { asPercent: true, asRatio: false }),
     changeTone: toneFromChange(change),
     points,
+    pointUnit: 'ARS',
     stroke: ACCENT_SPARK,
     source: 'ArgentinaDatos / DolarApi',
   }
@@ -240,6 +236,7 @@ async function resolveDolarVsOficial(kind: 'bars' | 'dumbbell'): Promise<OgTile 
       : oficial
         ? `${r.brecha > 0 ? '+' : ''}${formatNumber(r.brecha)}%`
         : undefined,
+    detail: `${formatNumber(r.venta)}${r.isOficial ? '' : ` (brecha ${r.brecha > 0 ? '+' : ''}${formatNumber(r.brecha)} %)`}`,
     highlight: r.isOficial,
   }))
   return {
@@ -281,10 +278,12 @@ async function resolveRiesgo(
     }
   }
 
-  const points = sliceSpark(
-    (history ?? []).map((p) => ({ date: p.fecha, value: p.valor })),
-    n,
-  )
+  const daily = (history ?? []).map((p) => ({ date: p.fecha, value: p.valor }))
+  // The live value is the one shown, so it must also close the series.
+  if (actual && actual.fecha.slice(0, 10) > (daily.at(-1)?.date ?? '')) {
+    daily.push({ date: actual.fecha.slice(0, 10), value: actual.valor })
+  }
+  const points = sliceSpark(daily, n)
   if (points.length < 2) {
     return {
       kind: 'kpi',
@@ -304,6 +303,7 @@ async function resolveRiesgo(
     changeAbsText,
     changeTone: tone,
     points,
+    pointUnit: 'puntos básicos',
     stroke: '#d97706',
     source: 'ArgentinaDatos',
   }
@@ -389,6 +389,7 @@ async function resolveReservas(
     changeText: ch.text,
     changeTone: ch.tone,
     points,
+    pointUnit: 'millones de USD',
     stroke: '#10b981',
     source: 'BCRA',
   }
@@ -756,6 +757,7 @@ async function resolveMonetario(
     changeText: ch.text,
     changeTone: ch.tone,
     points,
+    pointUnit: key === 'baseMonetaria' ? 'millones de ARS' : undefined,
     stroke: '#64748b',
     source: 'BCRA',
   }
@@ -817,8 +819,10 @@ async function resolveCongreso(
     label: tied
       ? `Bloques · ${chamberLabel} · empate (${top.length})`
       : `Bloques · ${chamberLabel}`,
+    unit: 'bancas',
     items: shown.map((b) => ({
       label: b.nombre.length > 18 ? `${b.nombre.slice(0, 16)}…` : b.nombre,
+      name: b.nombre,
       value: b.cantidad,
       note:
         tied && tiedNames.has(b.nombre) ? `${b.cantidad} · empate` : String(b.cantidad),
@@ -865,6 +869,7 @@ async function resolveFiscal(
     changeText: ch.text,
     changeTone: toneFromChange(last.value >= 0 ? 1 : -1, false),
     points: spark,
+    pointUnit: 'millones de pesos',
     stroke: last.value >= 0 ? '#34d399' : '#f87171',
     source: 'datos.gob.ar',
   }
@@ -934,6 +939,7 @@ async function resolveSociedad(
     changeText,
     changeTone: tone,
     points,
+    pointUnit: which === 'poblacion' ? 'habitantes' : undefined,
     stroke:
       which === 'pobreza' ? '#fbbf24' : which === 'desempleo' ? '#fb7185' : '#67e8f9',
     source,
@@ -960,8 +966,10 @@ async function resolveProvincias(kind: 'kpi' | 'bars'): Promise<OgTile | null> {
   return {
     kind: 'bars',
     label: 'Población provincial',
+    unit: 'habitantes',
     items: ranking.slice(0, 6).map((r) => ({
       label: r.nombre.length > 14 ? `${r.nombre.slice(0, 12)}…` : r.nombre,
+      name: r.nombre,
       value: r.poblacion!,
       note: formatCompact(r.poblacion!),
     })),
@@ -1030,6 +1038,7 @@ async function resolveElecciones(
       unit: '%',
       items: options.map((o, i) => ({
         label: o.label.length > 18 ? `${o.label.slice(0, 16)}…` : o.label,
+        name: o.label,
         value: o.probability * 100,
         note: formatProbability(o.probability),
         highlight: i === 0,
@@ -1196,64 +1205,8 @@ export async function resolveMetric(
   }
 }
 
-function datasetNumericSeries(rows: DatasetRow[], chartKeys?: string[]): OgSparkPoint[] {
-  const key =
-    chartKeys?.find((k) => rows.some((r) => typeof r[k] === 'number')) ??
-    (rows.some((r) => typeof r.valor === 'number') ? 'valor' : null)
-  if (!key) {
-    const numericKey = rows
-      .flatMap((r) => Object.keys(r))
-      .find((k) => k !== 'fecha' && rows.some((r) => typeof r[k] === 'number'))
-    if (!numericKey) return []
-    return rows
-      .filter(
-        (r) =>
-          typeof r[numericKey] === 'number' && Number.isFinite(r[numericKey] as number),
-      )
-      .map((r) => ({ date: String(r.fecha), value: r[numericKey] as number }))
-  }
-  return rows
-    .filter((r) => typeof r[key] === 'number' && Number.isFinite(r[key] as number))
-    .map((r) => ({ date: String(r.fecha), value: r[key] as number }))
-}
-
-async function resolveDatasetRoute(datasetId: string): Promise<OgTile[]> {
-  const dataset = getDataset(datasetId)
-  if (!dataset?.chartable) return []
-  const rows = await memoFetch(`dataset:${datasetId}`, () => dataset.fetcher())
-  if (!rows?.length) return []
-  const series = datasetNumericSeries(rows, dataset.chartKeys)
-  if (series.length < 2) return []
-  const last = series[series.length - 1]!
-  const unit = dataset.unit || undefined
-  const changeMode = unit?.includes('%') ? 'delta' : 'pct'
-  const ch = seriesChange(
-    series.map((p) => p.value),
-    changeMode,
-  )
-  const points = sliceSpark(series, 90)
-  return [
-    {
-      kind: 'sparkline',
-      label: dataset.name,
-      valueText: formatNumber(last.value),
-      unit,
-      changeText: ch.text,
-      changeTone: ch.tone,
-      points,
-      stroke: ACCENT_SPARK,
-      source: withFetchedSource(dataset).agency,
-    },
-  ]
-}
-
 /** Resolve up to 4 tiles for a route; empty → text-only OG fallback. */
 export async function resolveTilesForRoute(route: string): Promise<OgTile[]> {
-  const datasetMatch = /^\/datos\/([^/]+)$/.exec(route)
-  if (datasetMatch) {
-    return resolveDatasetRoute(decodeURIComponent(datasetMatch[1]!))
-  }
-
   const specs = specsForRoute(route)
   if (!specs.length) return []
 

@@ -7,6 +7,9 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 ARG SITE_URL=https://dashboard.argentinadatos.com
 ENV SITE_URL=$SITE_URL
+# Set to 1 to publish even if most pages have no values (see README.md).
+ARG ALLOW_MISSING_DATA=
+ENV ALLOW_MISSING_DATA=$ALLOW_MISSING_DATA
 RUN pnpm build
 
 FROM nginx:1.27-alpine

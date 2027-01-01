@@ -1,4 +1,5 @@
-/** Resolved OG card ready for markup. */
+/** Resolved OG card: drawn by `markup.ts` and read as text by `snapshot.ts`. */
+import type { LabelGranularity } from '@/lib/date-granularity'
 
 export type OgChangeTone = 'up' | 'down' | 'flat'
 
@@ -20,6 +21,16 @@ export interface OgBarItem {
   tied?: boolean
   /** Optional group label (e.g. Superávit / Déficit). */
   group?: string
+  /** Full label when `label` is clipped to fit the image. */
+  name?: string
+  /** Exact table value when neither `note` nor `value` is the full figure. */
+  detail?: string
+}
+
+export interface OgTable {
+  caption: string
+  columns: string[]
+  rows: string[][]
 }
 
 export interface OgDumbbellItem {
@@ -55,6 +66,8 @@ export interface OgSparklineTile extends OgTileBase {
   changeAbsText?: string
   points: OgSparkPoint[]
   stroke?: string
+  /** Unit of the raw `points` when it differs from `unit`. */
+  pointUnit?: string
 }
 
 export interface OgBarsTile extends OgTileBase {
@@ -172,7 +185,6 @@ export type OgRankingSelector =
   | 'datasets-count'
   | 'feriados'
   | 'bonos-usd'
-  | 'dataset'
 
 export type OgMultiSeriesSelector = 'dolar-casas' | 'inflacion-dual' | 'monetario-tasas'
 
@@ -187,9 +199,31 @@ export type OgMapSelector =
   | 'censo-trabajo'
   | 'eph-pobreza'
 
+/** Pages whose card follows the page's own metric instead of a shared one. */
+export type OgPageSelector =
+  | 'mercado'
+  | 'turismo'
+  | 'rigi'
+  | 'puestos-trabajo'
+  | 'balanza-pagos'
+  | 'balance-cambiario'
+  | 'mercado-cambios'
+  | 'energia'
+  | 'depositos-prestamos'
+  | 'tasas-activas'
+  | 'agregados-monetarios'
+  | 'balance-bcra'
+  | 'votaciones'
+  | 'elecciones-encuestas'
+  | 'elecciones-resultados'
+  | 'elecciones-provincia'
+  | 'distribucion-ingreso'
+  | 'clima'
+
 /** One OG spec per page: kind + data selector. */
 export type OgPageSpec =
   | { kind: 'text' }
+  | { kind: 'page'; selector: OgPageSelector }
   | { kind: 'series'; selector: OgSeriesSelector; points?: number }
   | { kind: 'ranking'; selector: OgRankingSelector; top?: number }
   | { kind: 'multiSeries'; selector: OgMultiSeriesSelector; points?: number }
@@ -203,6 +237,8 @@ export interface OgKpiBlock {
   changeText?: string
   changeTone?: OgChangeTone
   changeAbsText?: string
+  /** What the change compares with (e.g. "interanual"). */
+  changeLabel?: string
   caption?: string
 }
 
@@ -212,8 +248,11 @@ export interface OgSeriesLine {
   unit?: string
   changeText?: string
   changeTone?: OgChangeTone
+  changeLabel?: string
   points: OgSparkPoint[]
   stroke: string
+  /** Unit of the raw `points` when it differs from `unit`. */
+  pointUnit?: string
 }
 
 export interface OgMapRegion {
@@ -221,38 +260,74 @@ export interface OgMapRegion {
   value: number | null
 }
 
-export type OgCard =
-  | { kind: 'text' }
-  | {
-      kind: 'series'
-      kpi: OgKpiBlock
-      points: OgSparkPoint[]
-      stroke: string
-      periodLabel: string
-      minText: string
-      maxText: string
-    }
-  | {
-      kind: 'ranking'
-      kpi?: OgKpiBlock
-      items: OgBarItem[]
-      caption?: string
-    }
-  | {
-      kind: 'multiSeries'
-      kpi?: OgKpiBlock
-      series: OgSeriesLine[]
-      periodLabel: string
-    }
-  | {
-      kind: 'map'
-      kpi?: OgKpiBlock
-      regions: OgMapRegion[]
-      items: OgBarItem[]
-      palette: 'blues' | 'greenToRed' | 'deficitSurplus'
-      caption?: string
-    }
-  | { kind: 'tiles'; tiles: OgTile[] }
+/** Only used by the text version of the page. */
+export interface OgCardText {
+  /** Replaces the table derived from the card. */
+  table?: OgTable
+  /** Date of the data when the card has no dated points. */
+  dataDate?: string
+  /** Caveat a reader needs to interpret the values. */
+  note?: string
+  /** Headline values of the page that do not fit in the image. */
+  extraKpis?: OgKpiBlock[]
+  /** Source of the values, when the card read others only to choose it. */
+  endpoints?: string[]
+}
+
+export type OgCard = OgCardText &
+  (
+    | { kind: 'text' }
+    | {
+        kind: 'series'
+        kpi: OgKpiBlock
+        points: OgSparkPoint[]
+        stroke: string
+        periodLabel: string
+        minText: string
+        maxText: string
+        pointUnit?: string
+        /** Name of the series when the KPI label also names one period. */
+        seriesLabel?: string
+        period?: LabelGranularity
+        formatPoint?: (value: number) => string
+        /** Status of a point that is not final, e.g. "provisorio". */
+        pointStatus?: (date: string) => string | null
+      }
+    | {
+        kind: 'ranking'
+        kpi?: OgKpiBlock
+        items: OgBarItem[]
+        caption?: string
+        /** Unit of `items[].value`; the table then shows the plain number. */
+        valueUnit?: string
+        /** How many rows the ranking was cut from. */
+        total?: number
+      }
+    | {
+        kind: 'multiSeries'
+        kpi?: OgKpiBlock
+        series: OgSeriesLine[]
+        periodLabel: string
+        period?: LabelGranularity
+      }
+    | {
+        kind: 'map'
+        kpi?: OgKpiBlock
+        regions: OgMapRegion[]
+        items: OgBarItem[]
+        palette: 'blues' | 'greenToRed' | 'deficitSurplus'
+        caption?: string
+        /** Unit of the province values. */
+        valueUnit: string
+        /** Undoes transformations made only for the color scale. */
+        regionValue?: (value: number) => number
+        /** What the province values are, when `caption` describes `items`. */
+        regionsCaption?: string
+        /** Set when provinces and `items` measure different things. */
+        itemsCaption?: string
+      }
+    | { kind: 'tiles'; tiles: OgTile[] }
+  )
 
 export interface OgPageMeta {
   title: string
@@ -267,6 +342,7 @@ export interface OgRenderOptions {
 }
 
 export interface OgResolved {
-  specKind: OgKind
+  /** The route declares data, so a card without it is a failed fetch. */
+  expectsData: boolean
   card: OgCard
 }

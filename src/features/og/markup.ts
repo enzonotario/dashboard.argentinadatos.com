@@ -70,7 +70,7 @@ function changeBadge(kpi: Pick<OgKpiBlock, 'changeText' | 'changeAbsText' | 'cha
   return `<span style="font-family:'IBM Plex Mono';font-size:22px;font-weight:600;color:${color};background:${bg};padding:6px 12px;border-radius:6px">${escapeHtml(bits)}</span>`
 }
 
-function sparkPath(
+export function sparkPath(
   points: OgSparkPoint[],
   width: number,
   height: number,
@@ -105,7 +105,7 @@ function sparkPath(
   return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${area}<polyline fill="none" stroke="${stroke}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>${markers}</svg>`
 }
 
-function barsBlock(
+export function barsBlock(
   items: OgBarItem[],
   width: number,
   rowH: number,

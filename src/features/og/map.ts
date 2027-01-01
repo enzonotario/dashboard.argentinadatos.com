@@ -17,6 +17,13 @@ interface GeoFeature {
 
 const GEO = provinciasGeo as { features: GeoFeature[] }
 
+export const PROVINCE_NAMES = new Map(
+  GEO.features.map(({ properties }) => [
+    properties.id,
+    properties.nombre ?? properties.id,
+  ]),
+)
+
 /** Drop Antarctic claim polygons so the mainland fills the OG map. */
 const MIN_LAT = -56.2
 

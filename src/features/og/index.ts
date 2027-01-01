@@ -1,8 +1,9 @@
-export { clearOgFetchCache } from '@/features/og/cache'
+export { clearOgFetchCache, setOgFetchTracker } from '@/features/og/cache'
 export { renderOgMarkup } from '@/features/og/markup'
 export { OG_SPECS, specForRoute, specsForRoute } from '@/features/og/og-specs'
 export { resolveOgForRoute } from '@/features/og/resolve-card'
 export { resolveTilesForRoute, warmSharedOgData } from '@/features/og/resolve'
+export { buildSnapshot, type PageSnapshot } from '@/features/og/snapshot'
 export type {
   OgCard,
   OgKind,

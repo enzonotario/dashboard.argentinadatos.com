@@ -12,6 +12,17 @@ if (!base) {
 
 const MISSING = '/some-path-that-does-not-exist'
 const CONCURRENCY = 8
+/** Lists of people, events or places: a table with nothing to chart. */
+const TABLE_ONLY = [
+  'diputados',
+  'senadores',
+  'presidentes',
+  'eventos-presidenciales',
+  'provincias',
+].map((id) => `/datos/${id}`)
+/** Same limit as MAX_FALLBACK_SHARE in prerender.mjs. */
+const MAX_FALLBACK_SHARE = 0.25
+const BUILD_DATE = /Datos al \d{2}\/\d{2}\/\d{4}/
 
 async function request(path, accept = '*/*', method = 'GET') {
   const response = await fetch(base + path, {
@@ -48,6 +59,26 @@ function assertProblem(response, status, code) {
     assert.ok(problem[key], `problem.${key}`)
 }
 
+/** Returns whether the page has values. */
+function checkData(content, markdown, path) {
+  const data = /<section data-snapshot>([\s\S]*?)<\/section>/.exec(content)?.[1]
+  if (!data) {
+    assert.match(content, /sin valores/, `${path}: says it has no values`)
+    assert.doesNotMatch(markdown, BUILD_DATE, `${path}: no data in Markdown either`)
+    return false
+  }
+  assert.match(data, BUILD_DATE, `${path}: build date in HTML`)
+  assert.match(data, /<td>[^<]+<\/td>/, `${path}: table in HTML`)
+  if (!TABLE_ONLY.includes(path)) {
+    assert.match(data, /<(dd|td)>[^<]*\d/, `${path}: value in HTML`)
+    assert.match(data, /<svg role="img" aria-label="[^"]+"/, `${path}: labelled SVG`)
+  }
+  assert.match(markdown, BUILD_DATE, `${path}: build date in Markdown`)
+  assert.match(markdown, /^\|( --- \|)+\n\| \S/m, `${path}: table in Markdown`)
+  assert.doesNotMatch(markdown, /<svg/, `${path}: no SVG in Markdown`)
+  return true
+}
+
 async function checkPage(path) {
   const html = await request(path, 'text/html')
   assert.equal(html.status, 200, `${path}: HTML status`)
@@ -68,6 +99,7 @@ async function checkPage(path) {
   assert.match(markdown.type, /^text\/markdown/, `${path}: Markdown type`)
   assertNegotiated(markdown, path)
   assert.match(markdown.body, /^# \S/, `${path}: Markdown body`)
+  return checkData(content, markdown.body, path)
 }
 
 async function getJson(path, type = /^application\/json/) {
@@ -87,10 +119,19 @@ const paths = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
 )
 assert.ok(paths.includes('/') && paths.length > 50, `sitemap has ${paths.length} pages`)
 const queue = [...paths]
+const withoutData = []
 await Promise.all(
   Array.from({ length: CONCURRENCY }, async () => {
-    while (queue.length > 0) await checkPage(queue.shift())
+    while (queue.length > 0) {
+      const path = queue.shift()
+      if (!(await checkPage(path))) withoutData.push(path)
+    }
   }),
+)
+
+assert.ok(
+  withoutData.length / paths.length <= MAX_FALLBACK_SHARE,
+  `too many pages without values: ${withoutData.join(', ')}`,
 )
 
 const home = await request('/')
@@ -178,4 +219,5 @@ assert.equal(missingAsset.status, 404)
 assert.doesNotMatch(missingAsset.headers.get('cache-control') ?? '', /immutable/)
 assert.equal((await request('/healthz')).body, 'ok')
 
+if (withoutData.length > 0) console.log(`without values: ${withoutData.join(', ')}`)
 console.log(`ok ${paths.length} pages and ${datasetList.count} datasets at ${base}`)

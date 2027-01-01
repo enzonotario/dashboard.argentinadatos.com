@@ -443,6 +443,23 @@ export function toBrokerComisionRows(rows: BrokerComision[]): BrokerComisionRow[
   )
 }
 
+/** Lowest published rate of each broker, cheapest first. */
+export function cheapestBrokerPerEntity(rows: BrokerComisionRow[]): BrokerComisionRow[] {
+  const best = new Map<string, BrokerComisionRow>()
+  for (const row of rows) {
+    if (row.tasaPercent == null) continue
+    const prev = best.get(row.entidad)
+    if (!prev || (prev.tasaPercent ?? Infinity) > row.tasaPercent) {
+      best.set(row.entidad, row)
+    }
+  }
+  return [...best.values()].sort(
+    (a, b) =>
+      (a.tasaPercent ?? Infinity) - (b.tasaPercent ?? Infinity) ||
+      a.entidad.localeCompare(b.entidad, 'es'),
+  )
+}
+
 export function toCobroComisionRows(rows: CobroComision[]): CobroComisionRow[] {
   const mapped = rows.map((r, i) => {
     const canal = r.canal ?? null

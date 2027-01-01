@@ -10,7 +10,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "vite preview",
-    "check:agents": "node scripts/check-negotiation.mjs && node scripts/check-agent-docs.mjs",
+    "check:agents": "node scripts/check-negotiation.mjs && node scripts/check-agent-docs.mjs && node scripts/check-snapshot.mjs",
     "check:agents:http": "node scripts/check-agent-http.mjs"
   },
   "dependencies": {

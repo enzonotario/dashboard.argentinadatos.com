@@ -12,6 +12,7 @@ import {
   humanizeFinanzasSlug,
   BROKER_PLAN_LABELS,
   BROKER_PRODUCTO_LABELS,
+  cheapestBrokerPerEntity,
   toBrokerComisionRows,
 } from '@/services/finanzas'
 import type { BrokerComisionRow } from '@/types/finanzas'
@@ -19,22 +20,6 @@ import type { BrokerComisionRow } from '@/types/finanzas'
 export const BROKERS_COMISIONES_PANEL_KEY = 'brokers-comisiones'
 
 const PLAN_NONE = '__none__'
-
-function cheapestPerEntity(rows: BrokerComisionRow[]): BrokerComisionRow[] {
-  const best = new Map<string, BrokerComisionRow>()
-  for (const row of rows) {
-    if (row.tasaPercent == null) continue
-    const prev = best.get(row.entidad)
-    if (!prev || (prev.tasaPercent ?? Infinity) > row.tasaPercent) {
-      best.set(row.entidad, row)
-    }
-  }
-  return [...best.values()].sort(
-    (a, b) =>
-      (a.tasaPercent ?? Infinity) - (b.tasaPercent ?? Infinity) ||
-      a.entidad.localeCompare(b.entidad, 'es'),
-  )
-}
 
 /** Broker trading commissions grouped by product. */
 export function BrokersComisionesPanel() {
@@ -130,7 +115,7 @@ export function BrokersComisionesPanel() {
 
   const barItems = useMemo(() => {
     if (selectedProducto === 'todos') return []
-    const best = cheapestPerEntity(rows)
+    const best = cheapestBrokerPerEntity(rows)
     const lowest = best[0]?.tasaPercent
     return best.map((row) => ({
       label: row.entidad,

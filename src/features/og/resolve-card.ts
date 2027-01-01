@@ -1,11 +1,25 @@
 import {
-  formatCategoryDate,
   formatMonthYear,
   labelFromFrequency,
   type LabelGranularity,
 } from '@/lib/date-granularity'
 import { formatDate, formatCompact, formatNumber, formatChange, formatCurrency, formatUsdTrade } from '@/lib/format'
+import {
+  clipLabel,
+  clippedLabel,
+  minMaxText,
+  periodLabel,
+  seriesChange,
+  toneFromChange,
+} from '@/features/og/card-helpers'
 import { memoFetch } from '@/features/og/cache'
+import {
+  datasetRanking,
+  datasetSeriesKey,
+  datasetTable,
+  rowsLabel,
+} from '@/features/og/dataset-cards'
+import { resolvePageSelector } from '@/features/og/resolve-pages'
 import { specForRoute } from '@/features/og/og-specs'
 import { resolveMetric, resolveTilesForRoute } from '@/features/og/resolve'
 import type {
@@ -24,7 +38,7 @@ import type {
   OgSparkPoint,
   OgTile,
 } from '@/features/og/types'
-import { getDataset, listDatasets, type DatasetRow } from '@/features/datasets/catalog'
+import { getDataset, listDatasets } from '@/features/datasets/catalog'
 import { lastChange } from '@/features/overview/lib/overview-stats'
 import {
   formatMillones,
@@ -160,61 +174,9 @@ import {
   provinciaPromedioDesdeAglomerados,
   totalUnidad,
 } from '@/features/territorio/lib/eph-mapa'
-import type { DolarCasa } from '@/types/economia'
+import type { Data912Quote, DolarCasa } from '@/types/economia'
 
 const TEXT: OgCard = { kind: 'text' }
-
-function toneFromChange(value: number | null | undefined, invert = false): OgChangeTone {
-  if (value == null || !Number.isFinite(value) || value === 0) return 'flat'
-  const up = invert ? value < 0 : value > 0
-  return up ? 'up' : 'down'
-}
-
-function clipLabel(label: string, max = 26): string {
-  return label.length > max ? `${label.slice(0, max - 1)}…` : label
-}
-
-function periodLabel(points: OgSparkPoint[], period?: LabelGranularity): string {
-  if (points.length < 2) return ''
-  const format = (date: string) =>
-    period ? formatCategoryDate(date, period) : formatDate(date)
-  const first = format(points[0]!.date)
-  const last = format(points[points.length - 1]!.date)
-  return `${first} – ${last} · ${points.length} pts`
-}
-
-function minMaxText(
-  points: OgSparkPoint[],
-  format: (n: number) => string,
-): {
-  minText: string
-  maxText: string
-} {
-  const values = points.map((p) => p.value)
-  return {
-    minText: format(Math.min(...values)),
-    maxText: format(Math.max(...values)),
-  }
-}
-
-function seriesChange(
-  values: number[],
-  mode: 'delta' | 'pct' = 'pct',
-  invert = false,
-): { text?: string; tone: OgChangeTone } {
-  const ch = lastChange(values, mode)
-  if (ch == null) return { tone: 'flat' }
-  if (mode === 'pct') {
-    return {
-      text: formatChange(ch, { asPercent: true, asRatio: false }),
-      tone: toneFromChange(ch, invert),
-    }
-  }
-  return {
-    text: formatChange(ch, { asPercent: false }),
-    tone: toneFromChange(ch, invert),
-  }
-}
 
 function kpiFromTile(tile: OgTile): OgKpiBlock | undefined {
   if (tile.kind !== 'kpi' && tile.kind !== 'sparkline') return undefined
@@ -242,6 +204,8 @@ function seriesFromTile(
       points: tile.points,
       stroke: tile.stroke ?? '#2563eb',
       periodLabel: periodLabel(tile.points, period),
+      pointUnit: tile.pointUnit,
+      period,
       ...mm,
     }
   }
@@ -262,13 +226,51 @@ function seriesFromTile(
   return null
 }
 
+/** In a falling market even the best movers can be negative. */
+function moversLabel(movers: readonly { pct_change: number }[]): string {
+  return movers.every((mover) => mover.pct_change > 0)
+    ? 'mayores subas del día'
+    : 'mejores variaciones del día'
+}
+
+export function cedearsCard(raw: Data912Quote[], top: number): OgCard | null {
+  const movers = quoteMovers(filterCedears(raw, 'ARS'), top).gainers
+  if (!movers.length) return null
+  return {
+    kind: 'ranking',
+    kpi: {
+      label: `CEDEAR · ${movers[0]!.symbol}`,
+      valueText: formatNumber(movers[0]!.c),
+      changeText: formatChange(movers[0]!.pct_change, {
+        asPercent: true,
+        asRatio: false,
+      }),
+      changeTone: toneFromChange(movers[0]!.pct_change),
+      changeLabel: 'diaria',
+    },
+    items: movers.map((m) => ({
+      label: m.symbol,
+      value: m.pct_change,
+      note: `${formatNumber(m.pct_change)}%`,
+    })),
+    caption: `CEDEARs · ${moversLabel(movers)}`,
+    valueUnit: '% diario',
+  }
+}
+
 function rankingFromBars(
   tile: OgTile,
   kpi?: OgKpiBlock,
   caption?: string,
 ): OgCard | null {
   if (tile.kind !== 'bars' || !tile.items.length) return null
-  return { kind: 'ranking', kpi, items: tile.items, caption: caption ?? tile.label }
+  return {
+    kind: 'ranking',
+    kpi,
+    items: tile.items,
+    caption: caption ?? tile.label,
+    valueUnit: tile.unit,
+  }
 }
 
 const SERIES_METRIC: Record<
@@ -393,6 +395,8 @@ async function resolveConfianza(n: number): Promise<OgCard | null> {
     points: pts,
     stroke: '#a855f7',
     periodLabel: periodLabel(pts, 'month'),
+    period: 'month',
+    pointUnit: 'índice, de 0 a 5',
     ...mm,
   }
 }
@@ -435,6 +439,10 @@ async function resolveRemIpc(n: number): Promise<OgCard | null> {
     points: sliced,
     stroke: '#d97706',
     periodLabel: `REM · ${periodLabel(sliced, 'month')}`,
+    period: 'month',
+    seriesLabel: 'Inflación mensual esperada, mediana del REM',
+    dataDate: '',
+    note: `Son proyecciones hasta ${formatMonthYear(last.date)}, no datos observados. El valor destacado es el más lejano.`,
     ...mm,
   }
 }
@@ -542,6 +550,7 @@ async function resolveIpcVm(n: number): Promise<OgCard | null> {
     points,
     stroke: '#8b5cf6',
     periodLabel: periodLabel(points, 'month'),
+    period: 'month',
     ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
@@ -579,6 +588,7 @@ async function resolveAlimentosVm(n: number): Promise<OgCard | null> {
     points,
     stroke: '#16a34a',
     periodLabel: periodLabel(points, 'month'),
+    period: 'month',
     ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
@@ -598,13 +608,16 @@ async function resolveCanastasCbt(n: number): Promise<OgCard | null> {
     kpi: {
       label: 'CBT adulto equivalente',
       valueText: formatCurrency(last.cbt),
-      changeText: change == null ? undefined : formatChange(change),
+      changeText:
+        change == null ? undefined : formatChange(change, { asPercent: true }),
       changeTone:
         change == null ? 'flat' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat',
     },
     points,
     stroke: '#d97706',
     periodLabel: periodLabel(points, 'month'),
+    period: 'month',
+    pointUnit: 'pesos por adulto equivalente',
     ...minMaxText(points, (v) => formatCurrency(v)),
   }
 }
@@ -625,11 +638,13 @@ async function resolveConsumoReales(n: number): Promise<OgCard | null> {
       unit: 'índice 2017=100',
       changeText: yoy == null ? undefined : formatSignedPct(yoy),
       changeTone: yoy == null ? 'flat' : yoy > 0 ? 'up' : yoy < 0 ? 'down' : 'flat',
+      changeLabel: 'interanual',
       caption: formatMonthYear(last.fecha),
     },
     points,
     stroke: '#2563eb',
     periodLabel: periodLabel(points, 'month'),
+    period: 'month',
     ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
@@ -661,6 +676,9 @@ async function resolveIpiManufactureroYoy(n: number): Promise<OgCard | null> {
     points,
     stroke: '#0f766e',
     periodLabel: periodLabel(points, 'month'),
+    period: 'month',
+    pointUnit: '% interanual',
+    seriesLabel: 'IPI manufacturero',
     ...minMaxText(points, (v) => formatSignedPct(v)),
   }
 }
@@ -690,6 +708,9 @@ async function resolveSipmIpimYoy(n: number): Promise<OgCard | null> {
     points,
     stroke: '#0f766e',
     periodLabel: periodLabel(points, 'month'),
+    period: 'month',
+    pointUnit: '% interanual',
+    seriesLabel: 'Precios mayoristas (IPIM)',
     ...minMaxText(points, (v) => formatSignedPct(v)),
   }
 }
@@ -723,6 +744,9 @@ async function resolvePbgProvincias(n: number): Promise<OgCard | null> {
     points,
     stroke: '#0f766e',
     periodLabel: periodLabel(points, 'year'),
+    period: 'year',
+    pointUnit: 'índice 2004=100',
+    seriesLabel: 'Valor agregado bruto de las provincias',
     ...minMaxText(points, (v) =>
       v.toLocaleString('es-AR', { maximumFractionDigits: 1 }),
     ),
@@ -753,13 +777,17 @@ async function resolveExportacionesProvincias(n: number): Promise<OgCard | null>
     kpi: {
       label: `Exportaciones · ${last.anio}${last.provisorio ? ' (provisorio)' : ''}`,
       valueText: formatUsdTrade(last.total),
-      changeText: change == null ? undefined : formatChange(change),
+      changeText:
+        change == null ? undefined : formatChange(change, { asPercent: true }),
       changeTone:
         change == null ? 'flat' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat',
     },
     points,
     stroke: '#2563eb',
     periodLabel: periodLabel(points, 'year'),
+    period: 'year',
+    pointUnit: 'USD',
+    seriesLabel: 'Exportaciones',
     ...minMaxText(points, (v) => formatUsdTrade(v)),
   }
 }
@@ -788,13 +816,17 @@ async function resolveComercioExteriorExportaciones(n: number): Promise<OgCard |
     kpi: {
       label: `Exportaciones · ${last.anio}`,
       valueText: formatUsdTrade(last.exportaciones),
-      changeText: change == null ? undefined : formatChange(change),
+      changeText:
+        change == null ? undefined : formatChange(change, { asPercent: true }),
       changeTone:
         change == null ? 'flat' : change > 0 ? 'up' : change < 0 ? 'down' : 'flat',
     },
     points,
     stroke: '#2563eb',
     periodLabel: periodLabel(points, 'year'),
+    period: 'year',
+    pointUnit: 'USD',
+    seriesLabel: 'Exportaciones',
     ...minMaxText(points, (v) => formatUsdTrade(v)),
   }
 }
@@ -828,7 +860,7 @@ async function resolveSalarioReal(n: number): Promise<OgCard | null> {
       changeText:
         last.realVia == null
           ? undefined
-          : formatChange(last.realVia, { asPercent: false }),
+          : formatChange(last.realVia, { asPercent: true, asRatio: false }),
       changeTone:
         last.realVia == null
           ? 'flat'
@@ -837,11 +869,13 @@ async function resolveSalarioReal(n: number): Promise<OgCard | null> {
             : last.realVia < 0
               ? 'down'
               : 'flat',
+      changeLabel: 'interanual',
       caption: `Base ${base} = 100`,
     },
     points,
     stroke: '#0f766e',
     periodLabel: periodLabel(points, 'month'),
+    period: 'month',
     ...minMaxText(points, (v) => formatNumber(v)),
   }
 }
@@ -881,6 +915,7 @@ async function resolveMultiSeries(
         changeText: tile.changeText,
         changeTone: tile.changeTone,
         points: tile.points,
+        pointUnit: tile.pointUnit,
         stroke: tile.stroke ?? '#8b5cf6',
       })
     }
@@ -897,6 +932,7 @@ async function resolveMultiSeries(
       kpi: mensual ? kpiFromTile(mensual) : undefined,
       series,
       periodLabel: periodLabel(series[0]!.points, 'month'),
+      period: 'month',
     }
   }
 
@@ -953,7 +989,7 @@ async function resolveDelitosRanking(top: number): Promise<OgCard | null> {
         : meta.nombre
       : row.id
     return {
-      label: clipLabel(label, 28),
+      ...clippedLabel(label, 28),
       value: row.total.hechos,
       note: formatNumber(row.total.hechos, { maximumFractionDigits: 0 }),
     }
@@ -985,9 +1021,13 @@ async function resolveDelitosRanking(top: number): Promise<OgCard | null> {
       unit: 'hechos',
       changeText,
       changeTone,
+      changeLabel: 'respecto del año anterior',
     },
     items,
     caption: 'Top departamentos · todos los delitos',
+    valueUnit: 'hechos',
+    total: ranked.length,
+    dataDate: String(year.anio),
   }
 }
 
@@ -1064,12 +1104,14 @@ async function resolveFiscalRanking(): Promise<OgCard | null> {
   return {
     kind: 'ranking',
     kpi: {
-      label: `Resultado financiero ${year.anio}`,
+      label: `Mayor resultado financiero ${year.anio}`,
       valueText: formatMillones(best.value),
       caption: best.nombre,
     },
     items,
     caption: 'Top 3 superávit · top 3 déficit · millones de pesos',
+    valueUnit: 'millones de pesos',
+    dataDate: String(year.anio),
   }
 }
 
@@ -1094,13 +1136,14 @@ async function resolveProvinciasRanking(top: number): Promise<OgCard | null> {
       note: formatCompact(r.poblacion!),
     })),
     caption: 'Población provincial',
+    valueUnit: 'habitantes',
+    total: ranking.length,
   }
 }
 
 async function resolveRankingSelector(
   selector: OgRankingSelector,
   top: number,
-  route: string,
 ): Promise<OgCard | null> {
   switch (selector) {
     case 'delitos-departamentos':
@@ -1125,7 +1168,13 @@ async function resolveRankingSelector(
     }
     case 'elecciones': {
       const tile = await resolveMetric('elecciones-ganador', 'bars')
-      return tile ? rankingFromBars(tile) : null
+      const card = tile ? rankingFromBars(tile) : null
+      return card
+        ? {
+            ...card,
+            note: 'Son probabilidades implícitas en los precios de Polymarket, un mercado de predicción. No son una encuesta.',
+          }
+        : null
     }
     case 'letras-tem': {
       const raw = await memoFetch('letras', () => fetchLetras())
@@ -1145,6 +1194,8 @@ async function resolveRankingSelector(
           note: `${formatNumber(r.temPorcentaje)}%`,
         })),
         caption: 'Letras · TEM',
+        valueUnit: '% TEM',
+        total: rows.length,
       }
     }
     case 'balances-activo': {
@@ -1164,9 +1215,10 @@ async function resolveRankingSelector(
           valueText: formatMonto(first.valor, first.row.moneda),
         },
         items: items.map(({ row, valor }) => ({
-          label: clipLabel(row.nombre, 24),
+          ...clippedLabel(row.nombre, 24),
           value: valor,
           note: formatMontoCorto(valor, row.moneda),
+          detail: `${formatNumber(valor, { maximumFractionDigits: 0 })} ${row.moneda}`,
         })),
         caption: 'Activo según el último balance ante la CNV · B = billones de pesos',
       }
@@ -1191,6 +1243,8 @@ async function resolveRankingSelector(
           note: `${formatNumber(b.tirPorcentaje)}%`,
         })),
         caption: 'Bonos CER · TIR',
+        valueUnit: '% TIR',
+        total: rows.length,
       }
     }
     case 'ons-movers': {
@@ -1208,38 +1262,21 @@ async function resolveRankingSelector(
             asRatio: false,
           }),
           changeTone: toneFromChange(movers[0]!.pct_change),
+          changeLabel: 'diaria',
         },
         items: movers.map((m) => ({
           label: m.symbol,
           value: m.pct_change,
           note: `${formatNumber(m.pct_change)}%`,
         })),
-        caption: 'ONs · mayores subas del día',
+        caption: `ONs · ${moversLabel(movers)}`,
+        valueUnit: '% diario',
       }
     }
     case 'cedears-movers': {
       const raw = await memoFetch('arg-cedears', () => fetchArgCedears())
       if (!raw) return null
-      const movers = quoteMovers(filterCedears(raw, 'ARS'), top).gainers
-      if (!movers.length) return null
-      return {
-        kind: 'ranking',
-        kpi: {
-          label: `CEDEAR · ${movers[0]!.symbol}`,
-          valueText: formatNumber(movers[0]!.c),
-          changeText: formatChange(movers[0]!.pct_change, {
-            asPercent: true,
-            asRatio: false,
-          }),
-          changeTone: toneFromChange(movers[0]!.pct_change),
-        },
-        items: movers.map((m) => ({
-          label: m.symbol,
-          value: Math.abs(m.pct_change),
-          note: `${formatNumber(m.pct_change)}%`,
-        })),
-        caption: 'CEDEARs · mayores subas del día',
-      }
+      return cedearsCard(raw, top)
     }
     case 'bonos-usd': {
       const quotes = await memoFetch('arg-bonds', () => fetchArgBonds())
@@ -1257,6 +1294,7 @@ async function resolveRankingSelector(
             asRatio: false,
           }),
           changeTone: toneFromChange(rows[0]!.pctChange),
+          changeLabel: 'diaria',
         },
         items: rows.slice(0, top).map((b) => ({
           label: b.ticker,
@@ -1264,6 +1302,8 @@ async function resolveRankingSelector(
           note: formatNumber(b.last),
         })),
         caption: 'Bonos USD · precio MEP',
+        valueUnit: 'USD',
+        total: rows.length,
       }
     }
     case 'ahorro-tasas': {
@@ -1280,7 +1320,7 @@ async function resolveRankingSelector(
           .sort((a, b) => b.value - a.value)
         for (const row of rows.slice(0, 2)) {
           items.push({
-            label: clipLabel(`PF · ${row.label}`, 22),
+            ...clippedLabel(`PF · ${row.label}`, 22),
             value: row.value,
             note: `${formatNumber(row.value)}%`,
           })
@@ -1292,7 +1332,7 @@ async function resolveRankingSelector(
         )
         for (const row of rows.slice(0, 2)) {
           items.push({
-            label: clipLabel(row.nombre, 22),
+            ...clippedLabel(row.nombre, 22),
             value: row.tnaPercent,
             note: `${formatNumber(row.tnaPercent)}%`,
           })
@@ -1305,7 +1345,7 @@ async function resolveRankingSelector(
           .sort((a, b) => b.tna - a.tna)[0]
         if (best) {
           items.push({
-            label: clipLabel(`MM · ${best.nombre}`, 22),
+            ...clippedLabel(`MM · ${best.nombre}`, 22),
             value: best.tna,
             note: `${formatNumber(best.tna)}%`,
           })
@@ -1322,6 +1362,8 @@ async function resolveRankingSelector(
             : undefined,
         items: items.slice(0, top),
         caption: 'Mejores tasas publicadas · TNA',
+        valueUnit: '% TNA',
+        note: 'PF: plazo fijo. MM: fondo money market. El resto son cuentas remuneradas.',
       }
     }
     case 'creditos-tna': {
@@ -1339,11 +1381,13 @@ async function resolveRankingSelector(
           unit: '% TNA',
         },
         items: rows.slice(0, top).map((r) => ({
-          label: clipLabel(r.entidad, 22),
+          ...clippedLabel(r.entidad, 22),
           value: r.tnaPercent!,
           note: `${formatNumber(r.tnaPercent!)}%`,
         })),
         caption: 'Préstamos personales · menor TNA',
+        valueUnit: '% TNA',
+        total: rows.length,
       }
     }
     case 'fci-tna': {
@@ -1362,11 +1406,13 @@ async function resolveRankingSelector(
           unit: '% TNA',
         },
         items: rows.slice(0, top).map((r) => ({
-          label: clipLabel(r.nombre, 24),
+          ...clippedLabel(r.nombre, 24),
           value: r.tna,
           note: `${formatNumber(r.tna)}%`,
         })),
         caption: 'FCI money market · TNA estimada',
+        valueUnit: '% TNA',
+        total: rows.length,
       }
     }
     case 'datasets-count': {
@@ -1385,6 +1431,7 @@ async function resolveRankingSelector(
           note: String(value),
         })),
         caption: 'Catálogo por categoría',
+        valueUnit: 'conjuntos de datos',
       }
     }
     case 'feriados': {
@@ -1398,15 +1445,23 @@ async function resolveRankingSelector(
         kind: 'ranking',
         kpi: {
           label: upcoming.length ? 'Próximo feriado' : `Feriados ${year}`,
-          valueText: formatDate(shown[0]!.fecha, 'dd/MM'),
-          caption: shown[0]!.nombre,
+          valueText: upcoming.length
+            ? formatDate(shown[0]!.fecha, 'dd/MM')
+            : String(items.length),
+          caption: upcoming.length ? shown[0]!.nombre : undefined,
         },
         items: shown.map((f, i) => ({
-          label: clipLabel(f.nombre, 26),
+          ...clippedLabel(f.nombre, 26),
           value: shown.length - i,
           note: formatDate(f.fecha, 'dd/MM'),
+          detail: formatDate(f.fecha),
         })),
         caption: `Calendario ${year}`,
+        table: {
+          caption: `Feriados de ${year}`,
+          columns: ['Fecha', 'Nombre', 'Tipo'],
+          rows: items.map((f) => [formatDate(f.fecha), f.nombre, f.tipo]),
+        },
       }
     }
     case 'presupuesto-finalidades': {
@@ -1433,6 +1488,7 @@ async function resolveRankingSelector(
         kpi: {
           label: `Devengado ${closed.anio}`,
           valueText: formatMillionScale(closed.creditoDevengado),
+          unit: 'ARS',
           caption:
             social != null
               ? `Servicios sociales ${formatShare((social.devengado / total) * 100)}`
@@ -1440,6 +1496,9 @@ async function resolveRankingSelector(
         },
         items,
         caption: `Participación del gasto por finalidad · ${closed.anio}`,
+        valueUnit: '% del gasto',
+        total: ranked.length,
+        dataDate: String(closed.anio),
       }
     }
     case 'presupuesto-proyecto-finalidades': {
@@ -1467,6 +1526,7 @@ async function resolveRankingSelector(
         kpi: {
           label: `Proyecto ${latest.anio}`,
           valueText: formatMillionScale(latest.gastoTotal),
+          unit: 'ARS',
           caption:
             latest.leyAprobada == null
               ? leyAprobadaLabel(latest.leyAprobada, tramiteTexto(latest))
@@ -1474,6 +1534,9 @@ async function resolveRankingSelector(
         },
         items,
         caption: `Participación del gasto por finalidad · proyecto ${latest.anio}`,
+        valueUnit: '% del gasto',
+        total: ranked.length,
+        dataDate: `proyecto ${latest.anio}`,
       }
     }
     case 'gasto-nacional-provincias': {
@@ -1493,16 +1556,16 @@ async function resolveRankingSelector(
           ? {
               label: gastoProvinceShortName(topRow.id, topRow.nombre),
               valueText: formatMillionScale(topRow.devengado),
+              unit: 'ARS',
               caption: `Devengado ${year.anio}`,
             }
           : undefined,
         items,
         caption: `Devengado ${year.anio} · millones de pesos`,
+        valueUnit: 'millones de pesos',
+        total: ranked.length,
+        dataDate: String(year.anio),
       }
-    }
-    case 'dataset': {
-      const id = route.split('/')[2]
-      return id ? resolveDatasetRanking(decodeURIComponent(id), top) : null
     }
     default:
       return null
@@ -1522,6 +1585,7 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
       items: ranking.items,
       caption: ranking.caption,
       palette: 'blues',
+      valueUnit: 'habitantes',
       regions: rows.map((r) => ({ id: r.id, value: r.poblacion })),
     }
   }
@@ -1536,6 +1600,9 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
       items: ranking.items,
       caption: ranking.caption,
       palette: 'deficitSurplus',
+      valueUnit: 'millones de pesos',
+      regionsCaption: `Resultado financiero ${year.anio}`,
+      dataDate: ranking.dataDate,
       regions: year.provincias.map((p) => ({
         id: p.id,
         value: p.resultadoFinanciero,
@@ -1580,6 +1647,8 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         note: formatEducacionPercent(item.value),
       })),
       caption: `${category.nombre} · 25 años y más · Censo 2022`,
+      valueUnit: '% de la población',
+      dataDate: 'Censo 2022',
     }
   }
 
@@ -1621,6 +1690,11 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         note: formatServiciosPercent(item.value),
       })),
       caption: 'Hogares con cloacas · Censo 2022 · menor cobertura primero',
+      valueUnit: '% de los hogares',
+      regionsCaption: 'Hogares con cloacas · Censo 2022',
+      regionValue: (value) => 100 - value,
+      dataDate: 'Censo 2022',
+      note: 'En el mapa, un color más oscuro indica menor cobertura.',
     }
   }
 
@@ -1656,6 +1730,8 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         note: formatCrecimientoPercent(item.value),
       })),
       caption: 'Crecimiento 2010–2022 · Censo 2022 y Censo 2010',
+      valueUnit: '% de crecimiento',
+      dataDate: 'Censo 2022',
     }
   }
 
@@ -1690,6 +1766,8 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         note: formatTrabajoPercent(item.value),
       })),
       caption: 'Desocupación · Censo 2022 · 14 años y más',
+      valueUnit: '% de desocupación',
+      dataDate: 'Censo 2022',
     }
   }
 
@@ -1725,6 +1803,10 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
         note: formatEphPercent(item.value),
       })),
       caption: `Pobreza (personas) · EPH ${total ? formatPeriodo(total.ultimo.periodo) : ''}`.trim(),
+      valueUnit: '% de las personas',
+      itemsCaption: `Aglomerados con mayor pobreza: primeros 5 de ${ranked.length}`,
+      dataDate: total ? formatPeriodo(total.ultimo.periodo) : undefined,
+      note: 'El valor de cada provincia es el promedio simple de sus aglomerados urbanos relevados, no una medición provincial.',
     }
   }
 
@@ -1733,7 +1815,6 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
     const ranking = await resolveRankingSelector(
       'gasto-nacional-provincias',
       5,
-      '/territorio/mapa-gasto',
     )
     if (!year) return ranking
     const regions = year.provincias
@@ -1746,6 +1827,8 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
       items: ranking?.kind === 'ranking' ? ranking.items : [],
       caption: ranking?.kind === 'ranking' ? ranking.caption : `Devengado ${year.anio}`,
       palette: 'blues',
+      valueUnit: 'millones de pesos',
+      dataDate: String(year.anio),
       regions,
     }
   }
@@ -1776,45 +1859,9 @@ async function resolveMapSelector(selector: OgMapSelector): Promise<OgCard | nul
       note: formatNumber(row.total.hechos, { maximumFractionDigits: 0 }),
     })),
     caption: 'Hechos por provincia',
+    valueUnit: 'hechos',
+    dataDate: String(year.anio),
   }
-}
-
-function datasetNumericSeries(rows: DatasetRow[], chartKeys?: string[]): OgSparkPoint[] {
-  const key =
-    chartKeys?.find((k) => rows.some((r) => typeof r[k] === 'number')) ??
-    (rows.some((r) => typeof r.valor === 'number') ? 'valor' : null)
-  if (!key) {
-    const numericKey = rows
-      .flatMap((r) => Object.keys(r))
-      .find((k) => k !== 'fecha' && rows.some((r) => typeof r[k] === 'number'))
-    if (!numericKey) return []
-    return rows
-      .filter(
-        (r) =>
-          typeof r[numericKey] === 'number' && Number.isFinite(r[numericKey] as number),
-      )
-      .map((r) => ({ date: String(r.fecha), value: r[numericKey] as number }))
-  }
-  return rows
-    .filter((r) => typeof r[key] === 'number' && Number.isFinite(r[key] as number))
-    .map((r) => ({ date: String(r.fecha), value: r[key] as number }))
-}
-
-function rowLabel(row: DatasetRow, period?: LabelGranularity): string {
-  for (const key of [
-    'nombre',
-    'ticker',
-    'symbol',
-    'entidad',
-    'casa',
-    'proveedor',
-    'bloque',
-    'id',
-  ]) {
-    const value = row[key]
-    if (typeof value === 'string' && value.trim()) return value
-  }
-  return period ? formatCategoryDate(String(row.fecha), period) : String(row.fecha)
 }
 
 async function resolveDatasetSeries(
@@ -1825,7 +1872,14 @@ async function resolveDatasetSeries(
   if (!dataset?.chartable) return null
   const rows = await memoFetch(`dataset:${datasetId}`, () => dataset.fetcher())
   if (!rows?.length) return null
-  const series = datasetNumericSeries(rows, dataset.chartKeys)
+  const key = datasetSeriesKey(dataset, rows)
+  if (!key) return null
+  const series = rows.flatMap((row) => {
+    const value = row[key]
+    return typeof value === 'number' && Number.isFinite(value)
+      ? [{ date: String(row.fecha), value }]
+      : []
+  })
   if (series.length < 2) return null
   const last = series[series.length - 1]!
   const unit = dataset.unit || undefined
@@ -1842,6 +1896,7 @@ async function resolveDatasetSeries(
   const mm = minMaxText(points, format)
   const changeText =
     ch.text && unit?.includes('%') && changeMode === 'delta' ? `${ch.text} pp` : ch.text
+  const period = labelFromFrequency(dataset.frequency)
   return {
     kind: 'series',
     kpi: {
@@ -1853,49 +1908,16 @@ async function resolveDatasetSeries(
     },
     points,
     stroke: '#2563eb',
-    periodLabel: periodLabel(points, labelFromFrequency(dataset.frequency)),
+    periodLabel: periodLabel(points, period),
+    period,
+    table: datasetTable(
+      dataset,
+      rows.slice(-n).reverse(),
+      rows.length > n
+        ? `últimas ${n} de ${formatNumber(rows.length)} filas`
+        : rowsLabel(rows.length),
+    ),
     ...mm,
-  }
-}
-
-async function resolveDatasetRanking(
-  datasetId: string,
-  top: number,
-): Promise<OgCard | null> {
-  const dataset = getDataset(datasetId)
-  if (!dataset) return null
-  const rows = await memoFetch(`dataset:${datasetId}`, () => dataset.fetcher())
-  if (!rows?.length) return null
-  const numericKey =
-    dataset.chartKeys?.find((k) => rows.some((r) => typeof r[k] === 'number')) ??
-    rows
-      .flatMap((r) => Object.keys(r))
-      .find((k) => k !== 'fecha' && rows.some((r) => typeof r[k] === 'number'))
-  if (!numericKey) return null
-  const ranked = rows
-    .filter(
-      (r) =>
-        typeof r[numericKey] === 'number' && Number.isFinite(r[numericKey] as number),
-    )
-    .sort((a, b) => (b[numericKey] as number) - (a[numericKey] as number))
-  if (!ranked.length) return null
-  const items = ranked.slice(0, top).map((r) => {
-    const value = r[numericKey] as number
-    return {
-      label: clipLabel(rowLabel(r, labelFromFrequency(dataset.frequency)), 24),
-      value: Math.abs(value) || 0.0001,
-      note: formatNumber(value),
-    }
-  })
-  return {
-    kind: 'ranking',
-    kpi: {
-      label: dataset.name,
-      valueText: formatNumber(ranked[0]![numericKey] as number),
-      unit: dataset.unit || undefined,
-    },
-    items,
-    caption: dataset.description,
   }
 }
 
@@ -1906,17 +1928,20 @@ async function resolveDatasetRoute(route: string): Promise<OgCard> {
   if (dataset.chartable) {
     return (await resolveDatasetSeries(id, 90)) ?? TEXT
   }
-  return (await resolveDatasetRanking(id, 5)) ?? TEXT
+  const rows = await memoFetch(`dataset:${id}`, () => dataset.fetcher())
+  return rows?.length ? datasetRanking(dataset, rows) : TEXT
 }
 
 async function resolveSpec(route: string, spec: OgPageSpec): Promise<OgCard | null> {
   switch (spec.kind) {
     case 'text':
       return TEXT
+    case 'page':
+      return resolvePageSelector(spec.selector, route)
     case 'series':
       return resolveSeriesSelector(spec.selector, spec.points ?? 60, route)
     case 'ranking':
-      return resolveRankingSelector(spec.selector, spec.top ?? 5, route)
+      return resolveRankingSelector(spec.selector, spec.top ?? 5)
     case 'multiSeries':
       return resolveMultiSeries(spec.selector, spec.points ?? 60)
     case 'map':
@@ -1928,28 +1953,18 @@ async function resolveSpec(route: string, spec: OgPageSpec): Promise<OgCard | nu
   }
 }
 
-function specKindOf(route: string, spec: OgPageSpec | null): OgResolved['specKind'] {
-  if (spec) return spec.kind
-  if (route.startsWith('/datos/')) return 'series'
-  return 'text'
-}
-
 /** Resolve a page card; any failure falls back to the text layout. */
 export async function resolveOgForRoute(route: string): Promise<OgResolved> {
+  const spec = specForRoute(route)
+  const expectsData = spec?.kind !== 'text'
   try {
-    if (/^\/datos\/[^/]+$/.test(route) && !specForRoute(route)) {
-      const card = await resolveDatasetRoute(route)
-      return { specKind: card.kind === 'text' ? 'text' : card.kind, card }
-    }
-    const spec = specForRoute(route) ?? { kind: 'text' as const }
-    const card = (await resolveSpec(route, spec)) ?? TEXT
-    return {
-      specKind: card.kind === 'text' ? 'text' : specKindOf(route, spec),
-      card,
-    }
+    const card = spec
+      ? ((await resolveSpec(route, spec)) ?? TEXT)
+      : await resolveDatasetRoute(route)
+    return { expectsData, card }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     console.warn(`[og] route ${route}: ${message}`)
-    return { specKind: 'text', card: TEXT }
+    return { expectsData, card: TEXT }
   }
 }

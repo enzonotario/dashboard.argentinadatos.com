@@ -1,18 +1,22 @@
 /**
  * Post-build prerender. For every route it writes:
  * - `dist/<route>.html`: the app shell with route-specific <title>, meta tags and
- *   readable content inside #root (hidden when JavaScript runs).
+ *   readable content inside #root (hidden when JavaScript runs), with the values,
+ *   charts and tables read during the build.
  * - `dist/<route>.md`: the same content in Markdown.
  * - `dist/og/<buildId>/<route>.png`: a 1200×630 Open Graph image rendered with Takumi.
  * It also writes the machine-readable files (llms.txt, sitemap, OpenAPI, /api/…)
  * built by `agent-docs.mjs`.
  *
  * Routes come from the search index (pages from the nav + one page per
- * dataset). OG cards reuse app services via Vite `ssrLoadModule` (memoized,
- * soft-fail). If a data fetch fails, the image falls back to the text-only layout.
+ * dataset). Each route is resolved to one card, which feeds both the image and the
+ * page text. Cards reuse app services via Vite `ssrLoadModule` (memoized,
+ * soft-fail). If a data fetch fails, the page falls back to text without values.
+ * If too many fall back, the build fails and the published version stays online.
  *
  * `SITE_URL` (env) sets the absolute origin used in og:image / og:url.
  */
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -48,6 +52,20 @@ const SITE_URL = (process.env.SITE_URL ?? 'https://dashboard.argentinadatos.com'
 const DEFAULT_DESCRIPTION =
   'Dashboard de datos públicos de Argentina: economía, mercados, gobierno, sociedad y territorio.'
 const OG_WIDTH = 1200
+/**
+ * Largest share of data pages that may lose their values before the build fails.
+ * A normal build loses about 4% (market quotes are unavailable at night), and one
+ * source being down, such as BCRA, adds about 10%.
+ */
+const MAX_FALLBACK_SHARE = 0.25
+/** For an urgent code deploy while a source is down. */
+const ALLOW_MISSING_DATA = process.env.ALLOW_MISSING_DATA === '1'
+/** Endpoints listed per page; query strings with many series are left out. */
+const MAX_ENDPOINTS = 8
+const MAX_ENDPOINT_LENGTH = 300
+
+// Dates without a time zone must read as Argentine dates, also in Docker (UTC).
+process.env.TZ = 'America/Argentina/Buenos_Aires'
 const OG_HEIGHT = 630
 
 /** Accent per top-level section (matches the dashboard section tones). */
@@ -72,7 +90,17 @@ const STATIC_PAGE_HEAD = `<script>document.documentElement.dataset.js = ''</scri
       [data-static-page] h2 { margin-top: 1.5rem; font-size: 1.125rem; font-weight: 600; }
       [data-static-page] p { margin-top: 0.75rem; }
       [data-static-page] ul { margin-top: 0.5rem; padding-left: 1.25rem; list-style: disc; }
-      [data-static-page] a { text-decoration: underline; }
+      [data-static-page] a { text-decoration: underline; overflow-wrap: anywhere; }
+      [data-static-page] dl { margin-top: 0.75rem; }
+      [data-static-page] dt { margin-top: 0.5rem; font-size: 0.875rem; }
+      [data-static-page] dd { margin: 0; font-weight: 600; }
+      [data-static-page] figure { margin: 1rem 0 0; max-width: 32rem; }
+      [data-static-page] figure svg { display: block; box-sizing: border-box; width: 100%; height: auto; max-height: 24rem; padding: 0.5rem; border: 1px solid #d6d3d1; border-radius: 0.5rem; background: #fff; }
+      [data-static-page] figcaption { margin-top: 0.25rem; font-size: 0.8125rem; }
+      [data-static-page] div:has(> table) { margin-top: 1rem; overflow-x: auto; }
+      [data-static-page] table { border-collapse: collapse; font-size: 0.875rem; }
+      [data-static-page] caption { padding-bottom: 0.25rem; text-align: left; font-weight: 600; }
+      [data-static-page] th, [data-static-page] td { padding: 0.25rem 0.75rem 0.25rem 0; border-bottom: 1px solid #a8a29e66; text-align: left; vertical-align: top; }
     </style>`
 
 function routeSlug(route) {
@@ -87,12 +115,17 @@ function sectionAccent(route) {
 /** Replacements are functions so `$` in the content is never a pattern. */
 function insertContent(html, doc, head) {
   const root = '<div id="root"></div>'
-  if (!html.includes(root)) throw new Error('prerender: empty #root not found in index.html')
+  if (!html.includes(root))
+    throw new Error('prerender: empty #root not found in index.html')
   return html
-    .replace('</head>', () => `    ${[STATIC_PAGE_HEAD, ...head].join('\n    ')}\n  </head>`)
+    .replace(
+      '</head>',
+      () => `    ${[STATIC_PAGE_HEAD, ...head].join('\n    ')}\n  </head>`,
+    )
     .replace(
       root,
-      () => `<div id="root"><main data-static-page>\n${renderDocHtml(doc)}\n</main></div>`,
+      () =>
+        `<div id="root"><main data-static-page>\n${renderDocHtml(doc)}\n</main></div>`,
     )
 }
 
@@ -175,7 +208,9 @@ async function createSsrServer() {
 }
 
 async function loadRoutes(server) {
-  const { SEARCH_INDEX } = await server.ssrLoadModule('/src/features/search/search-index.ts')
+  const { SEARCH_INDEX } = await server.ssrLoadModule(
+    '/src/features/search/search-index.ts',
+  )
   const routes = new Map()
   for (const entry of SEARCH_INDEX) {
     if (entry.kind !== 'page' && entry.kind !== 'dataset') continue
@@ -196,9 +231,86 @@ async function loadRoutes(server) {
   return routes
 }
 
-/** Pages with the blocks and dataset metadata that `agent-docs.mjs` needs. */
-async function loadPages(server, routes) {
-  const { SEARCH_INDEX } = await server.ssrLoadModule('/src/features/search/search-index.ts')
+/** Records which URLs each page reads, through the shared fetch cache. */
+function trackEndpoints(setOgFetchTracker) {
+  const pageScope = new AsyncLocalStorage()
+  const fetchScope = new AsyncLocalStorage()
+  const urlsByKey = new Map()
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async (input, init) => {
+    const { key, signal } = fetchScope.getStore() ?? {}
+    const signals = [init?.signal, signal].filter(Boolean)
+    const response = await originalFetch(
+      input,
+      signals.length > 0 ? { ...init, signal: AbortSignal.any(signals) } : init,
+    )
+    if (key && response.ok) {
+      const url = input instanceof Request ? input.url : String(input)
+      urlsByKey.set(key, (urlsByKey.get(key) ?? new Set()).add(url))
+    }
+    return response
+  }
+  setOgFetchTracker({
+    hit: (key) => pageScope.getStore()?.add(key),
+    run: (key, fn, signal) => fetchScope.run({ key, signal }, fn),
+  })
+  return async (fn) => {
+    const keys = new Set()
+    const result = await pageScope.run(keys, fn)
+    const urls = [...keys].flatMap((key) => [...(urlsByKey.get(key) ?? [])])
+    const endpoints = [...new Set(urls)]
+      .filter((url) => url.length <= MAX_ENDPOINT_LENGTH)
+      .slice(0, MAX_ENDPOINTS)
+    return { ...result, endpoints }
+  }
+}
+
+/** One card per route, shared by the page text and the OG image. */
+async function resolveCards(og, routes) {
+  const track = trackEndpoints(og.setOgFetchTracker)
+  console.log(`prerender: warming shared OG data…`)
+  await og.warmSharedOgData()
+  const cards = new Map()
+  await mapPool([...routes], 4, async ([route, meta]) => {
+    const { card, expectsData, endpoints } = await track(() =>
+      og.resolveOgForRoute(route),
+    )
+    const snapshot = og.buildSnapshot(card, {
+      title: meta.title || SITE_NAME,
+      accent: sectionAccent(route),
+    })
+    cards.set(route, {
+      card,
+      expectsData,
+      endpoints: card.endpoints ?? endpoints,
+      snapshot,
+    })
+  })
+  return cards
+}
+
+/** A broad outage must not replace good pages with empty ones. */
+function assertEnoughData(cards) {
+  const expected = [...cards].filter(([, { expectsData }]) => expectsData)
+  const fallbacks = expected.filter(([, { snapshot }]) => !snapshot)
+  for (const [route] of fallbacks) console.warn(`prerender: no data for ${route}`)
+  const share = fallbacks.length / expected.length
+  const summary = `${fallbacks.length} of ${expected.length} data pages without values (${(share * 100).toFixed(1)}%)`
+  if (share > MAX_FALLBACK_SHARE && ALLOW_MISSING_DATA) {
+    console.warn(`prerender: ${summary}, published because ALLOW_MISSING_DATA=1`)
+    return
+  }
+  if (share > MAX_FALLBACK_SHARE) {
+    throw new Error(`prerender: ${summary}, over the ${MAX_FALLBACK_SHARE * 100}% limit`)
+  }
+  console.log(`prerender: ${summary}`)
+}
+
+/** Pages with the blocks, dataset metadata and values that `agent-docs.mjs` needs. */
+async function loadPages(server, routes, cards, builtOn) {
+  const { SEARCH_INDEX } = await server.ssrLoadModule(
+    '/src/features/search/search-index.ts',
+  )
   const { getDataset } = await server.ssrLoadModule('/src/features/datasets/catalog.ts')
   const blockTitles = (route, kind) => [
     ...new Set(
@@ -216,6 +328,9 @@ async function loadPages(server, routes) {
     dataset: route.startsWith('/datos/')
       ? getDataset(route.slice('/datos/'.length))
       : undefined,
+    snapshot: cards.get(route).snapshot,
+    endpoints: cards.get(route).endpoints,
+    builtOn,
   }))
 }
 
@@ -229,10 +344,14 @@ async function assertRoutesPrerendered(routes) {
     files.map((file) => readFile(path.join(featuresDir, file), 'utf8')),
   )
   const missing = sources
-    .flatMap((source) => [...source.matchAll(/\bpath: '([^']+)'/g)].map((match) => match[1]))
+    .flatMap((source) =>
+      [...source.matchAll(/\bpath: '([^']+)'/g)].map((match) => match[1]),
+    )
     .filter((route) => route !== '/embed' && !route.includes('$') && !routes.has(route))
   if (missing.length > 0) {
-    throw new Error(`prerender: routes missing from the search index: ${missing.join(', ')}`)
+    throw new Error(
+      `prerender: routes missing from the search index: ${missing.join(', ')}`,
+    )
   }
 }
 
@@ -257,7 +376,10 @@ async function writePages(template, routes, pages) {
 
   const embedDoc = buildEmbedDoc()
   const embedShell = renderShell(template, '/', routes.get('/'))
-  await writeDist('embed.html', insertContent(embedShell, embedDoc, [markdownLink('embed')]))
+  await writeDist(
+    'embed.html',
+    insertContent(embedShell, embedDoc, [markdownLink('embed')]),
+  )
   await writeDist('embed.md', renderDocMarkdown(embedDoc, SITE_URL))
 
   const notFoundDoc = buildNotFoundDoc()
@@ -292,42 +414,22 @@ const fonts = await loadFonts()
 
 const server = await createSsrServer()
 try {
-  const { formatOgBuildDate, renderOgMarkup, resolveOgForRoute, warmSharedOgData } =
-    await server.ssrLoadModule('/src/features/og/index.ts')
-
+  const og = await server.ssrLoadModule('/src/features/og/index.ts')
   const routes = await loadRoutes(server)
-  const buildDateLabel = formatOgBuildDate()
-
-  console.log(`prerender: warming shared OG data…`)
-  await warmSharedOgData()
-
-  const kindCounts = {
-    ranking: 0,
-    series: 0,
-    multiSeries: 0,
-    map: 0,
-    tiles: 0,
-    text: 0,
-  }
-
+  const buildDateLabel = og.formatOgBuildDate()
   await assertRoutesPrerendered(routes)
-  const pages = await loadPages(server, routes)
+
+  const cards = await resolveCards(og, routes)
+  assertEnoughData(cards)
+  const pages = await loadPages(server, routes, cards, buildDateLabel)
   await writePages(template, routes, pages)
   await writeMachineFiles(pages)
 
+  const kindCounts = {}
   await mapPool([...routes.entries()], 4, async ([route, meta]) => {
-    let resolved = { specKind: 'text', card: { kind: 'text' } }
-    try {
-      resolved = await resolveOgForRoute(route)
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
-      console.warn(`[og] route ${route}: ${message}`)
-    }
-    const kind = resolved.card?.kind ?? 'text'
-    if (kindCounts[kind] != null) kindCounts[kind] += 1
-    else kindCounts.text += 1
-
-    const markup = renderOgMarkup(meta, resolved.card ?? { kind: 'text' }, {
+    const { card } = cards.get(route)
+    kindCounts[card.kind] = (kindCounts[card.kind] ?? 0) + 1
+    const markup = og.renderOgMarkup(meta, card, {
       siteUrl: SITE_URL,
       accent: sectionAccent(route),
       buildDateLabel,
@@ -353,3 +455,6 @@ try {
 } finally {
   await server.close()
 }
+
+// Idle keep-alive connections must not hold the finished build open.
+process.exit(0)

@@ -3,8 +3,9 @@
  * page text (HTML and Markdown from one model), llms.txt, sitemap, OpenAPI,
  * API catalog and the JSON files under /api/.
  *
- * A document is `{ title, paragraphs, sections: [{ heading, items }] }` and an
- * item is `{ text, href?, note? }`. Site links are root-relative.
+ * A document is `{ title, paragraphs, data?, sections: [{ heading, items }] }` and
+ * an item is `{ text, href?, note? }`. Site links are root-relative. `data` holds
+ * the values read at build time (`PageSnapshot` in `src/features/og/snapshot.ts`).
  */
 
 export const SITE_NAME = 'ArgentinaDatos Dashboard'
@@ -16,8 +17,11 @@ const DATA_API = {
   llms: 'https://argentinadatos.com/llms.txt',
 }
 
-const LIVE_VALUES_NOTE =
-  'Los valores, gráficos y tablas se cargan con JavaScript desde las fuentes. Este texto describe el contenido de la página. Para leer los datos sin navegador, use los endpoints del catálogo de datos.'
+const liveValuesNote = (builtOn) =>
+  `Esta es la versión de la página sin JavaScript. Es una copia estática generada el ${builtOn} y se renueva con cada publicación del sitio. Con JavaScript, la página lee los datos de las fuentes en el momento. Para consultarlos sin navegador, use los endpoints.`
+
+const noValuesNote = (builtOn) =>
+  `Esta copia se generó el ${builtOn} sin valores, porque la fuente no respondió o la página no tiene una serie propia. Con JavaScript, la página lee los datos de las fuentes en el momento. Para consultarlos sin navegador, use los endpoints del catálogo de datos.`
 
 const AGENT_LINKS = [
   { text: 'llms.txt', href: '/llms.txt', note: 'índice del sitio para agentes' },
@@ -51,6 +55,76 @@ function escapeMarkdown(value) {
   return value.replace(/[\\`*_[\]<>]/g, '\\$&')
 }
 
+/** A cell must stay on one line and cannot hold a bare column separator. */
+function markdownCell(value) {
+  return escapeMarkdown(value).replaceAll('|', '\\|').replace(/\s+/g, ' ').trim()
+}
+
+const DATA_HEADING = 'Datos al'
+
+function kpiText({ value, change, caption }) {
+  return [change ? `${value} (variación: ${change})` : value, caption]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+function dataNotes({ dataDate, note }) {
+  return [dataDate && `Último dato: ${dataDate}.`, note].filter(Boolean)
+}
+
+/** Values, charts and tables. The SVG markup comes from our own generators. */
+function dataHtml({ builtOn, endpoints, ...snapshot }) {
+  const row = (cells, tag) =>
+    `<tr>${cells.map((cell) => `<${tag}>${escapeHtml(cell)}</${tag}>`).join('')}</tr>`
+  return [
+    `<section data-snapshot>`,
+    `<h2>${DATA_HEADING} ${escapeHtml(builtOn)}</h2>`,
+    ...dataNotes(snapshot).map((text) => `<p>${escapeHtml(text)}</p>`),
+    snapshot.kpis.length > 0
+      ? `<dl>${snapshot.kpis
+          .map(
+            (kpi) =>
+              `<dt>${escapeHtml(kpi.label)}</dt><dd>${escapeHtml(kpiText(kpi))}</dd>`,
+          )
+          .join('')}</dl>`
+      : '',
+    ...snapshot.figures.map(
+      ({ svg, label }) =>
+        `<figure>${svg}<figcaption>${escapeHtml(label)}</figcaption></figure>`,
+    ),
+    ...snapshot.tables.map(
+      ({ caption, columns, rows }) =>
+        `<div><table><caption>${escapeHtml(caption)}</caption><thead>${row(columns, 'th')}</thead><tbody>${rows.map((cells) => row(cells, 'td')).join('')}</tbody></table></div>`,
+    ),
+    endpoints.length > 0
+      ? `<p>Endpoints de estos datos:</p><ul>${endpoints
+          .map((url) => `<li><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></li>`)
+          .join('')}</ul>`
+      : '',
+    `</section>`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+function dataMarkdown({ builtOn, endpoints, ...snapshot }) {
+  const row = (cells) => `| ${cells.map(markdownCell).join(' | ')} |`
+  return [
+    `## ${DATA_HEADING} ${escapeMarkdown(builtOn)}`,
+    ...dataNotes(snapshot).map(escapeMarkdown),
+    snapshot.kpis
+      .map((kpi) => `- **${escapeMarkdown(kpi.label)}**: ${escapeMarkdown(kpiText(kpi))}`)
+      .join('\n'),
+    ...snapshot.tables.flatMap(({ caption, columns, rows }) => [
+      `${escapeMarkdown(caption)}:`,
+      [row(columns), row(columns.map(() => '---')), ...rows.map(row)].join('\n'),
+    ]),
+    endpoints.length > 0
+      ? `Endpoints de estos datos:\n\n${endpoints.map((url) => `- <${url}>`).join('\n')}`
+      : '',
+  ].filter(Boolean)
+}
+
 function absoluteUrl(href, siteUrl) {
   return href.startsWith('/') ? `${siteUrl}${href}` : href
 }
@@ -65,6 +139,7 @@ export function renderDocHtml(doc) {
   return [
     `<h1>${escapeHtml(doc.title)}</h1>`,
     ...doc.paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`),
+    ...(doc.data ? [dataHtml(doc.data)] : []),
     ...doc.sections.flatMap(({ heading, items }) => [
       `<h2>${escapeHtml(heading)}</h2>`,
       `<ul>${items.map(item).join('')}</ul>`,
@@ -82,6 +157,7 @@ export function renderDocMarkdown(doc, siteUrl) {
   const blocks = [
     `# ${escapeMarkdown(doc.title)}`,
     ...doc.paragraphs.map(escapeMarkdown),
+    ...(doc.data ? dataMarkdown(doc.data) : []),
     ...doc.sections.flatMap(({ heading, items }) => [
       `## ${escapeMarkdown(heading)}`,
       items.map(item).join('\n'),
@@ -106,15 +182,34 @@ function childrenOf(page, pages) {
   return pages.filter((other) => other.path.startsWith(`${page.path}/`))
 }
 
+/**
+ * Data block of a page. `page.snapshot` is null when the card has no values;
+ * `page.endpoints` are the URLs read to build it.
+ */
+function snapshotOf(page) {
+  return page.snapshot
+    ? {
+        note: liveValuesNote(page.builtOn),
+        data: {
+          ...page.snapshot,
+          builtOn: page.builtOn,
+          endpoints: page.endpoints ?? [],
+        },
+      }
+    : { note: noValuesNote(page.builtOn) }
+}
+
 function homeDoc(page, pages) {
+  const { note, data } = snapshotOf(page)
   const roots = pages.filter((p) => p.path !== '/' && p.path.lastIndexOf('/') === 0)
   return {
     title: SITE_NAME,
     paragraphs: [
       'Dashboard de datos públicos de Argentina. Reúne series, mapas y tablas de economía, mercados, gobierno, sociedad y territorio, con la fuente de cada dato.',
       'Es un proyecto no oficial. Los datos provienen de organismos y servicios como INDEC, BCRA, datos.gob.ar, ArgentinaDatos y DolarApi.',
-      LIVE_VALUES_NOTE,
+      note,
     ],
+    data,
     sections: [
       ...section(
         'Secciones',
@@ -142,12 +237,12 @@ function homeDoc(page, pages) {
 
 function datasetDoc(page, pages) {
   const { dataset } = page
+  const { note, data } = snapshotOf(page)
   return {
     title: page.title,
-    paragraphs: [
-      dataset.description,
-      'La tabla y el gráfico de esta página se cargan con JavaScript. Para leer los datos sin navegador, consulte el endpoint.',
-    ],
+    paragraphs: [dataset.description, note],
+    // The dataset endpoint is already listed below.
+    data: data && { ...data, endpoints: [] },
     sections: [
       ...section('Acceso a los datos', [
         { text: 'Endpoint', href: dataset.endpointUrl, note: dataset.endpointUrl },
@@ -177,6 +272,7 @@ export function buildPageDoc(page, pages) {
   if (page.path === '/') return homeDoc(page, pages)
   if (page.dataset) return datasetDoc(page, pages)
 
+  const { note, data } = snapshotOf(page)
   const children = childrenOf(page, pages)
   const siblings = pages.filter(
     (other) =>
@@ -188,8 +284,9 @@ export function buildPageDoc(page, pages) {
     title: page.title,
     paragraphs: [
       `${page.title}: datos públicos de Argentina. Sección: ${page.section}.`,
-      LIVE_VALUES_NOTE,
+      note,
     ],
+    data,
     sections: [
       ...section(
         'Indicadores',
@@ -270,7 +367,7 @@ export function buildLlmsTxt(pages, siteUrl) {
     '',
     '> Dashboard de datos públicos de Argentina: economía, mercados, gobierno, sociedad y territorio.',
     '',
-    'Cada página está disponible en Markdown con `Accept: text/markdown` o con la extensión `.md`. Las páginas describen su contenido. Los valores se leen desde el endpoint de cada conjunto de datos.',
+    'Cada página está disponible en Markdown con `Accept: text/markdown` o con la extensión `.md`. Cada una incluye una copia de sus valores principales con la fecha en que se generó. Los datos actualizados se leen desde los endpoints que indica cada página.',
     '',
     '## API',
     '',
