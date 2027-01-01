@@ -1,0 +1,75 @@
+# Rebuilds the site every day so the values in the pages without JavaScript, the
+# Markdown files and the OG images stay recent. See "Daily rebuild" in README.md.
+name: Daily deploy
+
+on:
+  schedule:
+    # 06:17 in Argentina (UTC-3). GitHub may delay runs set for the start of an hour.
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SITE_URL: https://dashboard.argentinadatos.com/
+    steps:
+      - name: Request a Coolify deploy
+        id: request
+        env:
+          COOLIFY_DEPLOY_WEBHOOK: ${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          if [ -z "$COOLIFY_DEPLOY_WEBHOOK" ] || [ -z "$COOLIFY_TOKEN" ]; then
+            echo "::notice::Skipped: COOLIFY_DEPLOY_WEBHOOK or COOLIFY_TOKEN is not set."
+            exit 0
+          fi
+          # Without force, Coolify reuses the image of the same commit and the data
+          # would not change. The last value wins if the URL already has force=false.
+          case "$COOLIFY_DEPLOY_WEBHOOK" in
+            *\?*) url="$COOLIFY_DEPLOY_WEBHOOK&force=true" ;;
+            *) url="$COOLIFY_DEPLOY_WEBHOOK?force=true" ;;
+          esac
+          requested_at=$(date +%s)
+          # Only the status is printed: the response and curl errors can name the server.
+          status=$(printf 'Authorization: Bearer %s' "$COOLIFY_TOKEN" |
+            curl --silent --output /dev/null --write-out '%{http_code}' \
+              --retry 3 --retry-delay 10 --retry-all-errors \
+              --max-time 60 --request POST --header @- "$url") || true
+          case "$status" in
+            2??) echo "Deploy requested (HTTP $status)." ;;
+            *)
+              echo "::error::Coolify did not accept the deploy (HTTP $status)."
+              exit 1
+              ;;
+          esac
+          echo "requested_at=$requested_at" >> "$GITHUB_OUTPUT"
+
+      # Coolify answers before it builds. The home page is written by the build, so a
+      # Last-Modified after the request means that the new version is online.
+      - name: Wait for the new version
+        if: steps.request.outputs.requested_at
+        env:
+          REQUESTED_AT: ${{ steps.request.outputs.requested_at }}
+          WAIT_SECONDS: 1800
+          POLL_SECONDS: 30
+        run: |
+          deadline=$((REQUESTED_AT + WAIT_SECONDS))
+          modified=''
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            modified=$(curl --silent --head --max-time 20 --header 'Accept: text/html' "$SITE_URL" |
+              tr -d '\r' | sed -n 's/^last-modified: //Ip') || true
+            if [ -n "$modified" ] && [ "$(date -d "$modified" +%s)" -gt "$REQUESTED_AT" ]; then
+              echo "New version online, built $modified."
+              exit 0
+            fi
+            sleep "$POLL_SECONDS"
+          done
+          echo "::error::No new version after $((WAIT_SECONDS / 60)) minutes (Last-Modified: ${modified:-none}). Check the build in Coolify."
+          exit 1
