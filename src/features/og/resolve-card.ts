@@ -229,8 +229,8 @@ function seriesFromTile(
 /** In a falling market even the best movers can be negative. */
 function moversLabel(movers: readonly { pct_change: number }[]): string {
   return movers.every((mover) => mover.pct_change > 0)
-    ? 'mayores subas del día'
-    : 'mejores variaciones del día'
+    ? 'mayores subas de la última rueda'
+    : 'mejores variaciones de la última rueda'
 }
 
 export function cedearsCard(raw: Data912Quote[], top: number): OgCard | null {

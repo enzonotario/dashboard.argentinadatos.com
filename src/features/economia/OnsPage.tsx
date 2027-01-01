@@ -18,6 +18,7 @@ import { useArgCorp } from '@/hooks/economia'
 import { formatAxisCompact, formatNumber } from '@/lib/format'
 import {
   bidAskSpreadPct,
+  hasTrades,
   ECONOMIA_ENDPOINTS,
   ECONOMIA_SOURCES,
   filterOns,
@@ -35,9 +36,10 @@ interface OnRow {
   ticker: string
   last: number
   pctChange: number
-  bid: number
-  ask: number
+  bid: number | null
+  ask: number | null
   volume: number
+  traded: boolean
   spreadPct: number | null
 }
 
@@ -48,17 +50,16 @@ export function OnsPage() {
 
   const rows = useMemo(() => {
     const filtered = filterOns(query.data ?? [], currency)
-    return filtered.map(
-      (quote): OnRow => ({
-        ticker: quote.symbol,
-        last: quote.c,
-        pctChange: quote.pct_change,
-        bid: quote.px_bid,
-        ask: quote.px_ask,
-        volume: quote.v,
-        spreadPct: bidAskSpreadPct(quote.px_bid, quote.px_ask),
-      }),
-    )
+    return filtered.map((quote): OnRow => ({
+      ticker: quote.symbol,
+      last: quote.c,
+      pctChange: quote.pct_change,
+      bid: quote.px_bid,
+      ask: quote.px_ask,
+      volume: quote.v,
+      traded: hasTrades(quote),
+      spreadPct: bidAskSpreadPct(quote.px_bid, quote.px_ask),
+    }))
   }, [query.data, currency])
 
   const visible = useMemo(() => {
@@ -67,7 +68,7 @@ export function OnsPage() {
     return rows.filter((r) => r.ticker.includes(needle))
   }, [rows, q])
 
-  const traded = useMemo(() => rows.filter((r) => r.volume > 0), [rows])
+  const traded = useMemo(() => rows.filter((r) => r.traded), [rows])
   const countOperadas = traded.length
   const mayorSuba = useMemo(() => {
     if (!traded.length) return null
@@ -105,14 +106,14 @@ export function OnsPage() {
         header: 'Bid',
         meta: { align: 'right', numeric: true },
         cell: ({ getValue }) =>
-          formatNumber(getValue<number>(), { maximumFractionDigits: 2 }),
+          formatNumber(getValue<number | null>(), { maximumFractionDigits: 2 }),
       },
       {
         accessorKey: 'ask',
         header: 'Ask',
         meta: { align: 'right', numeric: true },
         cell: ({ getValue }) =>
-          formatNumber(getValue<number>(), { maximumFractionDigits: 2 }),
+          formatNumber(getValue<number | null>(), { maximumFractionDigits: 2 }),
       },
       {
         accessorKey: 'volume',
@@ -146,9 +147,7 @@ export function OnsPage() {
   const loading = query.isLoading
   const error = query.isError
   const empty = !loading && !error && visible.length === 0
-  const sources = [
-    { name: ECONOMIA_SOURCES.ons.agency, url: ECONOMIA_SOURCES.ons.url },
-  ]
+  const sources = [{ name: ECONOMIA_SOURCES.ons.agency, url: ECONOMIA_SOURCES.ons.url }]
 
   return (
     <div className="space-y-3">

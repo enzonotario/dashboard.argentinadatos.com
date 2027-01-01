@@ -184,17 +184,17 @@ export interface DolarQuoteRow {
   fechaActualizacion?: string
 }
 
-/** Data912 live quote (arg_bonds / arg_stocks / …). */
+/** Data912 live quote (arg_bonds / arg_stocks / …). The book is null outside market hours. */
 export const Data912QuoteSchema = z.object({
   symbol: z.string(),
-  px_bid: z.number(),
-  px_ask: z.number(),
+  px_bid: z.number().nullable(),
+  px_ask: z.number().nullable(),
   c: z.number(),
   pct_change: z.number(),
   v: z.number(),
-  q_op: z.number().optional(),
-  q_bid: z.number().optional(),
-  q_ask: z.number().optional(),
+  q_op: z.number().nullish(),
+  q_bid: z.number().nullish(),
+  q_ask: z.number().nullish(),
 })
 export type Data912Quote = z.infer<typeof Data912QuoteSchema>
 
@@ -218,8 +218,8 @@ export interface BonoUsdRow {
   maturityYear: number
   last: number
   pctChange: number
-  bid: number
-  ask: number
+  bid: number | null
+  ask: number | null
   volume: number
 }
 

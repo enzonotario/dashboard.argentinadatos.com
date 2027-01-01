@@ -35,14 +35,8 @@ export function BonosUsdPage() {
   const rows = useMemo(() => bonds.data ?? [], [bonds.data])
   const pairs = useMemo(() => bonosUsdPairs(rows), [rows])
 
-  const bonarRows = useMemo(
-    () => rows.filter((r) => r.familia === 'Bonar'),
-    [rows],
-  )
-  const globalRows = useMemo(
-    () => rows.filter((r) => r.familia === 'Global'),
-    [rows],
-  )
+  const bonarRows = useMemo(() => rows.filter((r) => r.familia === 'Bonar'), [rows])
+  const globalRows = useMemo(() => rows.filter((r) => r.familia === 'Global'), [rows])
 
   const columns = useMemo<ColumnDef<BonoUsdRow>[]>(
     () => [
@@ -57,7 +51,8 @@ export function BonosUsdPage() {
         accessorKey: 'last',
         header: 'Last USD',
         meta: { align: 'right', numeric: true },
-        cell: ({ getValue }) => formatNumber(getValue<number>(), { maximumFractionDigits: 2 }),
+        cell: ({ getValue }) =>
+          formatNumber(getValue<number>(), { maximumFractionDigits: 2 }),
       },
       {
         accessorKey: 'pctChange',
@@ -71,13 +66,15 @@ export function BonosUsdPage() {
         accessorKey: 'bid',
         header: 'Bid',
         meta: { align: 'right', numeric: true },
-        cell: ({ getValue }) => formatNumber(getValue<number>(), { maximumFractionDigits: 2 }),
+        cell: ({ getValue }) =>
+          formatNumber(getValue<number | null>(), { maximumFractionDigits: 2 }),
       },
       {
         accessorKey: 'ask',
         header: 'Ask',
         meta: { align: 'right', numeric: true },
-        cell: ({ getValue }) => formatNumber(getValue<number>(), { maximumFractionDigits: 2 }),
+        cell: ({ getValue }) =>
+          formatNumber(getValue<number | null>(), { maximumFractionDigits: 2 }),
       },
     ],
     [],

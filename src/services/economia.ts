@@ -623,7 +623,11 @@ export function filterOns(
     .sort((a, b) => a.symbol.localeCompare(b.symbol))
 }
 
-export function bidAskSpreadPct(bid: number, ask: number): number | null {
+export function bidAskSpreadPct(
+  bid: number | null,
+  ask: number | null,
+): number | null {
+  if (bid == null || ask == null) return null
   if (!Number.isFinite(bid) || !Number.isFinite(ask) || bid <= 0 || ask <= 0) {
     return null
   }
@@ -649,12 +653,20 @@ export function filterCedears(
     .sort((a, b) => a.symbol.localeCompare(b.symbol))
 }
 
-/** Top gainers/losers with volume > 0. */
+/**
+ * Whether a quote has trades in the latest session. Data912 resets the volume
+ * when the market closes but keeps the number of operations.
+ */
+export function hasTrades(quote: Data912Quote): boolean {
+  return quote.v > 0 || (quote.q_op ?? 0) > 0
+}
+
+/** Top gainers/losers among traded quotes. */
 export function quoteMovers(
   quotes: Data912Quote[],
   n = 5,
 ): { gainers: Data912Quote[]; losers: Data912Quote[] } {
-  const traded = quotes.filter((q) => q.v > 0)
+  const traded = quotes.filter(hasTrades)
   const sorted = [...traded].sort((a, b) => b.pct_change - a.pct_change)
   return {
     gainers: sorted.slice(0, n),

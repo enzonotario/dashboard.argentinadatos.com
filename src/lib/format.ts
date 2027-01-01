@@ -30,8 +30,11 @@ const currencyFormatter = new Intl.NumberFormat('es-AR', {
 /** KPIs whose latest point is older than this look stale/discontinued. */
 export const STALE_DATA_DAYS = 90
 
-export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
-  if (!Number.isFinite(value)) return '—'
+export function formatNumber(
+  value: number | null,
+  options?: Intl.NumberFormatOptions,
+): string {
+  if (value == null || !Number.isFinite(value)) return '—'
   return new Intl.NumberFormat('es-AR', {
     maximumFractionDigits: 2,
     ...options,

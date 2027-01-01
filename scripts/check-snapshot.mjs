@@ -194,6 +194,26 @@ assert.deepEqual(
 assert.ok(!falling.caption.includes('subas'), falling.caption)
 assert.ok(cedearsCard([quote('AAPL', 2)], 5).caption.includes('mayores subas'))
 
+// With the market closed Data912 sends a null book and no volume.
+const { Data912QuoteSchema } = await server.ssrLoadModule('/src/types/economia.ts')
+const { bidAskSpreadPct } = await server.ssrLoadModule('/src/services/economia.ts')
+const closed = (symbol, operations) =>
+  Data912QuoteSchema.parse({
+    ...quote(symbol, 2),
+    v: 0,
+    px_bid: null,
+    px_ask: null,
+    q_bid: null,
+    q_ask: null,
+    q_op: operations,
+  })
+assert.deepEqual(
+  cedearsCard([closed('AAPL', 7), closed('MSFT', 0)], 5).items.map((item) => item.label),
+  ['AAPL'],
+  'closed market keeps the traded quotes only',
+)
+assert.equal(bidAskSpreadPct(null, null), null)
+
 const candidate = (id, porcentaje, inhabilitado) => ({
   id,
   nombre: id,

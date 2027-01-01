@@ -78,14 +78,14 @@ export function CedearsPage() {
         header: 'Bid',
         meta: { align: 'right', numeric: true },
         cell: ({ getValue }) =>
-          formatNumber(getValue<number>(), { maximumFractionDigits: 2 }),
+          formatNumber(getValue<number | null>(), { maximumFractionDigits: 2 }),
       },
       {
         accessorKey: 'px_ask',
         header: 'Ask',
         meta: { align: 'right', numeric: true },
         cell: ({ getValue }) =>
-          formatNumber(getValue<number>(), { maximumFractionDigits: 2 }),
+          formatNumber(getValue<number | null>(), { maximumFractionDigits: 2 }),
       },
       {
         accessorKey: 'v',
@@ -240,7 +240,7 @@ export function CedearsPage() {
           <DashboardCell span={6}>
             <DashboardPanel
               title="Mayores subas"
-              description="Var % · solo con volumen &gt; 0"
+              description="Var % · solo con operaciones en la última rueda"
               loading={loading}
               error={error ? 'No se pudo cargar CEDEARs' : null}
               empty={!loading && !error && movers.gainers.length === 0}
@@ -257,7 +257,7 @@ export function CedearsPage() {
           <DashboardCell span={6}>
             <DashboardPanel
               title="Mayores bajas"
-              description="Var % · solo con volumen &gt; 0"
+              description="Var % · solo con operaciones en la última rueda"
               loading={loading}
               error={error ? 'No se pudo cargar CEDEARs' : null}
               empty={!loading && !error && movers.losers.length === 0}
