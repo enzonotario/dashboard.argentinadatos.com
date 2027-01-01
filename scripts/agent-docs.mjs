@@ -17,11 +17,8 @@ const DATA_API = {
   llms: 'https://argentinadatos.com/llms.txt',
 }
 
-const liveValuesNote = (builtOn) =>
-  `Esta es la versión de la página sin JavaScript. Es una copia estática generada el ${builtOn} y se renueva con cada publicación del sitio. Con JavaScript, la página lee los datos de las fuentes en el momento. Para consultarlos sin navegador, use los endpoints.`
-
-const noValuesNote = (builtOn) =>
-  `Esta copia se generó el ${builtOn} sin valores, porque la fuente no respondió o la página no tiene una serie propia. Con JavaScript, la página lee los datos de las fuentes en el momento. Para consultarlos sin navegador, use los endpoints del catálogo de datos.`
+const NO_VALUES_NOTE =
+  'Esta página no tiene valores en su versión sin JavaScript. Consulte los endpoints del catálogo de datos.'
 
 const AGENT_LINKS = [
   { text: 'llms.txt', href: '/llms.txt', note: 'índice del sitio para agentes' },
@@ -97,7 +94,7 @@ function dataHtml({ builtOn, endpoints, ...snapshot }) {
         `<div><table><caption>${escapeHtml(caption)}</caption><thead>${row(columns, 'th')}</thead><tbody>${rows.map((cells) => row(cells, 'td')).join('')}</tbody></table></div>`,
     ),
     endpoints.length > 0
-      ? `<p>Endpoints de estos datos:</p><ul>${endpoints
+      ? `<p>Valores actualizados en estos endpoints:</p><ul>${endpoints
           .map((url) => `<li><a href="${escapeHtml(url)}">${escapeHtml(url)}</a></li>`)
           .join('')}</ul>`
       : '',
@@ -120,7 +117,7 @@ function dataMarkdown({ builtOn, endpoints, ...snapshot }) {
       [row(columns), row(columns.map(() => '---')), ...rows.map(row)].join('\n'),
     ]),
     endpoints.length > 0
-      ? `Endpoints de estos datos:\n\n${endpoints.map((url) => `- <${url}>`).join('\n')}`
+      ? `Valores actualizados en estos endpoints:\n\n${endpoints.map((url) => `- <${url}>`).join('\n')}`
       : '',
   ].filter(Boolean)
 }
@@ -138,7 +135,7 @@ export function renderDocHtml(doc) {
   }
   return [
     `<h1>${escapeHtml(doc.title)}</h1>`,
-    ...doc.paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`),
+    ...doc.paragraphs.filter(Boolean).map((text) => `<p>${escapeHtml(text)}</p>`),
     ...(doc.data ? [dataHtml(doc.data)] : []),
     ...doc.sections.flatMap(({ heading, items }) => [
       `<h2>${escapeHtml(heading)}</h2>`,
@@ -156,7 +153,7 @@ export function renderDocMarkdown(doc, siteUrl) {
   }
   const blocks = [
     `# ${escapeMarkdown(doc.title)}`,
-    ...doc.paragraphs.map(escapeMarkdown),
+    ...doc.paragraphs.filter(Boolean).map(escapeMarkdown),
     ...(doc.data ? dataMarkdown(doc.data) : []),
     ...doc.sections.flatMap(({ heading, items }) => [
       `## ${escapeMarkdown(heading)}`,
@@ -189,14 +186,13 @@ function childrenOf(page, pages) {
 function snapshotOf(page) {
   return page.snapshot
     ? {
-        note: liveValuesNote(page.builtOn),
         data: {
           ...page.snapshot,
           builtOn: page.builtOn,
           endpoints: page.endpoints ?? [],
         },
       }
-    : { note: noValuesNote(page.builtOn) }
+    : { note: NO_VALUES_NOTE }
 }
 
 function homeDoc(page, pages) {

@@ -137,7 +137,7 @@ assert.ok(!dataMarkdown.includes('<svg'), 'no SVG in Markdown')
 assert.ok(dataMarkdown.includes('<https://api.test/v1/x?a=1&b=2>'), 'live endpoint')
 
 const emptyHtml = renderDocHtml(buildPageDoc(pages[2], pages))
-assert.ok(emptyHtml.includes(`${BUILT_ON} sin valores`), 'a fallback page says so')
+assert.ok(emptyHtml.includes('no tiene valores'), 'a fallback page says so')
 assert.ok(!emptyHtml.includes('data-snapshot'), 'a fallback page has no data block')
 
 const notFound = renderDocMarkdown(buildNotFoundDoc(), SITE)
